@@ -221,6 +221,10 @@ public sealed class CandidateGenomeTests
     [Fact]
     public void CheckedInExample_DeserializesAndValidates()
     {
+        // Validation resolves the parent through StrategyRegistry, so without this the example
+        // fails as "not registered" whenever no earlier test in the process touched the roster.
+        EnsureRosterInitialized();
+
         var path = Path.Combine(AppContext.BaseDirectory, "Fixtures", "candidate-genome.v1.example.json");
         var genome = CandidateGenomeJson.Deserialize(File.ReadAllText(path));
 
