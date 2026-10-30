@@ -1,0 +1,6 @@
+# Unity MCP server for this checkout (docs/UNITY_AGENT_TESTING.md). The relative project path resolves against the
+# directory the agent starts in, so each worktree talks to its own Editor.
+[mcp_servers.unity]
+command = "C:\\Users\\jakej\\AppData\\Local\\Unity\\bin\\unity.exe"
+args = ["mcp", "--project-path", "FungusToast.Unity"]
+env = { UNITY_NO_BANNER = "1" }

@@ -2,12 +2,12 @@
 
 This file is the complete documentation index for the repository.
 
-Use `.github/copilot-instructions.md` as the top-level router.
+Use `AGENTS.md` as the top-level router.
 Use this file for the full hierarchy, secondary references, and discoverability for docs that are not linked directly from the root router.
 
 ## 1. Core Entry Docs
 
-These are the main task-entry documents and are also referenced from `.github/copilot-instructions.md`.
+These are the main task-entry documents and are also referenced from `AGENTS.md`.
 
 - `BUILD_INSTRUCTIONS.md` — canonical CLI build commands and platform notes
 - `ITCH_RELEASE_DEVLOG.md` — player-facing itch.io release-post workflow and template, plus public positioning and outward voice rules
@@ -78,6 +78,8 @@ These are intentionally second-hop documents: they are discovered from entry doc
 
 These are useful for narrower tasks and should remain discoverable here even when not listed in the root router.
 
+- `../../docs/decisions/README.md` — code decision records (ADRs): why the code is shaped the way it is
+- `../../docs/UNITY_AGENT_TESTING.md` — driving the Unity Editor from an agent: Unity CLI and MCP server, play-mode smoke test, captures, pitfalls
 - `../../docs/GIT_WORKTREE_WORKFLOW.md` — repo-specific Git worktree and branch workflow for isolated bug-fix or feature checkouts
 - `../../docs/ui/TOOLTIP_GUIDE.md` — taxonomy for onboarding tooltips, hover tooltips, cell/board inspection tooltips, and related guidance surfaces
 - `../../docs/CAMPAIGN_AI_CURATION.md` — durable campaign-AI curation policy and current keep/review guidance for campaign-safe molds
@@ -92,13 +94,14 @@ These are useful for narrower tasks and should remain discoverable here even whe
 These are not canonical design docs, but they are useful for active work.
 
 - `../../docs/WORKLOG.md` — current thread, handoff, progress, and next steps
+- `../../docs/LAUNCH_READINESS.md` — launch readiness audit (2026-10-29): what stands between the beta and a formal launch
 
 ## 5. Docs vs Instructions vs Skills
 
 Use these roles to keep AI-facing guidance maintainable across GitHub Copilot, OpenClaw, and normal human reading:
 
 - **Markdown docs (`*.md`)** are the canonical source of truth for architecture, terminology, authoring workflows, validation rules, and design intent.
-- **Repository instructions** such as `.github/copilot-instructions.md` are the thin top-level router plus repo-wide guardrails.
+- **Repository instructions** such as `AGENTS.md` are the thin top-level router plus repo-wide guardrails.
 - **Path-scoped instructions** should carry subproject or file-pattern rules when behavior differs by area of the repo.
 - **Skills** should exist only for repeatable agent workflows where an explicit operating procedure improves execution consistency.
 
@@ -122,6 +125,6 @@ Run the script for your platform once after cloning, and again any time a skill 
 ## 6. Documentation Hierarchy Rules
 
 - Every important doc should be discoverable from somewhere in the hierarchy.
-- The root router (`.github/copilot-instructions.md`) should list only first-hop entry docs.
+- The root router (`AGENTS.md`) should list only first-hop entry docs.
 - Docs not listed at the root must be linked from a more general doc such as this one or from their parent helper.
 - Before adding a new doc, decide whether an existing doc should be expanded instead.

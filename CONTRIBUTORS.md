@@ -1,11 +1,11 @@
 # Contributing to Fungus Toast
 
-Practical setup and workflow notes for anyone — human or AI-assisted — working in this repo. For what to read and in what order once you're set up, start at [.github/copilot-instructions.md](.github/copilot-instructions.md); it is the router for both AI agents and the project's documentation hierarchy.
+Practical setup and workflow notes for anyone — human or AI-assisted — working in this repo. For what to read and in what order once you're set up, start at [AGENTS.md](AGENTS.md); it is the router for every AI agent (`CLAUDE.md` imports it) and the project's documentation hierarchy.
 
 ## Prerequisites
 
 - .NET SDK 8.0+ (`FungusToast.Simulation` targets `net8.0`; `FungusToast.Core` targets `netstandard2.1`)
-- Unity `6000.3.10f1` (see `FungusToast.Unity/ProjectSettings/ProjectVersion.txt` for the exact version this checkout expects) — only needed for `FungusToast.Unity`-facing work
+- Unity `6000.5.1f1` (`FungusToast.Unity/ProjectSettings/ProjectVersion.txt` is authoritative) — only needed for `FungusToast.Unity`-facing work
 - Python 3 — used by a few repo scripts (`scripts/run_campaign_balance.py`, `scripts/check_markdown_links.py`, and others)
 
 ## Quick start
@@ -27,7 +27,7 @@ For isolated feature/bugfix checkouts using Git worktrees, see [GIT_WORKTREE_WOR
 
 ## AI-assisted development
 
-- [.github/copilot-instructions.md](.github/copilot-instructions.md) is the root router and holds the repo's hard rules (deterministic Core, no magic constants, doc-hierarchy discoverability, and more).
+- [AGENTS.md](AGENTS.md) is the root router for every agent (Claude Code reads it through `CLAUDE.md`, Copilot through a pointer in `.github/copilot-instructions.md`) and holds the repo's hard rules (deterministic Core, no magic constants, doc-hierarchy discoverability, and more).
 - Canonical agent skills live under `.agents/skills/`. If you're using Claude Code, which only discovers skills under `.claude/skills/`, run the platform script once after cloning so it can see them:
 
   ```bash

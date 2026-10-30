@@ -349,7 +349,11 @@ if ([string]::IsNullOrWhiteSpace($BuildOutputPath)) {
     $BuildOutputPath = 'Builds/itch/windows'
 }
 
-$fullBuildOutputPath = [System.IO.Path]::GetFullPath((Join-Path $repoRoot $BuildOutputPath))
+$fullBuildOutputPath = if ([System.IO.Path]::IsPathRooted($BuildOutputPath)) {
+    [System.IO.Path]::GetFullPath($BuildOutputPath)
+} else {
+    [System.IO.Path]::GetFullPath((Join-Path $repoRoot $BuildOutputPath))
+}
 $buildRootPath = Split-Path -Parent $fullBuildOutputPath
 $unityLogPath = Join-Path $buildRootPath 'unity-release.log'
 $unityProjectPath = Join-Path $repoRoot 'FungusToast.Unity'
