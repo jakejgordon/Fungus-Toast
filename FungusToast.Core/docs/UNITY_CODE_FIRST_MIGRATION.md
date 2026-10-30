@@ -75,7 +75,7 @@ substrate for that than Inspector-authored wiring:
 ## 3. The Opportunistic-Refactor Policy
 
 The repo-wide default is still *"prefer minimal, scoped changes over opportunistic
-refactors"* ([.github/copilot-instructions.md](../../.github/copilot-instructions.md)).
+refactors"* ([AGENTS.md](../../AGENTS.md)).
 **This initiative is the one sanctioned exception, and only within its scope
 (section 4).**
 
@@ -208,6 +208,6 @@ agent?" as the deciding question. If yes, it wants to be text.
   construction, service, and dependency recipes this policy points at.
 - [../../docs/UNITY_CONCURRENT_WORKFLOW.md](../../docs/UNITY_CONCURRENT_WORKFLOW.md)
   — scene/prefab staging, churn guard, self-wiring-code rule, merge conflicts.
-- [.github/copilot-instructions.md](../../.github/copilot-instructions.md) —
+- [AGENTS.md](../../AGENTS.md) —
   top-level router and the general "minimal scoped changes" rule this initiative
   is the sanctioned exception to.

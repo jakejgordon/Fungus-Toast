@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "unity": {
+      "command": "C:\\Users\\jakej\\AppData\\Local\\Unity\\bin\\unity.exe",
+      "args": ["mcp", "--project-path", "FungusToast.Unity"],
+      "env": { "UNITY_NO_BANNER": "1" }
+    }
+  }
+}

@@ -21,10 +21,11 @@ Building, testing, git workflow, and dev-environment setup are covered in [CONTR
 
 This repo maintains a deliberate documentation hierarchy for both human and AI-assisted contributors:
 
-- [.github/copilot-instructions.md](.github/copilot-instructions.md) — top-level router and repo-wide hard rules
+- [AGENTS.md](AGENTS.md) — top-level router and repo-wide hard rules for every agent (`CLAUDE.md` imports it)
+- [docs/decisions/](docs/decisions/README.md) — code decision records (ADRs)
 - [FungusToast.Core/docs/README.md](FungusToast.Core/docs/README.md) — full documentation index
 
-Start at whichever one matches what you're trying to do; both cross-link into the task-specific helper docs.
+Start at whichever one matches what you're trying to do; they cross-link into the task-specific helper docs.
 
 ## License
 

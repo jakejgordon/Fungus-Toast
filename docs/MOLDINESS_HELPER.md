@@ -2,7 +2,7 @@
 
 **Status:** Active.
 
-This document is still an active implementation helper for Fungus-Toast campaign moldiness progression. It is referenced from `.github/copilot-instructions.md`, and it should stay aligned with the live moldiness catalog and campaign reward flow in code.
+This document is still an active implementation helper for Fungus-Toast campaign moldiness progression. It is referenced from `AGENTS.md`, and it should stay aligned with the live moldiness catalog and campaign reward flow in code.
 
 Use this file when changing:
 - moldiness progression thresholds or rewards
