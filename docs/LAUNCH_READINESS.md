@@ -14,7 +14,7 @@ What stands between it and a launch is mostly product work: the campaign onboard
 | --- | --- |
 | `dotnet build FungusToast.sln` | Succeeded, 0 warnings, 0 errors |
 | `dotnet test FungusToast.sln` | Core 776/776, Simulation 297/297 passed |
-| Windows release build (`publish_itch_release.ps1 -BuildOnly`, Unity 6000.5.1f1 batch mode) | `Build Finished, Result: Success`, 0 `warning CS` / `error CS` lines in the Unity log |
+| Windows release build (`publish_itch_release.ps1 -BuildOnly`, Unity 6000.6.8f1 batch mode) | `Build Finished, Result: Success`, 0 `warning CS` / `error CS` lines in the Unity log |
 | Launch the built player windowed | Main menu renders (Custom Game, Campaign, Settings, Credits, Send Feedback, Quit, BETA BUILD badge, 1.37.0). Game Setup opens. Player log: no exceptions; six missing-script warnings |
 | Editor play-mode smoke (`scripts/unity_smoke.ps1`) | Menu, setup, mold choice and an 8-player 160x160 game all load; 0 console errors or warnings |
 | Unity compile in the Editor (`unity recompile`) | Up to date, 0 errors, 0 warnings |

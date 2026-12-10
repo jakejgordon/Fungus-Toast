@@ -45,7 +45,7 @@ git stash list                                  # currently empty
 |---|---|---|
 | Git for Windows | Current, with Git Credential Manager (default) | Repo; HTTPS auth via browser sign-in |
 | Unity Hub | Current | Editor and license management |
-| **Unity Editor 6000.5.1f1** (revision `0d9463e84828`) | Install exactly this. Modules: **Windows Build Support (Mono)**. Optional: Mac Build Support (Mono) | `ProjectVersion.txt`; the publish script and the SmartMerge config both look for `C:\Program Files\Unity\Hub\Editor\6000.5.1f1\` |
+| **Unity Editor 6000.6.8f1** (revision `237b6593792b`) | Install exactly this. The project moved from 6000.5.1f1 to 6000.6.8f1 on 2026-12-09 to match Scrapvolution. Modules: **Windows Build Support (Mono)**. Optional: Mac Build Support (Mono) | `ProjectVersion.txt`; the publish script and the SmartMerge config both look for `C:\Program Files\Unity\Hub\Editor\6000.6.8f1\` |
 | Unity CLI (`unity.exe`) | Comes with the `com.unity.pipeline` package flow; ends up at `%LOCALAPPDATA%\Unity\bin\unity.exe` | Used by `.mcp.json` / `.codex/config.toml` for the Unity MCP bridge and `scripts/unity_smoke.ps1` (see `docs/UNITY_AGENT_TESTING.md`) |
 | .NET 8 SDK | Builds `net8.0` and `netstandard2.1` projects | Core, Simulation, tests |
 | PowerShell 7 (`pwsh`) | | `tools/git/setup.ps1`, release and smoke scripts |
@@ -67,7 +67,7 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\pip install -r FungusToast.Analytics/requirements.txt
 ```
 
-Then open `FungusToast.Unity` in Unity Hub with 6000.5.1f1. The first import rebuilds `Library/`, so don't copy `Library/` from the old PC.
+Then open `FungusToast.Unity` in Unity Hub with 6000.6.8f1. The first import rebuilds `Library/`, so don't copy `Library/` from the old PC.
 
 **If your Windows username on the new PC isn't `jakej`:** the paths are portable except `.mcp.json` and `.codex/config.toml`, which hard-code `C:\Users\jakej\AppData\Local\Unity\bin\unity.exe`. Update those (and commit, or keep a local override).
 
@@ -101,7 +101,7 @@ Don't copy: `Library/`, `obj/`, `bin/` (except the tracked Core DLL, which comes
 ## 5. Verify on the new PC
 
 1. `dotnet build FungusToast.sln`, then `dotnet test FungusToast.Core.Tests` and `dotnet test FungusToast.Simulation.Tests`.
-2. Open the project in Unity 6000.5.1f1. Expect a clean import and no compile errors. Play a quick custom game.
+2. Open the project in Unity 6000.6.8f1. Expect a clean import and no compile errors. Play a quick custom game.
 3. With the Editor open: `pwsh scripts/unity_smoke.ps1` (checks the Unity CLI/MCP bridge and the menu-to-game path).
 4. Close Unity, then run `pwsh scripts/publish_itch_release.ps1 -BuildOnly`. This should produce `Builds/itch/windows/FungusToast.exe`. Launch it.
 5. Run `pwsh scripts/publish_itch_release.ps1 -PublishOnly -DryRun`. This exercises butler auth and the itch target **without uploading** (it still requires `version.txt` > `last-deployed-version.txt`, so do this when the next version bump happens, or skip and just run `butler status <itchTarget>` to confirm auth).

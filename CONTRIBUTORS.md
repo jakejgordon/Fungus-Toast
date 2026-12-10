@@ -5,7 +5,7 @@ Practical setup and workflow notes for anyone — human or AI-assisted — worki
 ## Prerequisites
 
 - .NET SDK 8.0+ (`FungusToast.Simulation` targets `net8.0`; `FungusToast.Core` targets `netstandard2.1`)
-- Unity `6000.5.1f1` (`FungusToast.Unity/ProjectSettings/ProjectVersion.txt` is authoritative) — only needed for `FungusToast.Unity`-facing work
+- Unity `6000.6.8f1` (`FungusToast.Unity/ProjectSettings/ProjectVersion.txt` is authoritative) — only needed for `FungusToast.Unity`-facing work
 - Python 3 — used by a few repo scripts (`scripts/run_campaign_balance.py`, `scripts/check_markdown_links.py`, and others)
 
 ## Quick start
