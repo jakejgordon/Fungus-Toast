@@ -88,6 +88,11 @@ namespace FungusToast.Unity.Campaign
         public int CurrentLevelGameplaySeed => State != null ? State.currentLevelGameplaySeed : 0;
         public MoldinessProgressSnapshot MoldinessProgress => MoldinessProgression.GetSnapshot(State?.moldiness);
         public bool HasPendingMoldinessUnlockChoice => State?.moldiness?.pendingUnlockTriggers?.Count > 0;
+        /// <summary>
+        /// The consolation Moldiness paid for the stage just lost, for the defeat screen. Runtime only:
+        /// the award itself is saved in the moldiness state.
+        /// </summary>
+        public MoldinessAwardResult? LastDefeatMoldinessAward { get; private set; }
         public bool HasSavedGameplayCheckpoint => State?.hasInLevelGameplayCheckpoint == true;
         public bool HasUnlockedCampaignMycovariantDraftRedraw => HasUnlockedMoldinessReward(MoldinessUnlockCatalog.SporeSiftingRewardId);
         public bool CanUseCampaignMycovariantDraftRedraw => State != null
@@ -485,8 +490,14 @@ namespace FungusToast.Unity.Campaign
             {
                 return;
             }
+            LastDefeatMoldinessAward = null;
             if (!victory)
             {
+                int lostLevelDisplay = State.levelIndex + 1;
+                State.moldiness ??= MoldinessProgression.CreateDefaultState();
+                var consolation = MoldinessProgression.AwardForLevelLoss(State.moldiness, lostLevelDisplay);
+                LastDefeatMoldinessAward = consolation;
+                Debug.Log($"[CampaignController] Moldiness: lost level {lostLevelDisplay}, consolation +{consolation.AmountAwarded}, progress {consolation.PreviousProgress}->{consolation.NewProgress}/{consolation.CurrentThreshold}, tier {consolation.PreviousTierIndex}->{consolation.NewTierIndex}.");
                 ClearGameplayCheckpoint(saveAfterClear: false);
                 ClearTemporaryTestingAdaptations(saveAfterClear: false);
                 State.requiresNewCampaignStart = true;

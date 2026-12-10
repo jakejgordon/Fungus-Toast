@@ -1,5 +1,27 @@
 # Fungus-Toast Worklog
 
+## Replay feedback: loss consolation, income readout, opponent names — 2026-12-10
+
+Branch `feat/replay-feedback`, from Jake's answers to the playtest suggestions. A lost stage now pays
+half its clear Moldiness, rounded down (Core `MoldinessProgression.GetConsolationForLostLevel` and
+`AwardForLevelLoss`, applied in `CampaignController.OnGameFinished`; no save schema change). A threshold
+crossed by a loss is claimed through the existing pending-reward flow from the main menu. The points
+counter shows "+N per round" (base income only; chance-based bonuses left out). The scoreboard, results,
+draft banner, draft log, winner log line and cell tooltip show the AI's roster name through
+`PlayerInspectorContent.GetDisplayName`; `Player.PlayerName` and saves are unchanged.
+
+Campaign harness (safe proxy, 100 games, seeds 20260327 and 20261210), artifacts read with
+`analyze_balance.py`: Stage 1 100%; Stage 2 46% vs GrowthTempo, 96% vs InfiltrationSurge; Stage 3 74.5%
+and 73% (target 90-100%); Stage 4 100% (target 70-90%); Stage 5 86% (target 50-70%). No tuning changed;
+waiting on Jake.
+
+Verified 2026-12-10: `dotnet test FungusToast.sln` (Core 784, Simulation 297, 0 failed); worktree Editor
+compiled with no errors or warnings; Play Mode showed "Toxic Turtle" on the scoreboard and results,
+"Mutation Points: 5 +5 per round", a forced Stage 3 loss showing "+1 Moldiness" at 1/6 and saving
+progress 1, and a loss from 5/6 showing "New reward unlocked!", then "Campaign (Pending Reward)" on the
+main menu, and the claimed reward saved (unlock level 1). Saves and editor prefs restored after.
+Known nit: that deferred reward screen still says the reward comes "before the normal adaptation draft".
+
 ## Claude Code setup on Jake-PC (ADR 0016) — 2026-12-09
 
 Branch `claude/claude-code-setup`. Skill originals moved to tracked `.claude/skills/` (plus a new

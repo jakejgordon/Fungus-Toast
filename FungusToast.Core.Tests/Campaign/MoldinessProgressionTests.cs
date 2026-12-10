@@ -20,6 +20,31 @@ public class MoldinessProgressionTests
         Assert.Equal(8, reward);
     }
 
+    [Theory]
+    [InlineData(1, 0)]
+    [InlineData(2, 0)]
+    [InlineData(3, 1)]
+    [InlineData(6, 1)]
+    [InlineData(7, 2)]
+    [InlineData(15, 4)]
+    [InlineData(0, 0)]
+    public void Lost_stage_consolation_is_half_the_clear_reward_rounded_down(int lostLevelDisplay, int expected)
+    {
+        Assert.Equal(expected, MoldinessProgression.GetConsolationForLostLevel(lostLevelDisplay));
+    }
+
+    [Fact]
+    public void Award_for_level_loss_applies_the_consolation()
+    {
+        var state = new MoldinessProgressionState { currentProgress = 2, lifetimeEarned = 2 };
+
+        var result = MoldinessProgression.AwardForLevelLoss(state, lostLevelDisplay: 3);
+
+        Assert.Equal(1, result.AmountAwarded);
+        Assert.Equal(3, state.currentProgress);
+        Assert.Equal(3, state.lifetimeEarned);
+    }
+
     [Fact]
     public void Apply_award_rolls_multiple_thresholds_and_preserves_overflow()
     {

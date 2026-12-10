@@ -407,7 +407,7 @@ namespace FungusToast.Unity.UI
 
                 row.PlayerId = player.PlayerId; // <-- Set PlayerId
                 row.SetIcon(GameManager.Instance.GameUI.PlayerUIBinder.GetPlayerIcon(player.PlayerId));
-                row.SetPlayerIdentity(player.PlayerName);
+                row.SetPlayerIdentity(PlayerInspectorContent.GetDisplayName(player, GameManager.Instance));
                 row.SetRank(playerSummaryRows.Count + 1);
                 row.SetCounts(1, 0, 0);
                 playerSummaryRows[player.PlayerId] = row;

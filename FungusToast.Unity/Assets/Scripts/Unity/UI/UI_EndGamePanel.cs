@@ -66,6 +66,8 @@ namespace FungusToast.Unity.UI
         private const float EndGameResultsScrollMinHeight = 220f;
         private const float EndGameTestingRailMinimumCardWidth = 1480f;
         private const float CampaignMoldinessSummaryPanelMinWidth = 280f;
+        // First stage whose loss pays a Moldiness consolation (Core pays half the clear reward, rounded down).
+        private static readonly int DefeatConsolationFirstStageDisplay = FindFirstConsolationStageDisplay();
         private const float CampaignMoldinessSummaryPanelPreferredWidth = 288f;
         private const float CampaignMoldinessSummaryTextWidth = 248f;
         private const float CampaignMoldinessUnlockedRewardsGridWidth = 400f;
@@ -825,7 +827,7 @@ namespace FungusToast.Unity.UI
                 row.Populate(
                     rank,
                     icon,
-                    p.PlayerName,
+                    DisplayNameOf(p),
                     summary.LivingCells,
                     summary.ResistantCells,
                     summary.DeadCells,
@@ -931,7 +933,7 @@ namespace FungusToast.Unity.UI
                 row.Populate(
                     rank,
                     icon,
-                    player.PlayerName,
+                    DisplayNameOf(player),
                     summary.LivingCells,
                     summary.ResistantCells,
                     summary.DeadCells,
@@ -964,6 +966,26 @@ namespace FungusToast.Unity.UI
             StartCoroutine(FadeCanvasGroup(1f, 0.25f));
         }
 
+        // AI players are built with slot names ("AI Player 2"); show their roster name instead.
+        private static string DisplayNameOf(Player player)
+        {
+            return PlayerInspector.PlayerInspectorContent.GetDisplayName(player, GameManager.Instance);
+        }
+
+        private static int FindFirstConsolationStageDisplay()
+        {
+            const int searchLimit = 64;
+            for (int stage = 1; stage <= searchLimit; stage++)
+            {
+                if (GetConsolationForLostLevel(stage) > 0)
+                {
+                    return stage;
+                }
+            }
+
+            return searchLimit;
+        }
+
         private static CampaignVictorySnapshot EnsureCampaignOutcomePresentationSnapshot(
             CampaignVictorySnapshot snapshot,
             bool victory,
@@ -985,8 +1007,18 @@ namespace FungusToast.Unity.UI
 
             if (!victory)
             {
-                snapshot.moldinessProgressBeforeAward = moldinessSnapshot.CurrentProgress;
-                snapshot.moldinessTierBeforeAward = moldinessSnapshot.CurrentTierIndex;
+                var consolation = GameManager.Instance?.CampaignController?.LastDefeatMoldinessAward;
+                if (consolation.HasValue && consolation.Value.AmountAwarded > 0)
+                {
+                    snapshot.moldinessAwarded = consolation.Value.AmountAwarded;
+                    snapshot.moldinessProgressBeforeAward = consolation.Value.PreviousProgress;
+                    snapshot.moldinessTierBeforeAward = consolation.Value.PreviousTierIndex;
+                }
+                else
+                {
+                    snapshot.moldinessProgressBeforeAward = moldinessSnapshot.CurrentProgress;
+                    snapshot.moldinessTierBeforeAward = moldinessSnapshot.CurrentTierIndex;
+                }
             }
 
             return snapshot;
@@ -1702,7 +1734,7 @@ namespace FungusToast.Unity.UI
 
             int livingGap = Math.Max(0, winnerSummary.LivingCells - humanSummary.LivingCells);
             string placement = $"You finished {FormatOrdinal(humanIndex + 1)} of {ranked.Count}, "
-                + $"{livingGap:N0} living cell{Pluralize(livingGap)} behind {winner.PlayerName} "
+                + $"{livingGap:N0} living cell{Pluralize(livingGap)} behind {DisplayNameOf(winner)} "
                 + $"({humanSummary.LivingCells:N0} vs {winnerSummary.LivingCells:N0}).";
 
             var statistics = playerStatistics ?? EndgamePlayerStatisticsSnapshot.Empty;
@@ -1712,11 +1744,11 @@ namespace FungusToast.Unity.UI
             string recap = null;
             if (humanSummary.DeadCells > humanSummary.LivingCells && humanSummary.DeadCells > winnerSummary.DeadCells)
             {
-                recap = $"Decay hit you hardest: {humanSummary.DeadCells:N0} of your cells died, against {winnerSummary.DeadCells:N0} of {winner.PlayerName}'s.";
+                recap = $"Decay hit you hardest: {humanSummary.DeadCells:N0} of your cells died, against {winnerSummary.DeadCells:N0} of {DisplayNameOf(winner)}'s.";
             }
             else if (winnerSpent - humanSpent >= Math.Max(10, winnerSpent / 5))
             {
-                recap = $"{winner.PlayerName} spent {winnerSpent - humanSpent:N0} more mutation points than you ({winnerSpent:N0} vs {humanSpent:N0}).";
+                recap = $"{DisplayNameOf(winner)} spent {winnerSpent - humanSpent:N0} more mutation points than you ({winnerSpent:N0} vs {humanSpent:N0}).";
             }
 
             return recap == null ? placement : $"{placement}\n{recap}";
@@ -1790,7 +1822,7 @@ namespace FungusToast.Unity.UI
             fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
 
             var title = CreateCarryoverInfoText(root.transform,
-                victory ? $"+{snapshot.moldinessAwarded} Moldiness" : "Moldiness progression",
+                victory || snapshot.moldinessAwarded > 0 ? $"+{snapshot.moldinessAwarded} Moldiness" : "Moldiness progression",
                 24f,
                 UIStyleTokens.Text.Primary,
                 FontStyles.Bold);
@@ -1802,8 +1834,7 @@ namespace FungusToast.Unity.UI
             meter.TileFilled = () => GameManager.Instance?.PlayStartingSporeDropSound();
             meter.SliceCrumbled = () => GameManager.Instance?.PlayMoldinessToastCrumbleSound();
             meter.LevelReached = () => GameManager.Instance?.PlayMoldinessLevelUpSound();
-            bool animateAward = victory
-                && snapshot.moldinessAwarded > 0
+            bool animateAward = snapshot.moldinessAwarded > 0
                 && !ReferenceEquals(snapshot, lastAnimatedMoldinessSnapshot);
             if (animateAward)
             {
@@ -1825,11 +1856,27 @@ namespace FungusToast.Unity.UI
             // distance to the next reward; say it outright rather than leaving the meter to imply it.
             int moldinessToNextLevel = Mathf.Max(1,
                 FungusToast.Unity.Campaign.MoldinessProgression.GetThresholdForTier(snapshot.moldinessTierAfterAward) - snapshot.moldinessProgressAfterAward);
-            string thresholdMessage = pendingRewards > 0
-                ? (pendingRewards == 1 ? "New reward unlocked! Claim it below." : $"{pendingRewards} new rewards unlocked! Claim them below.")
-                : (snapshot.moldinessAwarded > 0
-                    ? $"{moldinessToNextLevel} more Moldiness to reach Level {snapshot.moldinessTierAfterAward + 2} and unlock its reward."
-                    : "Moldiness is earned by clearing stages - none gained this run.");
+            string nextLevelMessage = $"{moldinessToNextLevel} more Moldiness to reach Level {snapshot.moldinessTierAfterAward + 2} and unlock its reward.";
+            string thresholdMessage;
+            if (pendingRewards > 0)
+            {
+                string claimWhere = victory ? "below" : "from the Campaign menu";
+                thresholdMessage = pendingRewards == 1
+                    ? $"New reward unlocked! Claim it {claimWhere}."
+                    : $"{pendingRewards} new rewards unlocked! Claim them {claimWhere}.";
+            }
+            else if (!victory)
+            {
+                thresholdMessage = snapshot.moldinessAwarded > 0
+                    ? $"A small consolation for reaching Stage {snapshot.clearedLevelDisplay}. {nextLevelMessage}"
+                    : $"Clear stages to earn Moldiness. From Stage {DefeatConsolationFirstStageDisplay}, a loss earns a little too.";
+            }
+            else
+            {
+                thresholdMessage = snapshot.moldinessAwarded > 0
+                    ? nextLevelMessage
+                    : "Moldiness is earned by clearing stages.";
+            }
 
             var detail = CreateCarryoverInfoText(root.transform,
                 thresholdMessage,
@@ -3504,7 +3551,7 @@ namespace FungusToast.Unity.UI
 
             if (detailsTitleText != null)
             {
-                detailsTitleText.text = $"{player.PlayerName} Details";
+                detailsTitleText.text = $"{DisplayNameOf(player)} Details";
             }
 
             if (detailsSubtitleText != null)

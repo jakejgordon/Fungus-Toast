@@ -479,7 +479,7 @@ namespace FungusToast.Unity.UI
 
             return player.PlayerType == PlayerTypeEnum.Human
                 ? $"{player.PlayerName} (You)"
-                : player.PlayerName;
+                : FungusToast.Unity.UI.PlayerInspector.PlayerInspectorContent.GetDisplayName(player, GameManager.Instance);
         }
 
         private void AppendAge(FungalCell cell)

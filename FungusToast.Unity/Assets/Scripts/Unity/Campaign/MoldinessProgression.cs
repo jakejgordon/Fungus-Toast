@@ -91,6 +91,11 @@ namespace FungusToast.Unity.Campaign
             return CoreCampaign.MoldinessProgression.GetRewardForClearedLevel(clearedLevelDisplay, isFinalCampaignVictory);
         }
 
+        public static int GetConsolationForLostLevel(int lostLevelDisplay)
+        {
+            return CoreCampaign.MoldinessProgression.GetConsolationForLostLevel(lostLevelDisplay);
+        }
+
         public static int GetThresholdForTier(int tierIndex)
         {
             return CoreCampaign.MoldinessProgression.GetThresholdForTier(tierIndex);
@@ -120,6 +125,15 @@ namespace FungusToast.Unity.Campaign
             var targetState = state ?? CreateDefaultState();
             var coreState = ToCoreState(targetState);
             var result = CoreCampaign.MoldinessProgression.AwardForLevelClear(coreState, clearedLevelDisplay, isFinalCampaignVictory);
+            ApplyCoreState(coreState, targetState);
+            return FromCoreResult(result);
+        }
+
+        public static MoldinessAwardResult AwardForLevelLoss(MoldinessProgressionState state, int lostLevelDisplay)
+        {
+            var targetState = state ?? CreateDefaultState();
+            var coreState = ToCoreState(targetState);
+            var result = CoreCampaign.MoldinessProgression.AwardForLevelLoss(coreState, lostLevelDisplay);
             ApplyCoreState(coreState, targetState);
             return FromCoreResult(result);
         }

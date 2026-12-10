@@ -89,6 +89,10 @@ namespace FungusToast.Core.Campaign
     {
         private const int FinalCampaignVictoryRewardMultiplier = 2;
 
+        // A lost stage pays this fraction of what clearing it would have paid, rounded down,
+        // so losses at Stages 1-2 pay nothing and a Stage 3 loss pays 1.
+        private const int LostLevelConsolationDivisor = 2;
+
         private static readonly int[] RewardByClearedLevelDisplay =
         {
             1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8
@@ -120,6 +124,19 @@ namespace FungusToast.Core.Campaign
 
             int previousReward = RewardByClearedLevelDisplay[index - 1];
             return Math.Max(reward, previousReward * FinalCampaignVictoryRewardMultiplier);
+        }
+
+        /// <summary>
+        /// The small Moldiness consolation for losing a stage: half the clear reward, rounded down.
+        /// </summary>
+        public static int GetConsolationForLostLevel(int lostLevelDisplay)
+        {
+            if (lostLevelDisplay <= 0)
+            {
+                return 0;
+            }
+
+            return GetRewardForClearedLevel(lostLevelDisplay) / LostLevelConsolationDivisor;
         }
 
         public static int GetThresholdForTier(int tierIndex)
@@ -160,6 +177,14 @@ namespace FungusToast.Core.Campaign
             state ??= CreateDefaultState();
             int amount = GetRewardForClearedLevel(clearedLevelDisplay, isFinalCampaignVictory);
             return ApplyAward(state, amount);
+        }
+
+        public static MoldinessAwardResult AwardForLevelLoss(
+            MoldinessProgressionState state,
+            int lostLevelDisplay)
+        {
+            state ??= CreateDefaultState();
+            return ApplyAward(state, GetConsolationForLostLevel(lostLevelDisplay));
         }
 
         public static MoldinessAwardResult ApplyAward(MoldinessProgressionState state, int amount)

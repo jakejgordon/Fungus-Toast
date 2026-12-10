@@ -204,7 +204,7 @@ namespace FungusToast.Unity
             var winner = ranked.FirstOrDefault();
             if (winner != null)
             {
-                ui.GameLogRouter?.OnGameEnd(winner.PlayerName);
+                ui.GameLogRouter?.OnGameEnd(FungusToast.Unity.UI.PlayerInspector.PlayerInspectorContent.GetDisplayName(winner, GameManager.Instance));
             }
 
             bool isCampaign = getGameMode() == GameMode.Campaign

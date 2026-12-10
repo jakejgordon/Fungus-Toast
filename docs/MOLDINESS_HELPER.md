@@ -24,6 +24,7 @@ Moldiness is the campaign meta-progression currency.
 
 Current implemented assumptions:
 - level clears award persistent moldiness
+- a lost stage awards half its clear reward, rounded down (nothing for Stages 1-2)
 - reward amount scales by campaign depth
 - threshold overflow carries over
 - a single award can cross multiple thresholds

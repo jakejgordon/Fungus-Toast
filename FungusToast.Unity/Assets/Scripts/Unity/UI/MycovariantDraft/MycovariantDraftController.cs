@@ -371,7 +371,7 @@ namespace FungusToast.Unity.UI.MycovariantDraft
         private void UpdateDraftBanner()
         {
             if (currentPlayer.PlayerType == PlayerTypeEnum.AI)
-                draftBannerText.text = $"{aiTurnBannerPrefix}: {currentPlayer.PlayerName}";
+                draftBannerText.text = $"{aiTurnBannerPrefix}: {FungusToast.Unity.UI.PlayerInspector.PlayerInspectorContent.GetDisplayName(currentPlayer, GameManager.Instance)}";
             else
                 draftBannerText.text = humanTurnBannerText;
         }
@@ -480,7 +480,7 @@ namespace FungusToast.Unity.UI.MycovariantDraft
                 return;
 
             PlayDraftPickConfirmSound();
-            GameManager.Instance.GameUI.GameLogRouter?.OnDraftPick(currentPlayer.PlayerName, picked.Name);
+            GameManager.Instance.GameUI.GameLogRouter?.OnDraftPick(FungusToast.Unity.UI.PlayerInspector.PlayerInspectorContent.GetDisplayName(currentPlayer, GameManager.Instance), picked.Name);
 
             // Active picks may take ownership of the board for a presentation coroutine.
             // Block draft progression before resolving one so no subsequent pick can run
@@ -2715,7 +2715,7 @@ namespace FungusToast.Unity.UI.MycovariantDraft
         private static string BuildPickAnnouncement(Player player, Mycovariant picked, PlayerMycovariant playerMyco)
         {
             string categoryFlavor = GetPickFlavor(player, picked, playerMyco);
-            return $"{player.PlayerName} drafted {picked.Name} — {categoryFlavor}.";
+            return $"{FungusToast.Unity.UI.PlayerInspector.PlayerInspectorContent.GetDisplayName(player, GameManager.Instance)} drafted {picked.Name} — {categoryFlavor}.";
         }
 
         private static string GetPickFlavor(Player player, Mycovariant picked, PlayerMycovariant playerMyco)

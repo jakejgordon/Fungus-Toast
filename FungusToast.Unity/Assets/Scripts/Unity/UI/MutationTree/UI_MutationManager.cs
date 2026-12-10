@@ -83,6 +83,8 @@ namespace FungusToast.Unity.UI.MutationTree
 
         [Header("UI Wiring")]
         [SerializeField] private TextMeshProUGUI mutationPointsCounterText = null!;
+        // The per-round income suffix on the points counter is drawn smaller than the count itself.
+        private const int MutationPointsIncomeFontScalePercent = 80;
         [SerializeField] private Button bankPointsButton = null!;
         [SerializeField] private Sprite? bankPointsButtonIcon;
         [SerializeField] private AudioClip? mutationUpgradeSuccessClip = null;
@@ -864,7 +866,7 @@ namespace FungusToast.Unity.UI.MutationTree
                 buttonOutline.enabled = false;
 
                 if (mutationPointsCounterText != null)
-                    mutationPointsCounterText.text = $"Mutation Points: {humanPlayer.MutationPoints}";
+                    mutationPointsCounterText.text = FormatMutationPointsCounter(humanPlayer.MutationPoints);
 
                 return;
             }
@@ -876,7 +878,7 @@ namespace FungusToast.Unity.UI.MutationTree
                 buttonOutline.enabled = false;
 
                 if (mutationPointsCounterText != null)
-                    mutationPointsCounterText.text = $"Mutation Points: {humanPlayer.MutationPoints}";
+                    mutationPointsCounterText.text = FormatMutationPointsCounter(humanPlayer.MutationPoints);
 
                 return;
             }
@@ -896,7 +898,22 @@ namespace FungusToast.Unity.UI.MutationTree
             }
 
             if (mutationPointsCounterText != null)
-                mutationPointsCounterText.text = $"Mutation Points: {points}";
+                mutationPointsCounterText.text = FormatMutationPointsCounter(points);
+        }
+
+        /// <summary>
+        /// The points counter plus the guaranteed income the colony gets each round, so a player
+        /// can plan a save-up without counting rounds. Bonus income from mutations is chance-based
+        /// and is left out.
+        /// </summary>
+        private string FormatMutationPointsCounter(int points)
+        {
+            if (humanPlayer == null)
+            {
+                return $"Mutation Points: {points}";
+            }
+
+            return $"Mutation Points: {points}  <size={MutationPointsIncomeFontScalePercent}%><color=#{UIStyleTokens.ToHtmlRgb(UIStyleTokens.Text.Secondary)}>+{humanPlayer.GetMutationPointIncome()} per round</color></size>";
         }
 
         private void AnimatePulse()
@@ -2354,7 +2371,7 @@ namespace FungusToast.Unity.UI.MutationTree
         public void ClearProjectedCost()
         {
             if (mutationPointsCounterText == null || humanPlayer == null) return;
-            mutationPointsCounterText.text = $"Mutation Points: {humanPlayer.MutationPoints}";
+            mutationPointsCounterText.text = FormatMutationPointsCounter(humanPlayer.MutationPoints);
             basePointsText = null;
         }
 
