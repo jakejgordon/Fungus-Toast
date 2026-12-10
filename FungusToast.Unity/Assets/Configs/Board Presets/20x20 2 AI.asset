@@ -18,7 +18,7 @@ MonoBehaviour:
   aiPlayers: []
   pooledAiPlayerCount: 2
   aiStrategyPool:
-  - CMP_Surge_BeaconSprinter_Medium
-  - CMP_Surge_BeaconTempo_Medium
   - TST_Training_ResilientMycelium
+  - CMP_Surge_GrowthTempo_Medium
+  - CMP_Reclaim_InfiltrationSurge_Easy
   poolAdaptationOverrides: []

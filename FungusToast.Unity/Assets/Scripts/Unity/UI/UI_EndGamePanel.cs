@@ -1135,8 +1135,12 @@ namespace FungusToast.Unity.UI
             bool hasAvailableOffers = offers != null && offers.Count > 0;
             if (outcomeLabel != null)
             {
+                // After a defeat (or the final stage) no adaptation draft follows the reward.
+                bool adaptationDraftFollows = GameManager.Instance?.CampaignController?.State?.pendingAdaptationSelection == true;
                 string subtitle = hasAvailableOffers
-                    ? "Choose one moldiness reward before the normal adaptation draft."
+                    ? (adaptationDraftFollows
+                        ? "Choose one moldiness reward before the normal adaptation draft."
+                        : "Choose one moldiness reward. It carries into all future campaign runs.")
                     : "No moldiness rewards are available for this threshold. Continue to move on.";
                 outcomeLabel.text =
                     $"<color=#{ToHex(UIStyleTokens.State.Warning)}><b>Moldiness Threshold Reached</b></color>\n" +
@@ -1959,7 +1963,7 @@ namespace FungusToast.Unity.UI
             fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
 
             var info = CreateCarryoverInfoText(root.transform,
-                "Win campaign games to unlock rewards and permanent improvements that benefit all future campaign runs.",
+                "Earn Moldiness in campaign games to unlock rewards and permanent improvements that benefit all future campaign runs.",
                 18f,
                 UIStyleTokens.Text.Secondary,
                 FontStyles.Normal);

@@ -18,6 +18,12 @@ Do **not** use it for detailed simulation history or long experiment logs. Those
 - Starting Adaptations are now a real authoring lever for curated elites/boss-like opponents.
 - Hard-tier molds (`*_Hard`) are too punishing before roughly Campaign10; even one hard mold as early as Campaign8 has driven the safe proxy to `0/20` in prior screens. Introduce hard identities gradually starting around Campaign10, and confirm with an artifact-backed run before locking in an earlier placement.
 
+## Early-campaign pools (Stages 2-3)
+
+- `Campaign1` (`15x15 1 AI.asset`) pools `CMP_Reclaim_InfiltrationSurge_Easy` and `TST_Training_ResilientMycelium`.
+- `Campaign2` (`20x20 2 AI.asset`) draws two of `TST_Training_ResilientMycelium`, `CMP_Surge_GrowthTempo_Medium` and `CMP_Reclaim_InfiltrationSurge_Easy`.
+- Keep `CMP_Surge_BeaconTempo_Medium` and `CMP_Surge_BeaconSprinter_Medium` out of Stages 1-4. On these small boards the safe proxy wins only 49-75% against any lineup that includes one, and 40-54% when one joins the Stage 4 lineup; weaker partners make the Beacon stronger, not weaker. `GrowthTempo` beats the proxy 54% one-on-one at 15x15 but sits at 91-96% in a Stage 3 pair (2026-12-10 runs, details in `docs/WORKLOG.md`).
+
 ## Supplemental campaign difficulty indices
 
 The ladder validator primarily uses the frozen P7 Campaign-panel point estimates.

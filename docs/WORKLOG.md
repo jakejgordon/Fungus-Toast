@@ -1,5 +1,23 @@
 # Fungus-Toast Worklog
 
+## Stages 2-3 retuned; deferred reward text fixed — 2026-12-10
+
+Jake approved slight tuning. The Medium Beacon AIs were the Stage 3 wall: 50-game screens put the
+safe proxy at 60% with InfiltrationSurge, 49% with ToxicTurtle, and 40-54% when a Beacon replaced one
+Stage 4 opponent. Beacon-free Stage 3 pairs screened at 96-100%. New pools: Campaign1 =
+InfiltrationSurge_Easy + ResilientMycelium; Campaign2 draws 2 of ResilientMycelium, GrowthTempo_Medium,
+InfiltrationSurge_Easy. Stage 4 (Campaign3, the Easy start) left alone at 100%, above its 70-90% band.
+
+100-game confirmation, read with `analyze_balance.py` (`campaign_balance_lvl0{1,2}_*_g100_seed*`):
+Stage 2 98% (seed 20260327, vs ResilientMycelium), 96% (20261210 and 20261211, vs InfiltrationSurge);
+Stage 3 95% (20260327, GrowthTempo + InfiltrationSurge), 99% (20261210, ResilientMycelium +
+InfiltrationSurge), 91% (20261211, GrowthTempo + ResilientMycelium), 93% (20261212). All inside 90-100%.
+
+The deferred Moldiness reward screen now says "It carries into all future campaign runs." instead of
+promising an adaptation draft when none follows (after a loss), and its info line says "Earn Moldiness
+in campaign games". Verified 2026-12-10 in Play Mode with a loss from 5/6 Moldiness; worktree Editor
+compiled with no errors or warnings. Saves and editor prefs restored after.
+
 ## Replay feedback: loss consolation, income readout, opponent names — 2026-12-10
 
 Branch `feat/replay-feedback`, from Jake's answers to the playtest suggestions. A lost stage now pays
