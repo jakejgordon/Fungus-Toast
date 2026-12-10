@@ -501,8 +501,6 @@ public class StrategyCatalogTests
             "CMP_Growth_PutridTendrils_Medium",
             "CMP_Growth_WildfireBloom_Medium",
             "CMP_Reclaim_Scavenger_Easy",
-            "CMP_Surge_BeaconSprinter_Medium",
-            "CMP_Surge_BeaconTempo_Medium",
             "CMP_Surge_GrowthTempo_Medium",
             "CMP_Surge_Pulsar_Easy",
             "TST_AI10_BeaconRegression",
