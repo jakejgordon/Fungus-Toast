@@ -3,7 +3,9 @@
 - a hand edit to a Unity-generated project file (Assembly-CSharp.csproj and friends);
 - a hand edit to a generated content catalog (regenerate with the ContentProfiles tests instead, ADR 0011);
 - a hand edit to a Codex skill copy under .agents/skills/ (edit the original in .claude/skills/, then sync);
-- staging everything at once: git add -A / --all / ., or git commit -a.
+- staging everything at once: git add -A / --all / ., or git commit -a;
+- switching the branch of the main checkout, which stays on main (Jake's choice, 2026-12-09): work in a sibling
+  worktree under ../FungusToast.worktrees/ instead (docs/GIT_WORKTREE_WORKFLOW.md).
 
 Reads the hook's JSON on stdin; exit 2 with a reason on stderr blocks the tool call. Anything it cannot parse is let
 through, so a broken guard never stops work. Codex has no hooks: CI and review catch the same rules later.
@@ -12,6 +14,7 @@ through, so a broken guard never stops work. Codex has no hooks: CI and review c
 import json
 import re
 import shlex
+import subprocess
 import sys
 
 UNITY_GENERATED_PROJECTS = (
@@ -72,16 +75,46 @@ def git_subcommands(command):
         token = tokens[i]
         if token not in ("git", "git.exe") and not token.endswith(("/git", "\\git", "/git.exe", "\\git.exe")):
             continue  # git counts only as the command itself, not as an argument (echo "git add -A")
-        j = i + 1
+        j, folder = i + 1, None
         while j < len(tokens) and tokens[j].startswith("-"):
+            if tokens[j] == "-C" and j + 1 < len(tokens):
+                folder = tokens[j + 1]
             j += 2 if tokens[j] in ("-C", "-c", "--git-dir", "--work-tree") else 1
         if j < len(tokens):
-            yield tokens[j], tokens[j + 1:]
+            yield tokens[j], tokens[j + 1:], folder
 
 
-def check_shell(data):
+def is_main_checkout(folder):
+    """True when folder is inside the main working tree (not a linked worktree) of a repository."""
+    try:
+        out = subprocess.run(["git", "-C", folder, "rev-parse", "--path-format=absolute", "--git-dir", "--git-common-dir"],
+                             capture_output=True, text=True, timeout=10)
+    except Exception:
+        return False
+    lines = out.stdout.split()
+    return out.returncode == 0 and len(lines) == 2 and norm(lines[0]) == norm(lines[1])
+
+
+def switches_branch(sub, args):
+    if sub not in ("checkout", "switch"):
+        return False
+    if not args or "--" in args:
+        return False  # restoring files, not switching
+    if any(a in ("-b", "-B", "-c", "-C", "--orphan", "--detach", "-d") for a in args):
+        return True
+    targets = [a for a in args if not a.startswith("-")]
+    return bool(targets) and targets[0] != "main"
+
+
+def check_shell(data, cwd):
     command = data.get("command") or ""
-    for sub, args in git_subcommands(command):
+    changes_folder = re.search(r"(^|[;&|\s(])(cd|pushd|Set-Location|sl)\s", command)
+    for sub, args, folder in git_subcommands(command):
+        if switches_branch(sub, args) and (folder or not changes_folder) and is_main_checkout(folder or cwd or "."):
+            block("The main checkout stays on main (Jake's choice, 2026-12-09): sessions started there read their "
+                  "instructions, skills and hooks from it. Create a sibling worktree instead, for example "
+                  "git worktree add -b <branch> ../FungusToast.worktrees/<task> origin/main "
+                  "(docs/GIT_WORKTREE_WORKFLOW.md).")
         if sub == "add":
             flags = [a for a in args if a.startswith("-")]
             paths = [a for a in args if not a.startswith("-")]
@@ -104,7 +137,7 @@ def main():
     if tool in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
         check_file_edit(data)
     elif tool in ("Bash", "PowerShell"):
-        check_shell(data)
+        check_shell(data, event.get("cwd"))
     return 0
 
 
