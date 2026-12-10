@@ -94,6 +94,7 @@ These are useful for narrower tasks and should remain discoverable here even whe
 These are not canonical design docs, but they are useful for active work.
 
 - `../../docs/WORKLOG.md` — current thread, handoff, progress, and next steps
+- `../../docs/NEW_PC_MIGRATION_PLAN.md` — moving development to a new PC: tools, clone and setup, credentials to regenerate and revoke, verification
 - `../../docs/LAUNCH_READINESS.md` — launch readiness audit (2026-10-29): what stands between the beta and a formal launch
 
 ## 5. Docs vs Instructions vs Skills
