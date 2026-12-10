@@ -2,7 +2,7 @@
 
 Code-structure decisions for Fungus Toast, recorded as ADRs (see [ADR 0001](0001-record-code-decisions-as-adrs.md)). [AGENTS.md](../../AGENTS.md) points here.
 
-ADRs 0001-0010 were backfilled on 2026-10-29 from rules that were already settled and enforced in the repository docs (`.github/copilot-instructions.md`, `ARCHITECTURE_OVERVIEW.md`, `BUILD_INSTRUCTIONS.md`, `SAVE_COMPATIBILITY.md`, `UNITY_CODE_FIRST_MIGRATION.md`, and the simulation helpers). They record those decisions in one place; they do not change behavior. Each one links the helper doc that holds the detailed procedure.
+ADRs 0001-0010 were backfilled on 2026-10-29 from rules that were already settled and enforced in the repository docs (`.github/copilot-instructions.md`, `ARCHITECTURE_OVERVIEW.md`, `BUILD_INSTRUCTIONS.md`, `SAVE_COMPATIBILITY.md`, `UNITY_CODE_FIRST_MIGRATION.md`, and the simulation helpers). They record those decisions in one place; they do not change behavior. Each one links the helper doc that holds the detailed procedure. ADRs 0011-0015 were backfilled on 2026-12-09 the same way, each citing the commits and docs it rests on.
 
 | ADR | Decision | Status |
 | --- | --- | --- |
@@ -11,11 +11,17 @@ ADRs 0001-0010 were backfilled on 2026-10-29 from rules that were already settle
 | [0003](0003-core-dll-checked-into-unity.md) | The Core DLL is checked into the Unity project | Accepted (backfilled) |
 | [0004](0004-code-first-unity-wiring.md) | Unity wiring moves from the Inspector to code | Accepted (backfilled); migration in progress |
 | [0005](0005-no-magic-constants.md) | Tunable values live in constants files | Accepted (backfilled) |
-| [0006](0006-agent-instructions.md) | One shared agent instruction file | Accepted 2026-10-29 |
+| [0006](0006-agent-instructions.md) | One shared agent instruction file | Accepted 2026-10-29; amended by 0016 |
 | [0007](0007-testing-and-validation.md) | Testing and validation layers | Accepted 2026-10-29 |
 | [0008](0008-scoped-saves-and-compatibility.md) | Scoped saves and save compatibility | Accepted (backfilled) |
 | [0009](0009-artifact-backed-balance.md) | Balance calls rest on exported simulation artifacts | Accepted (backfilled) |
 | [0010](0010-release-pipeline.md) | Release pipeline: local Windows build, butler, semantic versions, tags | Accepted (backfilled) |
+| [0011](0011-content-profiles-and-generated-catalogs.md) | Content carries AI profiles, and the content catalogs are generated | Accepted (backfilled) |
+| [0012](0012-ui-style-tokens-and-contrast.md) | UI colors come from style tokens, and labels never sit on raw accents | Accepted (backfilled) |
+| [0013](0013-unity-scene-merge-and-worktrees.md) | Unity scenes merge semantically, cosmetic churn is filtered, tasks run in worktrees | Accepted (backfilled) |
+| [0014](0014-pinned-unity-editor-version.md) | The Unity Editor version is pinned and changes only at Jake's request | Accepted (backfilled) |
+| [0015](0015-per-file-nullable-in-unity.md) | Nullable reference types are opt-in per file in Unity scripts | Accepted (backfilled) |
+| [0016](0016-claude-code-setup.md) | Claude Code setup: tracked skills, a Claude-only section, rules by file, hooks | Accepted 2026-12-09 |
 
 ## Other decision records
 

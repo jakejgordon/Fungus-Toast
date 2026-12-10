@@ -1,6 +1,6 @@
 # Fungus Toast agent instructions
 
-Shared instructions for every coding agent in this repository (Claude Code, Codex, GitHub Copilot, and others), per [ADR 0006](docs/decisions/0006-agent-instructions.md). `CLAUDE.md` only imports this file, and `.github/copilot-instructions.md` only points here, so the rules live in one place. For human dev-environment setup (build prerequisites, testing, git workflow), see [CONTRIBUTORS.md](CONTRIBUTORS.md).
+Shared instructions for every coding agent in this repository (Claude Code, Codex, GitHub Copilot, and others), per [ADR 0006](docs/decisions/0006-agent-instructions.md). `CLAUDE.md` imports this file and adds a short Claude-only section (skills, rules by file, hooks; [ADR 0016](docs/decisions/0016-claude-code-setup.md)), and `.github/copilot-instructions.md` only points here, so the shared rules live in one place. For human dev-environment setup (build prerequisites, testing, git workflow), see [CONTRIBUTORS.md](CONTRIBUTORS.md).
 
 ## Where the rules live
 
@@ -120,7 +120,7 @@ When several docs seem relevant, use this precedence:
 Strategy:
 
 - Keep canonical knowledge in normal Markdown docs that humans and every tool can read.
-- Use skills only for repeatable execution workflows. Skills live only under `.agents/skills/`; `.claude/skills/` is a generated, gitignored mirror made by `scripts/link-claude-skills.ps1` (Windows) or `scripts/link-claude-skills.sh`. Run it after cloning and whenever a skill is added or removed.
+- Use skills only for repeatable execution workflows. The originals live in `.claude/skills/`; `.agents/skills/` holds copies for Codex and other tools, written by `py -3 scripts/sync_skills.py` (CI fails when they differ). Edit only the original, then run the script ([ADR 0016](docs/decisions/0016-claude-code-setup.md)).
 - Do not migrate architecture, terminology, or design docs into skills.
 
 ## New documentation

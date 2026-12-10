@@ -28,14 +28,8 @@ For isolated feature/bugfix checkouts using Git worktrees, see [GIT_WORKTREE_WOR
 ## AI-assisted development
 
 - [AGENTS.md](AGENTS.md) is the root router for every agent (Claude Code reads it through `CLAUDE.md`, Copilot through a pointer in `.github/copilot-instructions.md`) and holds the repo's hard rules (deterministic Core, no magic constants, doc-hierarchy discoverability, and more).
-- Canonical agent skills live under `.agents/skills/`. If you're using Claude Code, which only discovers skills under `.claude/skills/`, run the platform script once after cloning so it can see them:
-
-  ```bash
-  scripts/link-claude-skills.ps1   # Windows
-  scripts/link-claude-skills.sh    # macOS/Linux
-  ```
-
-  See [FungusToast.Core/docs/README.md](FungusToast.Core/docs/README.md#5-docs-vs-instructions-vs-skills) for details.
+- Agent skills: the originals live under `.claude/skills/` (tracked, so Claude Code finds them in every clone and worktree), and `py -3 scripts/sync_skills.py` writes the copies Codex reads under `.agents/skills/`. Edit only the original. See [FungusToast.Core/docs/README.md](FungusToast.Core/docs/README.md#5-docs-vs-instructions-vs-skills) and [ADR 0016](docs/decisions/0016-claude-code-setup.md).
+- Claude Code also loads path-scoped rules from `.claude/rules/` and runs the guard and stop-check hooks in `.claude/settings.json` (scripts in `tools/claude/`). The hooks call `py -3`, so install Python from python.org (the Windows `py` launcher), not only the Microsoft Store alias.
 
 ## Adding documentation
 

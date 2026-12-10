@@ -1,6 +1,6 @@
 # 0006: One shared agent instruction file
 
-- **Status:** Accepted
+- **Status:** Accepted; amended by [ADR 0016](0016-claude-code-setup.md) (skill originals move to `.claude/skills/`, and `CLAUDE.md` gains a Claude-only section)
 - **Date:** 2026-10-29
 
 ## Context

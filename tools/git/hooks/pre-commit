@@ -5,7 +5,10 @@ set -euo pipefail
 repo_root="$(git rev-parse --show-toplevel)"
 
 # Keep cosmetic Unity scene churn out of commits (see tools/git/scene_churn_guard.py).
-if command -v python >/dev/null 2>&1; then
+# Try the Windows py launcher first: on Windows, "python" may be the Microsoft Store stub, which exists but runs nothing.
+if command -v py >/dev/null 2>&1 && py -3 -c "" >/dev/null 2>&1; then
+    py -3 "$repo_root/tools/git/scene_churn_guard.py" || true
+elif command -v python >/dev/null 2>&1 && python -c "" >/dev/null 2>&1; then
     python "$repo_root/tools/git/scene_churn_guard.py" || true
 elif command -v python3 >/dev/null 2>&1; then
     python3 "$repo_root/tools/git/scene_churn_guard.py" || true

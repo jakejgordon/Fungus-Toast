@@ -61,7 +61,7 @@ cd C:\Users\<you>
 git clone https://github.com/jakejgordon/Fungus-Toast.git FungusToast
 cd FungusToast
 pwsh tools/git/setup.ps1            # hooks path, rerere, Unity SmartMerge driver (run after Unity is installed)
-pwsh scripts/link-claude-skills.ps1 # mirrors .agents/skills into .claude/skills (gitignored)
+# (no skills step: .claude/skills is tracked since ADR 0016; the old link script is gone)
 dotnet restore FungusToast.sln      # required: the publish script builds with --no-restore
 py -3.12 -m venv .venv
 .\.venv\Scripts\pip install -r FungusToast.Analytics/requirements.txt

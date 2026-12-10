@@ -1,6 +1,6 @@
 # Unity agent testing
 
-How a coding agent opens, inspects, plays and checks `FungusToast.Unity` without a person at the keyboard. This is layer 4 of [ADR 0007](decisions/0007-testing-and-validation.md). Linked from [AGENTS.md](../AGENTS.md). Everything here was verified on Jake's MSI workstation on 2026-10-29 with Unity 6000.5.1f1 and Unity CLI 1.0.0-beta.13.
+How a coding agent opens, inspects, plays and checks `FungusToast.Unity` without a person at the keyboard. This is layer 4 of [ADR 0007](decisions/0007-testing-and-validation.md). Linked from [AGENTS.md](../AGENTS.md). Everything here was verified on Jake's MSI workstation on 2026-10-29 with Unity 6000.5.1f1 and Unity CLI 1.0.0-beta.13. On Jake-PC on 2026-12-09 the `unity` MCP server from `.mcp.json` answered `editor_status` from a running 6000.6.8f1 Editor with Unity CLI 1.3.0; the rest of this guide was not re-run there.
 
 ## How it works
 

@@ -1,5 +1,20 @@
 # Fungus-Toast Worklog
 
+## Claude Code setup on Jake-PC (ADR 0016) — 2026-12-09
+
+Branch `claude/claude-code-setup`. Skill originals moved to tracked `.claude/skills/` (plus a new
+`release` skill); `scripts/sync_skills.py` writes the Codex copies in `.agents/skills/`, and CI runs
+`--check`. `CLAUDE.md` gained a Claude-only section; `.claude/rules/` adds path-scoped rules;
+`.claude/settings.json` runs `tools/claude/guard.py` (PreToolUse) and `tools/claude/stop_check.py` (Stop).
+The pre-commit churn guard now tries `py -3` first. Retroactive ADRs 0011-0015 cite their commits.
+
+Verified 2026-12-09: guard blocks `git add -A`, `git -C x add .`, `git commit -am`, `$(git add -A)`,
+edits to Unity-generated csproj, generated catalogs and `.agents/skills` copies, and lets explicit
+paths, `echo git add -A`, `--amend` and `agents/openai.yaml` through. Stop hook passes on this branch
+and blocks a Core source change with no refreshed DLL. `sync_skills.py --check`: 8 skills in sync.
+`check_markdown_links.py`: 117 files, no broken links. Unity MCP `editor_status` answered from the
+main-folder Editor on 6000.6.8f1 (Unity CLI 1.3.0). Not run: Codex reading the copies, macOS hooks.
+
 ## Generated replay repaired; 20-pair calibration fully replay-verified — 2026-10-11
 
 Jake approved 40-minute repair/calibration chunk at 22:02 EDT. Source fix
