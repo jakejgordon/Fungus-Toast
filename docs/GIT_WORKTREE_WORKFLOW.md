@@ -80,6 +80,21 @@ git commit -m "Fix tooltip positioning"
 git push -u origin fix/tooltip-positioning
 ```
 
+## Merge To Main
+
+Verified work goes straight to `main`; open a pull request only when Jake asks for one ([AGENTS.md](../AGENTS.md#git)). Merge at least at the end of each slice. The main checkout stays on `main`, so merge there, but only when its `git status` is clean: another session may be using it.
+
+```powershell
+cd C:\Users\jakej\FungusToast
+git status --short --branch
+git pull --ff-only
+git merge fix/tooltip-positioning
+dotnet test FungusToast.sln
+git push origin main
+```
+
+Run the checks that match the change (see [Quick validation checklist](../AGENTS.md#quick-validation-checklist)) on the merged `main` before pushing. If a test build refreshed the Core DLL without a Core source change, restore it with `git checkout --` before pushing. Keep the branch after merging until its worktree is removed.
+
 ## Cleanup
 
 After the branch is merged or no longer needed, leave the worktree directory first and remove it:

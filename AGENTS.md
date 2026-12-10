@@ -132,6 +132,8 @@ Before creating a `.md` file, decide whether an existing doc should be updated i
 - Remote: `https://github.com/jakejgordon/Fungus-Toast.git`. Do not claim work is uploaded until a push succeeds.
 - Use a focused task branch, ideally in its own worktree per [GIT_WORKTREE_WORKFLOW.md](docs/GIT_WORKTREE_WORKFLOW.md). One session owns a given checkout and its Unity Editor at a time; never switch another session's checkout or stage its work.
 - Commit each verified slice with a clear message, staging files by explicit path.
+- Merge verified work into `main` often, at least at the end of each slice, then run the checks for the change on `main` and push it (Jake, 2026-12-10). Keep feature branches short-lived: merge them rather than letting them pile up. [GIT_WORKTREE_WORKFLOW.md](docs/GIT_WORKTREE_WORKFLOW.md#merge-to-main) has the steps.
+- Do not open a pull request unless Jake asks for one.
 
 ## Campaign UX remediation
 
