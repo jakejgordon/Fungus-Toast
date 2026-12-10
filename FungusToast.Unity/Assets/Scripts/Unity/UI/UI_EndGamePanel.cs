@@ -100,8 +100,8 @@ namespace FungusToast.Unity.UI
         private const float EndGameDockBarSpacing = 16f;
         private const float EndGameDockSummaryPreferredWidth = 360f;
         private const float EndGameDockToggleButtonWidth = 210f;
-        private const float EndGameDockActionButtonPreferredWidth = 188f;
-        private const float EndGameDockActionButtonMinWidth = 164f;
+        private const float EndGameDockActionButtonPreferredWidth = 220f;
+        private const float EndGameDockActionButtonMinWidth = 180f;
 
         /* ─────────── Inspector ─────────── */
         [Header("UI References")]
@@ -171,6 +171,7 @@ namespace FungusToast.Unity.UI
         private bool showPostAdaptationConfirmationState;
         private bool showCampaignLossActionStack;
         private bool isEndGameResultsDocked;
+        private bool canInspectBoardFromCurrentScreen;
 
         private bool UseVerticalActionStack => showPostAdaptationConfirmationState || requiresMoldinessRewardSelection || requiresDefeatCarryoverSelection || showCampaignLossActionStack;
 
@@ -412,7 +413,7 @@ namespace FungusToast.Unity.UI
 
         private void ToggleEndGameResultsDocked()
         {
-            if (!gameObject.activeInHierarchy)
+            if (!gameObject.activeInHierarchy || (!canInspectBoardFromCurrentScreen && !isEndGameResultsDocked))
             {
                 return;
             }
@@ -601,6 +602,7 @@ namespace FungusToast.Unity.UI
             if (exitButton != null) exitButton.gameObject.SetActive(true);
             if (playAgainButton != null) playAgainButton.gameObject.SetActive(true);
             if (outcomeLabel != null) outcomeLabel.text = ""; // no special messaging
+            SetInspectBoardAvailability(true);
         }
 
         /// <summary>
@@ -645,6 +647,7 @@ namespace FungusToast.Unity.UI
                 if (outcomeLabel != null) outcomeLabel.text = "";
                 SetOutcomeBannerVisibility(false);
                 UpdatePostVictoryTestingVisibility(false);
+                SetInspectBoardAvailability(true);
                 return;
             }
 
@@ -753,6 +756,7 @@ namespace FungusToast.Unity.UI
 
             bool canContinueToNextLevel = victory && !finalLevel && hasNextLevel;
             UpdatePostVictoryTestingVisibility(canContinueToNextLevel && !requiresAdaptationBeforeContinue);
+            SetInspectBoardAvailability(true);
         }
 
         /* ─────────── Internal Row Builder ─────────── */
@@ -1007,6 +1011,7 @@ namespace FungusToast.Unity.UI
             }
 
             UpdatePostVictoryTestingVisibility(false);
+            SetInspectBoardAvailability(false);
         }
 
         public void ShowCampaignPendingMoldinessRewardSelection(CampaignVictorySnapshot snapshot, IReadOnlyList<MoldinessUnlockDefinition> offers)
@@ -1091,6 +1096,7 @@ namespace FungusToast.Unity.UI
             }
 
             UpdatePostVictoryTestingVisibility(false);
+            SetInspectBoardAvailability(false);
         }
 
         public void ShowCampaignPendingVictorySnapshot(CampaignVictorySnapshot snapshot)
@@ -1139,6 +1145,7 @@ namespace FungusToast.Unity.UI
             }
 
             UpdatePostVictoryTestingVisibility(false);
+            SetInspectBoardAvailability(false);
         }
 
         private void ShowSnapshotRows(CampaignVictorySnapshot snapshot)
@@ -3706,6 +3713,30 @@ namespace FungusToast.Unity.UI
         private void SetPostAdaptationConfirmationState(bool visible)
         {
             showPostAdaptationConfirmationState = visible;
+            if (visible)
+            {
+                SetInspectBoardAvailability(false);
+            }
+        }
+
+        private void SetInspectBoardAvailability(bool visible)
+        {
+            canInspectBoardFromCurrentScreen = visible;
+
+            if (!visible && isEndGameResultsDocked)
+            {
+                SetEndGameResultsDocked(false);
+                return;
+            }
+
+            if (toggleResultsDockButton != null)
+            {
+                toggleResultsDockButton.gameObject.SetActive(visible);
+            }
+
+            EnsureActionButtonsShareContainer();
+            UpdateDockedResultsCopy();
+            RefreshRuntimeEndGameLayout();
         }
 
         private void BuildCampaignTopSpacer()
@@ -4418,6 +4449,18 @@ namespace FungusToast.Unity.UI
                 rect.anchorMin = new Vector2(0.5f, 0.5f);
                 rect.anchorMax = new Vector2(0.5f, 0.5f);
                 rect.pivot = new Vector2(0.5f, 0.5f);
+            }
+
+            var label = button.GetComponentInChildren<TextMeshProUGUI>(true);
+            if (label != null)
+            {
+                label.textWrappingMode = TextWrappingModes.NoWrap;
+                label.overflowMode = TextOverflowModes.Ellipsis;
+                label.enableAutoSizing = true;
+                label.fontSizeMax = 24f;
+                label.fontSizeMin = 14f;
+                label.alignment = TextAlignmentOptions.Center;
+                label.margin = new Vector4(18f, 0f, 18f, 0f);
             }
         }
 
@@ -5342,9 +5385,13 @@ namespace FungusToast.Unity.UI
                 return;
             }
 
-            if (toggleResultsDockButton != null && toggleResultsDockButton.transform.parent != targetParent)
+            if (toggleResultsDockButton != null)
             {
-                toggleResultsDockButton.transform.SetParent(targetParent, false);
+                toggleResultsDockButton.gameObject.SetActive(canInspectBoardFromCurrentScreen);
+                if (toggleResultsDockButton.transform.parent != targetParent)
+                {
+                    toggleResultsDockButton.transform.SetParent(targetParent, false);
+                }
             }
 
             if (playAgainButton != null && playAgainButton.transform.parent != targetParent)
@@ -5462,7 +5509,7 @@ namespace FungusToast.Unity.UI
             }
             else
             {
-                int visibleActionCount = (toggleResultsDockButton != null ? 1 : 0)
+                int visibleActionCount = (toggleResultsDockButton != null && toggleResultsDockButton.gameObject.activeSelf ? 1 : 0)
                     + (playAgainButton != null && playAgainButton.gameObject.activeSelf ? 1 : 0)
                     + (continueButton != null && continueButton.gameObject.activeSelf ? 1 : 0)
                     + (exitButton != null && exitButton.gameObject.activeSelf ? 1 : 0);
