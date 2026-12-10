@@ -14,6 +14,8 @@ paths, `echo git add -A`, `--amend` and `agents/openai.yaml` through. Stop hook 
 and blocks a Core source change with no refreshed DLL. `sync_skills.py --check`: 8 skills in sync.
 `check_markdown_links.py`: 117 files, no broken links. Unity MCP `editor_status` answered from the
 main-folder Editor on 6000.6.8f1 (Unity CLI 1.3.0). Not run: Codex reading the copies, macOS hooks.
+Follow-up the same day: the guard also keeps the main checkout on `main` (tested: `checkout -b` and
+`-C <main> switch -c` blocked; `checkout main`, `checkout -- <file>` and branching in a worktree allowed).
 
 ## Generated replay repaired; 20-pair calibration fully replay-verified — 2026-10-11
 
