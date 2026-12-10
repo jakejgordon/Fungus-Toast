@@ -94,6 +94,9 @@ namespace FungusToast.Unity.UI.MycovariantDraft
         private const string CampaignAdaptationRedrawTooltipText = "You unlocked the Spore Sifting moldiness reward, allowing you to redraw all Mycovariants to present new draft options once per campaign stage.";
         private const string DraftFeedTitle = "Draft Feed";
         private const string CampaignAdaptationSummaryTitle = "Current Adaptations";
+        private const string CampaignAdaptationConfirmPickLabel = "Confirm Pick";
+        private const string CampaignAdaptationDraftHeaderTitle = "Choose an Adaptation";
+        private const string CampaignAdaptationDraftHeaderBlurb = "Select one adaptation to strengthen your colony for the rest of the campaign.";
 
         [Header("UI References")]
         [SerializeField] private GameObject draftPanel; // Main draft panel root
@@ -137,6 +140,9 @@ namespace FungusToast.Unity.UI.MycovariantDraft
         private bool isFinishingDraftPhase;
         private bool isCampaignAdaptationDraft;
         private Action<AdaptationDefinition> onAdaptationPicked;
+        // The run-long adaptation pick is two-step: the first click selects a card, a second click on
+        // that card (now reading "Confirm Pick") commits. Null while nothing is selected.
+        private AdaptationDefinition pendingAdaptationSelection;
         private GameObject campaignAdaptationUtilityRoot;
         private TextMeshProUGUI campaignAdaptationUtilityStatusText;
         private Button campaignAdaptationRedrawButton;
@@ -328,9 +334,8 @@ namespace FungusToast.Unity.UI.MycovariantDraft
             ClearDraftMessages();
             AddDraftMessage("Victory secured. Choose an Adaptation to evolve your colony for the rest of this campaign.");
 
-            SetDraftHeader(
-                "Choose an Adaptation",
-                "Select one adaptation to strengthen your colony for the rest of the campaign.");
+            pendingAdaptationSelection = null;
+            SetDraftHeader(CampaignAdaptationDraftHeaderTitle, CampaignAdaptationDraftHeaderBlurb);
             ApplyDraftLayoutSizing();
 
             ConfigureCampaignAdaptationRedrawControl(showRedrawControl, redrawAvailable, onRedrawRequested);
@@ -918,17 +923,21 @@ namespace FungusToast.Unity.UI.MycovariantDraft
         {
             ClearChoiceCards();
 
+            ClearPendingAdaptationSelection();
+
             var cards = new List<MycovariantCard>(choices.Count);
             for (int i = 0; i < choices.Count; i++)
             {
                 var adaptation = choices[i];
-                cards.Add(CreateChoiceCard(
+                MycovariantCard card = null;
+                card = CreateChoiceCard(
                     null,
                     adaptation.Name,
                     adaptation.Description,
                     AdaptationArtRepository.GetIcon(adaptation),
-                    () => OnAdaptationChoicePicked(adaptation),
-                    highlight: true));
+                    () => OnAdaptationCardClicked(adaptation, card),
+                    highlight: true);
+                cards.Add(card);
             }
 
             SyncChoiceCardEffectFontSizes(cards);
@@ -1148,6 +1157,52 @@ namespace FungusToast.Unity.UI.MycovariantDraft
             textRect.offsetMax = Vector2.zero;
         }
 
+        /// <summary>
+        /// The adaptation lasts the whole run and cannot be undone, so one click only selects it. A
+        /// second click on the selected card confirms; clicking another card moves the selection.
+        /// </summary>
+        private void OnAdaptationCardClicked(AdaptationDefinition adaptation, MycovariantCard card)
+        {
+            if (!isCampaignAdaptationDraft || adaptation == null || uiState != DraftUIState.HumanTurn)
+            {
+                return;
+            }
+
+            if (pendingAdaptationSelection != null && pendingAdaptationSelection.Id == adaptation.Id)
+            {
+                OnAdaptationChoicePicked(adaptation);
+                return;
+            }
+
+            pendingAdaptationSelection = adaptation;
+            foreach (var visibleCard in GetVisibleChoiceCards())
+            {
+                bool isSelected = visibleCard == card;
+                visibleCard.SetSelected(isSelected, isSelected ? CampaignAdaptationConfirmPickLabel : null);
+            }
+
+            SetDraftHeader(
+                CampaignAdaptationDraftHeaderTitle,
+                $"Selected: <b>{adaptation.Name}</b>. Click Confirm Pick to lock it in for the campaign.");
+        }
+
+        private void ClearPendingAdaptationSelection()
+        {
+            pendingAdaptationSelection = null;
+            if (choiceContainer != null)
+            {
+                foreach (var visibleCard in GetVisibleChoiceCards())
+                {
+                    visibleCard.SetSelected(false, null);
+                }
+            }
+
+            if (isCampaignAdaptationDraft)
+            {
+                SetDraftHeader(CampaignAdaptationDraftHeaderTitle, CampaignAdaptationDraftHeaderBlurb);
+            }
+        }
+
         private void OnAdaptationChoicePicked(AdaptationDefinition picked)
         {
             if (!isCampaignAdaptationDraft || picked == null)
@@ -1155,6 +1210,7 @@ namespace FungusToast.Unity.UI.MycovariantDraft
                 return;
             }
 
+            pendingAdaptationSelection = null;
             SetDraftState(DraftUIState.AnimatingPick);
             PlayAdaptationDraftPickConfirmSound();
             AddDraftMessage($"Adaptation acquired: {picked.Name}.");
@@ -1972,19 +2028,21 @@ namespace FungusToast.Unity.UI.MycovariantDraft
 
         private string GetCampaignAdaptationDraftFeedTitle()
         {
-            int nextLevelDisplay = 1;
+            // The adaptation pick follows the stage the player just cleared, so the title names that
+            // stage. levelIndex still points at the cleared stage here (it advances after the pick).
+            int clearedLevelDisplay = 1;
             var campaignController = GameManager.Instance?.CampaignController;
 
-            if (campaignController?.State?.levelIndex >= 0)
+            if (campaignController != null && campaignController.TryGetPendingVictorySnapshot(out var pendingSnapshot) && pendingSnapshot != null)
             {
-                nextLevelDisplay = campaignController.State.levelIndex + 2;
+                clearedLevelDisplay = pendingSnapshot.clearedLevelDisplay;
             }
-            else if (campaignController != null && campaignController.TryGetPendingVictorySnapshot(out var pendingSnapshot) && pendingSnapshot != null)
+            else if (campaignController?.State?.levelIndex >= 0)
             {
-                nextLevelDisplay = pendingSnapshot.clearedLevelDisplay + 1;
+                clearedLevelDisplay = campaignController.State.levelIndex + 1;
             }
 
-            return $"Stage {nextLevelDisplay} Victory!";
+            return $"Stage {clearedLevelDisplay} Cleared!";
         }
 
         private void EnsureDraftMessageUI()

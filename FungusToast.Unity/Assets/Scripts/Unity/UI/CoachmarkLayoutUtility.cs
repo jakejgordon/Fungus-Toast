@@ -68,6 +68,16 @@ namespace FungusToast.Unity.UI
         private static readonly System.Collections.Generic.List<CoachmarkCard> hudCards = new System.Collections.Generic.List<CoachmarkCard>();
         private static object hudHoldOwner;
 
+        // Every card built so far, and the HUD cards waiting for the screen to clear, oldest first.
+        // Only one teaching card is on screen at a time (UX audit 2026-12-09, A05): a HUD card shown
+        // while another card is up waits here and appears when that one closes. Overlay cards teach
+        // the task in front of the player (the open tree, the draft), so they never wait.
+        private static readonly System.Collections.Generic.List<CoachmarkCard> allCards = new System.Collections.Generic.List<CoachmarkCard>();
+        private static readonly System.Collections.Generic.List<CoachmarkCard> queuedCards = new System.Collections.Generic.List<CoachmarkCard>();
+
+        /// <summary>Gap kept between a board-placed coachmark and the colony it must not cover.</summary>
+        internal const float ColonyClearanceMargin = 48f;
+
         /// <summary>True while a modal task (the draft) has taken the HUD cards off screen.</summary>
         internal static bool AreHudCoachmarksHeld => hudHoldOwner != null;
 
@@ -76,6 +86,96 @@ namespace FungusToast.Unity.UI
         {
             hudCards.Clear();
             hudHoldOwner = null;
+            allCards.Clear();
+            queuedCards.Clear();
+        }
+
+        private static bool IsAnotherCardOnScreen(CoachmarkCard except)
+        {
+            allCards.RemoveAll(card => card.Root == null);
+            foreach (var card in allCards)
+            {
+                if (!ReferenceEquals(card, except) && card.IsOnScreen)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Shows the oldest waiting HUD card once nothing else is on screen.</summary>
+        private static void RevealNextQueuedCard()
+        {
+            queuedCards.RemoveAll(card => card.Root == null);
+            if (queuedCards.Count == 0 || AreHudCoachmarksHeld || IsAnotherCardOnScreen(null))
+            {
+                return;
+            }
+
+            CoachmarkCard next = queuedCards[0];
+            queuedCards.RemoveAt(0);
+            next.RevealFromQueue();
+        }
+
+        /// <summary>
+        /// Nudges a placed card up or down (whichever is shorter and stays on screen) so it does
+        /// not cover <paramref name="screenRect"/>, typically the player's own colony. A card that
+        /// already clears the rect, or that cannot clear it vertically, stays where it is.
+        /// </summary>
+        internal static void KeepClearOfScreenRect(RectTransform coachmarkRect, Rect screenRect, float margin)
+        {
+            if (coachmarkRect == null || coachmarkRect.parent is not RectTransform boundsRect)
+            {
+                return;
+            }
+
+            Canvas.ForceUpdateCanvases();
+            Canvas canvas = coachmarkRect.GetComponentInParent<Canvas>();
+            Camera uiCamera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+            float scale = canvas != null ? Mathf.Max(0.0001f, canvas.rootCanvas.scaleFactor) : 1f;
+
+            Vector3[] corners = new Vector3[4];
+            coachmarkRect.GetWorldCorners(corners);
+            Vector2 cardMin = RectTransformUtility.WorldToScreenPoint(uiCamera, corners[0]);
+            Vector2 cardMax = RectTransformUtility.WorldToScreenPoint(uiCamera, corners[2]);
+            float screenMargin = margin * scale;
+            Rect avoid = Rect.MinMaxRect(
+                screenRect.xMin - screenMargin,
+                screenRect.yMin - screenMargin,
+                screenRect.xMax + screenMargin,
+                screenRect.yMax + screenMargin);
+
+            bool overlaps = cardMin.x < avoid.xMax && cardMax.x > avoid.xMin
+                && cardMin.y < avoid.yMax && cardMax.y > avoid.yMin;
+            if (!overlaps)
+            {
+                return;
+            }
+
+            float moveUp = avoid.yMax - cardMin.y;
+            float moveDown = cardMax.y - avoid.yMin;
+            bool canMoveUp = cardMax.y + moveUp <= Screen.height;
+            bool canMoveDown = cardMin.y - moveDown >= 0f;
+            float delta;
+            if (canMoveUp && (!canMoveDown || moveUp <= moveDown))
+            {
+                delta = moveUp;
+            }
+            else if (canMoveDown)
+            {
+                delta = -moveDown;
+            }
+            else
+            {
+                return;
+            }
+
+            SetAnchoredPositionClamped(
+                coachmarkRect,
+                boundsRect,
+                coachmarkRect.anchoredPosition + new Vector2(0f, delta / scale),
+                DefaultScreenPadding);
         }
 
         /// <summary>
@@ -117,6 +217,11 @@ namespace FungusToast.Unity.UI
             foreach (var card in hudCards)
             {
                 card.Release(reveal);
+            }
+
+            if (reveal)
+            {
+                RevealNextQueuedCard();
             }
         }
 
@@ -212,6 +317,11 @@ namespace FungusToast.Unity.UI
             internal bool IsHudLayer;
             // Showing, but kept off screen by a HUD hold until it is released.
             private bool isHeld;
+            // Showing, but waiting off screen for another card to close first.
+            private bool isQueued;
+
+            /// <summary>Actually on screen now: not held, not waiting in the queue.</summary>
+            internal bool IsOnScreen => Root != null && !isHeld && !isQueued && Root.gameObject.activeInHierarchy;
 
             // Vertical space above and below the body, recorded by BuildCard so Show can size
             // the card to its copy.
@@ -224,13 +334,13 @@ namespace FungusToast.Unity.UI
             /// a HUD hold still counts, so hosts neither re-show it nor treat it as dismissed.
             /// </summary>
             public bool IsVisible => Root != null && CanvasGroup != null
-                && (isHeld || (Root.gameObject.activeSelf && CanvasGroup.alpha > 0f));
+                && (isHeld || isQueued || (Root.gameObject.activeSelf && CanvasGroup.alpha > 0f));
 
             /// <summary>
             /// Like <see cref="IsVisible"/>, but also true during the entrance, before the card
             /// has faded in.
             /// </summary>
-            public bool IsShowing => Root != null && (isHeld || Root.gameObject.activeSelf);
+            public bool IsShowing => Root != null && (isHeld || isQueued || Root.gameObject.activeSelf);
 
             public void Show(NewPlayerTooltipDefinition definition)
             {
@@ -249,6 +359,29 @@ namespace FungusToast.Unity.UI
                     return;
                 }
 
+                if (isQueued)
+                {
+                    return;
+                }
+
+                if (IsHudLayer && !IsOnScreen && IsAnotherCardOnScreen(this))
+                {
+                    isQueued = true;
+                    queuedCards.Add(this);
+                    return;
+                }
+
+                Reveal();
+            }
+
+            internal void RevealFromQueue()
+            {
+                if (!isQueued || Root == null)
+                {
+                    return;
+                }
+
+                isQueued = false;
                 Reveal();
             }
 
@@ -313,7 +446,14 @@ namespace FungusToast.Unity.UI
 
             public void HideImmediate()
             {
+                bool wasOnScreen = IsOnScreen;
                 isHeld = false;
+                if (isQueued)
+                {
+                    isQueued = false;
+                    queuedCards.Remove(this);
+                }
+
                 if (CanvasGroup != null)
                 {
                     CanvasGroup.alpha = 0f;
@@ -324,6 +464,11 @@ namespace FungusToast.Unity.UI
                 if (Root != null)
                 {
                     Root.gameObject.SetActive(false);
+                }
+
+                if (wasOnScreen)
+                {
+                    RevealNextQueuedCard();
                 }
             }
         }
@@ -360,6 +505,7 @@ namespace FungusToast.Unity.UI
 
             var rootObject = new GameObject(name, typeof(RectTransform), typeof(CanvasGroup), typeof(Image), typeof(Outline));
             rootObject.transform.SetParent(parent, false);
+            allCards.Add(card);
             if (layer == CoachmarkLayer.Hud)
             {
                 rootObject.AddComponent<HudLayerCoachmark>();

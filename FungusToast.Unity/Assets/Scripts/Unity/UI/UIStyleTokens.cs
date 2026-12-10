@@ -25,6 +25,12 @@ namespace FungusToast.Unity.UI
             public static readonly Color PanelElevated = Hex("#3A3052");
             public static readonly Color OverlayDim = Hex("#0B0912CC");
 
+            /// <summary>
+            /// Opaque backdrop for full-screen moments that replace the game (stage results,
+            /// adaptation secured). A 95% dim still left the gameplay HUD readable behind them at 1920x1080.
+            /// </summary>
+            public static readonly Color ModalBackdrop = Hex("#0B0912");
+
             /// <summary>Lighter pool of Canvas behind the main-menu logo and buttons.</summary>
             public static readonly Color CanvasGlow = Hex("#342A52");
 

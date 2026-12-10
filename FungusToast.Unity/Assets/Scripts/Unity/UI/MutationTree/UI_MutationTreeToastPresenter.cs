@@ -11,6 +11,8 @@ namespace FungusToast.Unity.UI.MutationTree
     {
         private static readonly Vector2 CenteredModalPosition = new(0f, -10f);
         private static readonly Vector2 InspectorAdjacentModalPosition = new(250f, -10f);
+        // Gap between the modal's right edge and the inspector it points at.
+        private const float InspectorModalGap = 24f;
         [SerializeField] private UI_MutationManager mutationManager;
         [SerializeField] private float displayDuration = 2.1f;
         [SerializeField] private float fadeDuration = 0.18f;
@@ -87,7 +89,7 @@ namespace FungusToast.Unity.UI.MutationTree
 
             EnsureModalUi();
             modalPanelRoot.anchoredPosition = positionNearInspector
-                ? InspectorAdjacentModalPosition
+                ? ResolveInspectorAdjacentModalPosition()
                 : CenteredModalPosition;
             modalDismissedCallback = onDismissed;
             if (modalTitleText != null)
@@ -108,6 +110,34 @@ namespace FungusToast.Unity.UI.MutationTree
             modalRoot.gameObject.SetActive(true);
             modalRoot.SetAsLastSibling();
             modalEntranceRoutine = StartCoroutine(FadeModalIn());
+        }
+
+        /// <summary>
+        /// The workshop intro tells the player to read the inspector, so it sits beside that panel
+        /// rather than on it: its right edge stops just short of the inspector's left edge. The
+        /// fixed offset it used before covered most of the inspector at 1920x1080 (UX audit
+        /// 2026-12-09, A05).
+        /// </summary>
+        private Vector2 ResolveInspectorAdjacentModalPosition()
+        {
+            var inspector = mutationManager != null
+                ? mutationManager.MutationTreeTransform.GetComponentInChildren<MutationInspectorPanel>(false)
+                : null;
+            if (inspector == null || modalPanelRoot == null || modalPanelRoot.parent is not RectTransform parentRect)
+            {
+                return InspectorAdjacentModalPosition;
+            }
+
+            Canvas.ForceUpdateCanvases();
+            var corners = new Vector3[4];
+            ((RectTransform)inspector.transform).GetWorldCorners(corners);
+            float inspectorLeft = parentRect.InverseTransformPoint(corners[0]).x;
+            float panelHalfWidth = modalPanelRoot.sizeDelta.x * 0.5f;
+            float x = inspectorLeft - InspectorModalGap - panelHalfWidth - parentRect.rect.center.x;
+
+            // Never push the modal off the left edge of the tree.
+            float minX = parentRect.rect.xMin + panelHalfWidth - parentRect.rect.center.x;
+            return new Vector2(Mathf.Max(minX, x), InspectorAdjacentModalPosition.y);
         }
 
         public void ShowModalIfTreeOpen(string message, Action onDismissed = null)

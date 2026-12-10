@@ -20,6 +20,8 @@ namespace Assets.Scripts.Unity.UI.MycovariantDraft
         private const float ChooseButtonHeight = 40f;
         private const float CardEdgeInset = 10f;
         private const float MinimumEffectTextHeight = 80f;
+        private static readonly Vector2 SelectedOutlineDistance = new Vector2(4f, -4f);
+        private Vector2 defaultOutlineDistance = new Vector2(2f, -2f);
 
         public Image iconImage;
         public TextMeshProUGUI nameText;
@@ -42,6 +44,9 @@ namespace Assets.Scripts.Unity.UI.MycovariantDraft
         private TooltipTrigger typeBadgeTooltip;
         private GameObject chooseAffordanceRoot;
         private Image chooseAffordanceBackground;
+        private TextMeshProUGUI chooseAffordanceLabel;
+        private string chooseLabel = MycovariantTagCopy.ChooseLabel;
+        private bool isSelected;
         private bool pickInteractable;
         private bool pointerInside;
         private bool pointerHeld;
@@ -55,6 +60,10 @@ namespace Assets.Scripts.Unity.UI.MycovariantDraft
         private void Awake()
         {
             outline = GetComponent<Outline>();
+            if (outline != null)
+            {
+                defaultOutlineDistance = outline.effectDistance;
+            }
             // Defensive: Outline might be missing on prefab, that's fine.
         }
 
@@ -87,6 +96,8 @@ namespace Assets.Scripts.Unity.UI.MycovariantDraft
         {
             Title = title ?? string.Empty;
             Description = description ?? string.Empty;
+            isSelected = false;
+            chooseLabel = MycovariantTagCopy.ChooseLabel;
 
             if (iconImage != null)
             {
@@ -310,11 +321,45 @@ namespace Assets.Scripts.Unity.UI.MycovariantDraft
                 return;
             }
 
+            if (chooseAffordanceLabel != null)
+            {
+                chooseAffordanceLabel.text = chooseLabel;
+            }
+
+            if (isSelected)
+            {
+                chooseAffordanceBackground.color = pointerHeld
+                    ? UIStyleTokens.Button.BackgroundPressed
+                    : pointerInside
+                        ? UIStyleTokens.Button.BackgroundSelectedHover
+                        : UIStyleTokens.Button.BackgroundSelected;
+                return;
+            }
+
             chooseAffordanceBackground.color = pointerHeld
                 ? UIStyleTokens.Button.BackgroundPressed
                 : pointerInside
                     ? UIStyleTokens.Button.BackgroundHover
                     : UIStyleTokens.Button.BackgroundDefault;
+        }
+
+        /// <summary>
+        /// Marks this card as the pending pick of a two-step choice (select, then confirm). The
+        /// selected card's strip turns to the selected fill and shows <paramref name="label"/>, so
+        /// the second click reads as a confirmation rather than another selection.
+        /// </summary>
+        public void SetSelected(bool selected, string label)
+        {
+            isSelected = selected;
+            chooseLabel = string.IsNullOrEmpty(label) ? MycovariantTagCopy.ChooseLabel : label;
+
+            if (outline != null && outline.enabled)
+            {
+                outline.effectColor = selected ? UIStyleTokens.Button.BackgroundSelected : HighlightColor;
+                outline.effectDistance = selected ? SelectedOutlineDistance : defaultOutlineDistance;
+            }
+
+            RefreshChooseAffordance();
         }
 
         /// <summary>
@@ -431,7 +476,8 @@ namespace Assets.Scripts.Unity.UI.MycovariantDraft
             labelRect.offsetMax = Vector2.zero;
 
             var label = labelObject.GetComponent<TextMeshProUGUI>();
-            label.text = MycovariantTagCopy.ChooseLabel;
+            chooseAffordanceLabel = label;
+            label.text = chooseLabel;
             label.alignment = TextAlignmentOptions.Center;
             label.fontStyle = FontStyles.Bold;
             label.enableAutoSizing = true;
@@ -518,7 +564,8 @@ namespace Assets.Scripts.Unity.UI.MycovariantDraft
                 outline.enabled = highlight;
                 if (highlight)
                 {
-                    outline.effectColor = HighlightColor;
+                    outline.effectColor = isSelected ? UIStyleTokens.Button.BackgroundSelected : HighlightColor;
+                    outline.effectDistance = isSelected ? SelectedOutlineDistance : defaultOutlineDistance;
                 }
                 // Optionally, set a duller color if not highlighted, or just leave as-is
             }

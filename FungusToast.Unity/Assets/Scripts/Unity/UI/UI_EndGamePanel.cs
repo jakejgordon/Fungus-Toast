@@ -317,9 +317,18 @@ namespace FungusToast.Unity.UI
                 panelBackground = GetComponent<Image>();
             }
 
+            // The scene's panel root has no Image, so without this the full-screen dim never drew
+            // and the gameplay sidebars showed undimmed around the results card (UX audit
+            // 2026-12-09, A01). Build it in code rather than relying on scene wiring.
+            if (panelBackground == null)
+            {
+                panelBackground = gameObject.AddComponent<Image>();
+                panelBackground.raycastTarget = true;
+            }
+
             if (panelBackground != null)
             {
-                panelBackground.color = UIStyleTokens.Surface.OverlayDim;
+                panelBackground.color = UIStyleTokens.Surface.ModalBackdrop;
             }
 
             ApplyPendingRewardBackgroundMode(false);
@@ -2681,6 +2690,19 @@ namespace FungusToast.Unity.UI
             return true;
         }
 
+        private static bool TryGetLatestCampaignAdaptation(out AdaptationDefinition adaptation)
+        {
+            adaptation = null;
+            var selectedIds = GameManager.Instance?.CampaignController?.State?.selectedAdaptationIds;
+            if (selectedIds == null || selectedIds.Count == 0)
+            {
+                return false;
+            }
+
+            return AdaptationRepository.TryGetById(selectedIds[selectedIds.Count - 1], out adaptation)
+                && adaptation != null;
+        }
+
         private void ShowCampaignAdaptationSecuredConfirmation()
         {
             SetCampaignVictoryMusicEnabled(false);
@@ -2690,8 +2712,15 @@ namespace FungusToast.Unity.UI
 
             if (outcomeLabel != null)
             {
+                // Name the adaptation the player just took: it is the run's most consequential pick,
+                // and the cards are gone by now, so this is the only place that confirms it.
+                // The banner is sized for two short lines and some effects run to three, so the
+                // heading carries the name and the effect stays in the adaptation rail tooltip.
+                string heading = TryGetLatestCampaignAdaptation(out var securedAdaptation)
+                    ? $"Adaptation Secured: {securedAdaptation.Name}"
+                    : "Adaptation Secured";
                 outcomeLabel.text =
-                    $"<color=#{ToHex(UIStyleTokens.State.Success)}><b>Adaptation Secured</b></color>\n" +
+                    $"<color=#{ToHex(UIStyleTokens.State.Success)}><b>{heading}</b></color>\n" +
                     $"<size=28><color=#{ToHex(UIStyleTokens.Text.Secondary)}>Continue when you are ready for the next stage.</color></size>";
             }
 
@@ -2924,7 +2953,7 @@ namespace FungusToast.Unity.UI
         {
             if (panelBackground != null)
             {
-                panelBackground.color = enabled ? UIStyleTokens.Surface.PanelPrimary : UIStyleTokens.Surface.OverlayDim;
+                panelBackground.color = enabled ? UIStyleTokens.Surface.PanelPrimary : UIStyleTokens.Surface.ModalBackdrop;
             }
 
             EnsurePendingRewardBreadBackground();

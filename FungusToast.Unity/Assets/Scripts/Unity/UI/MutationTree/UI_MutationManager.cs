@@ -53,6 +53,9 @@ namespace FungusToast.Unity.UI.MutationTree
         private const float BankPointsCoachmarkHeight = 194f;
         private const float BankPointsCoachmarkHorizontalOffset = 5f;
         private const float BankPointsCoachmarkVerticalOffset = -12f;
+        // The Bank Points button sits in the tree header beside Return to Board, so its intro hangs
+        // below the header instead of to the right, where it covered Return to Board.
+        private const float BankPointsCoachmarkBelowButtonGap = 10f;
 
         private enum MutationInspectorDockSide
         {
@@ -2803,14 +2806,20 @@ namespace FungusToast.Unity.UI.MutationTree
 
             Vector3[] corners = new Vector3[4];
             anchorRect.GetWorldCorners(corners);
-            Vector3 rightCenterWorld = (corners[2] + corners[3]) * 0.5f;
+            bool hangBelow = activeMutationPointsCoachmarkTooltipId == NewPlayerTooltipId.BankMutationPointsIntro;
+            Vector3 anchorWorld = hangBelow
+                ? corners[0]
+                : (corners[2] + corners[3]) * 0.5f;
+            Vector2 offset = hangBelow
+                ? new Vector2(0f, -BankPointsCoachmarkBelowButtonGap)
+                : new Vector2(BankPointsCoachmarkHorizontalOffset, BankPointsCoachmarkVerticalOffset);
 
             CoachmarkLayoutUtility.TryPlaceAtWorldPoint(
                 coachmarkRoot,
                 parentRect,
                 canvas,
-                rightCenterWorld,
-                new Vector2(BankPointsCoachmarkHorizontalOffset, BankPointsCoachmarkVerticalOffset),
+                anchorWorld,
+                offset,
                 CoachmarkLayoutUtility.DefaultScreenPadding);
         }
 

@@ -647,6 +647,15 @@ namespace FungusToast.Unity.UI
                 topLeftWorld,
                 new Vector2(-16f, -240f),
                 CoachmarkLayoutUtility.DefaultScreenPadding);
+
+            // It hangs over the board beside the sidebar, which is often where the player's colony is.
+            if (GameManager.Instance != null && GameManager.Instance.TryGetHumanColonyScreenRect(out Rect colonyRect))
+            {
+                CoachmarkLayoutUtility.KeepClearOfScreenRect(
+                    inspectPlayersCoachmark.Root,
+                    colonyRect,
+                    CoachmarkLayoutUtility.ColonyClearanceMargin);
+            }
         }
 
         /// <summary>

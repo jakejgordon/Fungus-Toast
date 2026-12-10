@@ -308,8 +308,14 @@ namespace FungusToast.Unity.Cameras
                 CoachmarkLayoutUtility.SetAnchoredPositionClamped(
                     coachmarkRoot,
                     parentRect,
-                    coachmarkRoot.anchoredPosition,
+                    new Vector2(0f, CameraPanCoachmarkBottomOffset),
                     CoachmarkLayoutUtility.DefaultScreenPadding);
+            }
+
+            GameManager gameManager = GameManager.Instance;
+            if (gameManager != null && gameManager.TryGetHumanColonyScreenRect(out Rect colonyRect))
+            {
+                CoachmarkLayoutUtility.KeepClearOfScreenRect(coachmarkRoot, colonyRect, CoachmarkLayoutUtility.ColonyClearanceMargin);
             }
         }
 

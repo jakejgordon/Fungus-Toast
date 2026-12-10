@@ -55,6 +55,7 @@ Read chrome colors from `UIStyleTokens` in code rather than exposing them as ser
 - `Surface.PanelSecondary`: `#2C2440` (nested cards/sections)
 - `Surface.PanelElevated`: `#3A3052` (hovered/active section)
 - `Surface.OverlayDim`: `#0B0912CC` (modal/overlay dim)
+- `Surface.ModalBackdrop`: `#0B0912` (opaque backdrop for full-screen moments that replace the game, such as stage results; hides the gameplay HUD)
 - `Surface.CanvasGlow`: `#342A52` (soft light pool behind the main-menu logo and buttons)
 - `Surface.Vignette`: `#07050C` (edge darkening for full-screen backdrops; always darker than Canvas)
 - `Surface.PanelSelected`: `#4E4078` (selected, "on", or your-row state on dark panels; `Text.Primary` 8.1:1, `Accent.Lichen` 7.5:1)

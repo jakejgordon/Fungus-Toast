@@ -454,6 +454,46 @@ namespace FungusToast.Unity
         private bool isRotIntroPendingOrVisible;
         private QuarantineRotPlan? quarantineRotPlan;
         public bool IsWelcomeCoachmarkPendingOrVisible => welcomeCoachmark != null && welcomeCoachmark.IsPendingOrVisible;
+
+        /// <summary>
+        /// Screen-space bounds of the active human's living cells, so a coachmark placed over the
+        /// board can keep out of the colony it is talking about. False before a board exists or
+        /// when the human has no living cells.
+        /// </summary>
+        public bool TryGetHumanColonyScreenRect(out Rect screenRect)
+        {
+            screenRect = default;
+            Camera? camera = Camera.main;
+            if (Board == null || humanPlayer == null || gridVisualizer == null || gridVisualizer.toastTilemap == null || camera == null)
+            {
+                return false;
+            }
+
+            bool hasAny = false;
+            Vector2 min = default;
+            Vector2 max = default;
+            foreach (var cell in Board.GetAllCellsOwnedBy(humanPlayer.PlayerId))
+            {
+                if (!cell.IsAlive)
+                {
+                    continue;
+                }
+
+                var cellPosition = new Vector3Int(cell.TileId % Board.Width, cell.TileId / Board.Width, 0);
+                Vector2 screenPoint = camera.WorldToScreenPoint(gridVisualizer.toastTilemap.GetCellCenterWorld(cellPosition));
+                min = hasAny ? Vector2.Min(min, screenPoint) : screenPoint;
+                max = hasAny ? Vector2.Max(max, screenPoint) : screenPoint;
+                hasAny = true;
+            }
+
+            if (!hasAny)
+            {
+                return false;
+            }
+
+            screenRect = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+            return true;
+        }
         private RoundPresentationSpeedMode roundPresentationSpeedMode = RoundPresentationSpeedMode.Normal;
         public RoundPresentationSpeedMode RoundPresentationSpeedMode => roundPresentationSpeedMode;
         public bool IsFastRoundPresentationMode => roundPresentationSpeedMode == RoundPresentationSpeedMode.TimeLapse;

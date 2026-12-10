@@ -94,6 +94,15 @@ namespace FungusToast.Unity.UI.Onboarding
 
             card.Show(NewPlayerTooltipCatalog.Get(NewPlayerTooltipId.WelcomeIntro));
             RefreshLayout();
+
+            // Centred on screen it used to sit right on the player's starting colony, so the first
+            // frame of the game hid the player's own mold.
+            var gameManager = GameManager.Instance;
+            if (gameManager != null && gameManager.TryGetHumanColonyScreenRect(out Rect colonyRect))
+            {
+                card.Root.anchoredPosition = Vector2.zero;
+                CoachmarkLayoutUtility.KeepClearOfScreenRect(card.Root, colonyRect, CoachmarkLayoutUtility.ColonyClearanceMargin);
+            }
         }
 
         /// <summary>

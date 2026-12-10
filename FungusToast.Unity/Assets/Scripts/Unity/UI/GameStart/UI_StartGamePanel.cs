@@ -22,7 +22,11 @@ namespace FungusToast.Unity.UI.GameStart
         private const float BoardSizeDropdownFontSize = 20f;
         private const float BoardSizeDropdownScrollSensitivity = 1.5f;
 
-        private const int DefaultHotseatPlayerCount = 8;
+        // Custom Game is the first main-menu button, so its defaults are a new player's first match:
+        // a small table on a board where the player's own colony is easy to find. Eight players on
+        // the largest board made the human colony a few pixels wide (UX audit 2026-12-09, A06).
+        private const int DefaultHotseatPlayerCount = 4;
+        private const int DefaultCustomGameBoardSize = 75;
         private const int DefaultHotseatHumanPlayerCount = 1;
         private const string DevelopmentTestingEnabledPrefsKey = "StartGame.DevelopmentTestingEnabled";
         private const float StartMenuVerticalMargin = 24f;
@@ -90,7 +94,7 @@ namespace FungusToast.Unity.UI.GameStart
         private RectTransform actionButtonStackRoot;
         private RectTransform moldSelectionSectionRoot;
         private TMP_Dropdown boardSizeDropdown;
-        private int selectedBoardSize = DevelopmentTestingBoardSizePresets.DefaultSize;
+        private int selectedBoardSize = DefaultCustomGameBoardSize;
         private TextMeshProUGUI setupTitleLabel;
         private string defaultTitleText;
         private TextMeshProUGUI moldSelectionTitleLabel;
