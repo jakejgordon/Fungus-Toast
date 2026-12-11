@@ -109,20 +109,10 @@ namespace FungusToast.Simulation.Campaign
         }
 
         private static List<string> GetEligiblePool(CampaignEncounterSpec spec)
-            => spec.AiStrategyPool
-                .Where(name => !string.IsNullOrWhiteSpace(name))
-                .Select(AIRoster.NormalizeCampaignStrategyName)
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .Where(name => AIRoster.CampaignStrategiesByName.ContainsKey(name) || AIRoster.ProvenStrategiesByName.ContainsKey(name))
-                .ToList();
+            => CampaignEncounterRules.GetEligiblePooledAiNames(spec.AiStrategyPool);
 
         private static List<string> ResolvePooledAiNames(CampaignEncounterSpec spec, int runSeed)
-        {
-            var eligible = GetEligiblePool(spec);
-            int desiredCount = Math.Min(spec.PooledAiPlayerCount, eligible.Count);
-            var random = new Random(CampaignRunDeterminism.GetPooledAiSelectionSeed(runSeed, spec.LevelIndex, spec.PresetId));
-            return eligible.OrderBy(_ => random.Next()).Take(desiredCount).ToList();
-        }
+            => CampaignEncounterRules.ResolvePooledAiNames(spec.AiStrategyPool, spec.PooledAiPlayerCount, runSeed, spec.LevelIndex, spec.PresetId);
 
         private static IMutationSpendingStrategy ResolveStrategy(string name, StrategySetEnum strategySet)
         {
@@ -181,22 +171,12 @@ namespace FungusToast.Simulation.Campaign
 
         private static (IReadOnlyDictionary<int, (int x, int y)>? preferred, ISet<int>? ignoreEdge) ResolveHumanStart(
             CampaignEncounterSpec spec, int playerCount, Random random)
-        {
-            if (spec.HumanStartingCoordinatePool.Count > 0)
-            {
-                var coordinate = spec.HumanStartingCoordinatePool[random.Next(spec.HumanStartingCoordinatePool.Count)];
-                return (new Dictionary<int, (int x, int y)> { [HumanPlayerId] = (coordinate.X, coordinate.Y) },
-                    new HashSet<int> { HumanPlayerId });
-            }
-
-            if (CampaignBoardStartingPositionCatalog.TryGetMetadata(spec.StartingPositionCatalogPresetId, playerCount, out var metadata))
-            {
-                var allowed = CampaignStartingPositionDifficultyResolver.GetAllowedStartingPositions(metadata, CampaignDifficulty.Training);
-                if (allowed.Count > 0)
-                    return (new Dictionary<int, (int x, int y)> { [HumanPlayerId] = allowed[random.Next(allowed.Count)] }, null);
-            }
-
-            return (null, null);
-        }
+            => CampaignEncounterRules.ResolveHumanStart(
+                HumanPlayerId,
+                spec.HumanStartingCoordinatePool.Select(coordinate => (coordinate.X, coordinate.Y)).ToList(),
+                spec.StartingPositionCatalogPresetId,
+                playerCount,
+                CampaignDifficulty.Training,
+                random);
     }
 }

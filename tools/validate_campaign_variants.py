@@ -86,7 +86,9 @@ for variant in stage8['variants']:
     assert variant['allowedNutrientPatchTypes'] == stage8['allowedNutrientPatchTypes']
 assert [preset(v['boardPreset']['guid'])['presetId'] for v in stage8['variants']] == ['Campaign7','Campaign7_RottenHeart']
 assert placement.index('CentralRotLayout.Place(Board)') < placement.index('StartingSporeUtility.PlaceStartingSpores')
-assert 'RotLayoutKind.CentralIsland ? "Campaign7" : preset.presetId' in manager
+assert 'CampaignEncounterRules.GetStartingPositionCatalogPresetId(' in manager
+rules = (ROOT / 'FungusToast.Core/Campaign/CampaignEncounterRules.cs').read_text()
+assert 'CentralIslandStartingPositionPresetId = "Campaign7"' in rules and 'RotLayoutKind.CentralIsland ? CentralIslandStartingPositionPresetId : presetId' in rules
 print('PASS: level8 distinct stable IDs, original pooled AI/resources, terrain-first island placement and original human start metadata retained.')
 
 import run_campaign_balance as harness

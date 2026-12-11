@@ -1,5 +1,19 @@
 # Fungus-Toast Worklog
 
+## Campaign encounter rules moved into Core — 2026-12-10
+
+Branch `refactor/campaign-encounter-core`, the first slice of the audit's Core refactor. The pooled AI
+lineup and the human's starting position were written once in Unity and again in the simulator's
+campaign setup. They now live in `FungusToast.Core/Campaign/CampaignEncounterRules.cs`, which
+`CampaignController.BuildResolvedAiStrategyNames`, `GameManager.GetCampaignPreferredStartingPositions`
+and `CampaignEncounterSetupProvider` all call. No behavior change.
+
+Verified 2026-12-10: `dotnet test FungusToast.sln` (Core 791, Simulation 310, 0 failed); a 10-game
+Stage 3 harness run gives identical `players.parquet` starts, winners and cell counts before and after;
+`tools/validate_campaign_variants.py` passes; the worktree Editor compiled with 0 errors and 0 warnings;
+Play Mode started a new Training campaign to Stage 1 round 1 (only console error: the Editor's own
+search indexer). That capture also shows the Stage 1 start bug: the human starts at the board center.
+
 ## Campaign harness simulates real runs; extra draft fixed — 2026-12-10
 
 Branch `audit/simulation-engine`, from the simulation audit Jake approved. The campaign harness used

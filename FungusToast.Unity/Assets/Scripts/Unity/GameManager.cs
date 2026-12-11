@@ -1327,41 +1327,20 @@ namespace FungusToast.Unity
                 return (authored, new HashSet<int>(authored.Keys));
             }
             var preset = campaignController?.CurrentBoardPreset;
-            if (preset?.humanStartingCoordinatePool != null && preset.humanStartingCoordinatePool.Count > 0)
+            if (preset == null)
             {
-                int selectedIndex = rng.Next(preset.humanStartingCoordinatePool.Count);
-                var fallbackCoordinate = preset.humanStartingCoordinatePool[selectedIndex];
-                int humanPlayerId = humanPlayers[0].PlayerId;
-                return (
-                    new Dictionary<int, (int x, int y)>
-                    {
-                        [humanPlayerId] = (fallbackCoordinate.x, fallbackCoordinate.y)
-                    },
-                    new HashSet<int> { humanPlayerId });
+                return (null, null);
             }
 
-            if (preset != null
-                && CampaignBoardStartingPositionCatalog.TryGetMetadata(
-                    campaignController?.CurrentRotLayout == RotLayoutKind.CentralIsland ? "Campaign7" : preset.presetId,
-                    players.Count, out var metadata))
-            {
-                var preferredCoordinates = CampaignStartingPositionDifficultyResolver.GetAllowedStartingPositions(
-                    metadata,
-                    campaignController?.CurrentStartDifficulty ?? CampaignDifficulty.Training);
-
-                if (preferredCoordinates.Count > 0)
-                {
-                    var selectedCoordinate = preferredCoordinates[rng.Next(preferredCoordinates.Count)];
-                    return (
-                        new Dictionary<int, (int x, int y)>
-                        {
-                            [humanPlayers[0].PlayerId] = selectedCoordinate
-                        },
-                        null);
-                }
-            }
-
-            return (null, null);
+            return CampaignEncounterRules.ResolveHumanStart(
+                humanPlayers[0].PlayerId,
+                preset.humanStartingCoordinatePool?.Select(coordinate => (coordinate.x, coordinate.y)).ToList(),
+                CampaignEncounterRules.GetStartingPositionCatalogPresetId(
+                    preset.presetId,
+                    campaignController?.CurrentRotLayout ?? RotLayoutKind.None),
+                players.Count,
+                campaignController?.CurrentStartDifficulty ?? CampaignDifficulty.Training,
+                rng);
         }
 
         private bool ShouldPlaceStartingNutrientPatches()

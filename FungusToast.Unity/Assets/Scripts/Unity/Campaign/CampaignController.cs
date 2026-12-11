@@ -1552,34 +1552,19 @@ namespace FungusToast.Unity.Campaign
                 return resolved;
             }
 
-            var uniqueEligible = preset.aiStrategyPool
-                .Where(name => !string.IsNullOrWhiteSpace(name))
-                .Select(AIRoster.NormalizeCampaignStrategyName)
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .Where(IsKnownCampaignStrategyName)
-                .ToList();
-
-            if (uniqueEligible.Count == 0)
+            if (CampaignEncounterRules.GetEligiblePooledAiNames(preset.aiStrategyPool).Count == 0)
             {
                 Debug.LogWarning($"[CampaignController] Preset '{preset.presetId}' has an AI pool but no resolvable strategies.");
                 return resolved;
             }
 
-            int desiredCount = Mathf.Min(preset.pooledAiPlayerCount, uniqueEligible.Count);
-            int seed = State != null
-                ? CampaignRunDeterminism.GetPooledAiSelectionSeed(State.seed, levelIndex, preset.presetId)
-                : CampaignRunDeterminism.GetPooledAiSelectionSeed(0, levelIndex, preset.presetId);
-            var random = new System.Random(seed);
-            var shuffled = uniqueEligible.OrderBy(_ => random.Next()).ToList();
-            resolved.AddRange(shuffled.Take(desiredCount));
+            resolved.AddRange(CampaignEncounterRules.ResolvePooledAiNames(
+                preset.aiStrategyPool,
+                preset.pooledAiPlayerCount,
+                State?.seed ?? 0,
+                levelIndex,
+                preset.presetId));
             return resolved;
-        }
-
-        private static bool IsKnownCampaignStrategyName(string strategyName)
-        {
-            var normalizedName = AIRoster.NormalizeCampaignStrategyName(strategyName);
-            return AIRoster.CampaignStrategiesByName.ContainsKey(normalizedName)
-                || AIRoster.ProvenStrategiesByName.ContainsKey(normalizedName);
         }
 
     }
