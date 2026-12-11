@@ -13,7 +13,7 @@ Play-mode smoke test of FungusToast.Unity through the Unity CLI bridge (docs/UNI
 
 .DESCRIPTION
 Needs the Editor already open on this checkout's FungusToast.Unity (`unity open FungusToast.Unity`) and idle.
-Backs up the development saves, enters Play Mode, captures the main menu, presses each button in -Clicks by its
+Backs up the development saves, mutes the Editor until Play Mode ends, enters Play Mode, captures the main menu, presses each button in -Clicks by its
 visible label, captures after each press and again after -SettleSeconds, collects console warnings and errors,
 exits Play Mode, and restores the saves even when a step fails.
 
@@ -95,6 +95,10 @@ $failures = New-Object System.Collections.Generic.List[string]
 
 try {
     Invoke-Bridge @('clear_console') | Out-Null
+    # Silent by default: mute the Editor until Play Mode ends (Assets/Editor/AgentPlayModeAudio.cs restores it).
+    $muteFile = Join-Path $helperDir 'mute.cs'
+    'return AgentPlayModeAudio.MuteUntilPlayModeEnds();' | Set-Content -LiteralPath $muteFile -Encoding utf8
+    try { Invoke-Bridge @('eval_file', '--file', $muteFile) | Out-Null } catch { Write-Warning "Could not mute the Editor: $_" }
     Invoke-Bridge @('editor_play') | Out-Null
     Wait-PlayMode 'playing'
     Start-Sleep -Seconds $StepSeconds
