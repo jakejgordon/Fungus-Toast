@@ -307,9 +307,31 @@ see `docs/CAMPAIGN_AI_CURATION.md`):
 | 8 | `Campaign7` | 58% (48-67) | 15-35% | above |
 | 9 | `Campaign8` | 74% (65-82) | 10-25% | above |
 
-Stages 6-9 stay well above their bands. Opponent swaps alone move them only 10-20 points; a bigger lever
-(more AIs, which needs the starting-position catalog regenerated, or more AI starting adaptations) is
-needed to reach them, and Stage 9 is easier than Stage 8.
+Stages 6-9 stayed well above their bands, since opponent swaps alone moved them only 10-20 points.
+
+### Stage bonus starting Adaptations
+
+From Stage 6 on, every AI gets extra starting Adaptations on top of the start-difficulty quota
+(`CampaignAiBalance.StageBonusStartingAdaptationsByLevelIndex`, read through
+`CampaignEncounterRules.GetStageBonusStartingAdaptationCount`; stages past the table reuse its last
+entry). `AIStartingAdaptationResolver` draws them from the strategy's suggested sets first, in the game
+(`PlayerInitializer`) and in the campaign harness alike. Authored per-AI Adaptations still count toward the
+combined quota. Measured 2026-12-11 (100 games, seed `20260327`):
+
+| Stage | Preset | AI bonus | Proxy win rate (Wilson 95%) | Target | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| 3 | `Campaign2` | +0 | 98.5% (94-100) | 90-100% | inside |
+| 4 | `Campaign3` | +0 | 76% (67-83) | 70-90% | inside |
+| 5 | `Campaign4` | +0 | 70% (60-78) | 50-70% | inside |
+| 6 | `Campaign5` | +2 | 62% (52-71) | 35-55% | above |
+| 7 | `Campaign6` | +3 | 43.5% (34-53) | 25-45% | inside |
+| 8 | `Campaign7` | +4 | 24% (17-33) | 15-35% | inside |
+| 9 | `Campaign8` | +5 | 43% (34-53) | 10-25% | above |
+| 10 | `Campaign9` | +5 | 45% (36-55) | 0-10% | above |
+| 11 | `Campaign10` | +5 | 40% (31-50) | not set | - |
+
+Stages 9-11 do not get steadily harder with more Adaptations (Stage 9 measured 38% at +5 and 56% at +6 in
+50-game screens), so they need lineup work, and they are currently easier than Stage 8.
 
 ## Campaign strategy naming direction
 

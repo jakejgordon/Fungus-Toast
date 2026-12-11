@@ -51,6 +51,33 @@ public class StartingAdaptationTests
     }
 
     [Fact]
+    public void Ai_resolver_adds_the_stage_bonus_on_top_of_the_difficulty_quota()
+    {
+        var resolved = AIStartingAdaptationResolver.Resolve(
+            moldIndex: 0,
+            CampaignDifficulty.Easy,
+            authoredAdditionalIds: null,
+            suggestedAdaptationSets: null,
+            new Random(123),
+            stageBonusAdaptationCount: 2);
+
+        Assert.Equal(1 + 1 + 2, resolved.Count);
+        Assert.Equal(resolved.Count, resolved.Distinct(StringComparer.Ordinal).Count());
+    }
+
+    [Fact]
+    public void Stage_bonus_follows_the_table_and_carries_its_last_entry_forward()
+    {
+        var table = FungusToast.Core.Config.CampaignAiBalance.StageBonusStartingAdaptationsByLevelIndex;
+
+        Assert.Equal(0, CampaignEncounterRules.GetStageBonusStartingAdaptationCount(-1));
+        for (int level = 0; level < table.Length; level++)
+            Assert.Equal(table[level], CampaignEncounterRules.GetStageBonusStartingAdaptationCount(level));
+        Assert.Equal(table[^1], CampaignEncounterRules.GetStageBonusStartingAdaptationCount(table.Length + 5));
+        Assert.True(table.Zip(table.Skip(1), (a, b) => b >= a).All(ok => ok), "The stage bonus must never drop from one stage to the next.");
+    }
+
+    [Fact]
     public void Ai_resolver_counts_authored_additions_toward_quota_and_preserves_excess_boss_loadout()
     {
         var authored = new[]

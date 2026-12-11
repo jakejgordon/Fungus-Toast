@@ -8,7 +8,7 @@ namespace FungusToast.Core.AI
     /// <summary>
     /// Resolves an AI's complete starting Adaptation loadout. The mold-matched
     /// starting Adaptation is mandatory; authored additions take precedence;
-    /// campaign difficulty fills any remaining quota without replacement.
+    /// campaign difficulty plus any stage bonus fills the remaining quota without replacement.
     /// </summary>
     public static class AIStartingAdaptationResolver
     {
@@ -17,7 +17,8 @@ namespace FungusToast.Core.AI
             CampaignDifficulty? campaignDifficulty,
             IEnumerable<string>? authoredAdditionalIds,
             IEnumerable<AdaptationSynergySet>? suggestedAdaptationSets,
-            Random rng)
+            Random rng,
+            int stageBonusAdaptationCount = 0)
         {
             if (rng == null) throw new ArgumentNullException(nameof(rng));
 
@@ -36,9 +37,8 @@ namespace FungusToast.Core.AI
 
             int baselineCount = hasMoldAdaptation ? 1 : 0;
             int authoredExtraCount = Math.Max(0, resolved.Count - baselineCount);
-            int remainingExtraCount = Math.Max(
-                0,
-                GetAdditionalAdaptationCount(campaignDifficulty) - authoredExtraCount);
+            int extraQuota = GetAdditionalAdaptationCount(campaignDifficulty) + Math.Max(0, stageBonusAdaptationCount);
+            int remainingExtraCount = Math.Max(0, extraQuota - authoredExtraCount);
 
             var themedCandidates = (suggestedAdaptationSets ?? Array.Empty<AdaptationSynergySet>())
                 .SelectMany(set => set.AdaptationIds)
@@ -49,9 +49,7 @@ namespace FungusToast.Core.AI
                 .ToList();
 
             AddRandomWithoutReplacement(themedCandidates, remainingExtraCount, resolved, seen, rng);
-            remainingExtraCount = Math.Max(
-                0,
-                GetAdditionalAdaptationCount(campaignDifficulty) - Math.Max(0, resolved.Count - baselineCount));
+            remainingExtraCount = Math.Max(0, extraQuota - Math.Max(0, resolved.Count - baselineCount));
 
             if (remainingExtraCount > 0)
             {

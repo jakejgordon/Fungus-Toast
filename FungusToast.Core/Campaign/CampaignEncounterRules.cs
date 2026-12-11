@@ -57,6 +57,21 @@ namespace FungusToast.Core.Campaign
             return eligible.OrderBy(_ => random.Next()).Take(desiredCount).ToList();
         }
 
+        /// <summary>
+        /// Extra starting Adaptations every AI gets on this stage, on top of the start-difficulty quota
+        /// (<see cref="Config.CampaignAiBalance.StageBonusStartingAdaptationsByLevelIndex"/>).
+        /// </summary>
+        public static int GetStageBonusStartingAdaptationCount(int levelIndex)
+        {
+            var table = Config.CampaignAiBalance.StageBonusStartingAdaptationsByLevelIndex;
+            if (levelIndex < 0 || table.Length == 0)
+            {
+                return 0;
+            }
+
+            return table[Math.Min(levelIndex, table.Length - 1)];
+        }
+
         public static bool IsKnownCampaignStrategyName(string strategyName)
         {
             var normalizedName = AIRoster.NormalizeCampaignStrategyName(strategyName);

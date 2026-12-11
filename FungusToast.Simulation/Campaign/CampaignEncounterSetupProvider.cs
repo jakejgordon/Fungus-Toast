@@ -86,12 +86,25 @@ namespace FungusToast.Simulation.Campaign
             {
                 DraftProxyAdaptations(spec, molds[0], streams.CreateAiDecisionRandom(HumanPlayerId, 0, "campaign-adaptation-draft"))
             };
+            int stageBonus = CampaignEncounterRules.GetStageBonusStartingAdaptationCount(spec.LevelIndex);
             for (int aiIndex = 0; aiIndex < aiNames.Count; aiIndex++)
             {
-                adaptations.Add(spec.FixedAiPlayers.Count > 0
+                var authored = spec.FixedAiPlayers.Count > 0
                     ? spec.FixedAiPlayers[aiIndex].AdaptationIds
                     : spec.PoolAdaptationOverrides.FirstOrDefault(entry => entry.StrategyName == aiNames[aiIndex])?.AdaptationIds
-                        ?? Array.Empty<string>());
+                        ?? Array.Empty<string>();
+
+                // Resolve the whole loadout here, as PlayerInitializer does in the game, so the stage
+                // bonus draws from the strategy's suggested sets; the simulator then adds nothing more.
+                int slot = aiIndex + 1;
+                var definition = StrategyRegistry.GetDefinition(lineup[slot]);
+                adaptations.Add(AIStartingAdaptationResolver.Resolve(
+                    molds[slot],
+                    CampaignDifficulty.Training,
+                    authored,
+                    definition?.Metadata.SuggestedAdaptationSets,
+                    streams.CreateAiDecisionRandom(slot, 0, "starting-adaptation-loadout"),
+                    stageBonus));
             }
 
             var (preferred, ignoreEdge) = ResolveHumanStart(spec, playerCount, streams.CreateAiDecisionRandom(HumanPlayerId, 0, "campaign-human-start"));

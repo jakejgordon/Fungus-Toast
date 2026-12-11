@@ -884,7 +884,8 @@ namespace FungusToast.Unity
                 () => configuredHumanMoldIndices,
                 () => testingForcedStartingAdaptationIds,
                 () => currentLevelGameplaySeed,
-                () => campaignController?.CurrentStartDifficulty ?? CampaignDifficulty.Training);
+                () => campaignController?.CurrentStartDifficulty ?? CampaignDifficulty.Training,
+                () => campaignController?.State?.levelIndex ?? 0);
             hotseatTurnManager = new HotseatTurnManager(
                 gameUIManager,
                 hotseatTurnPrompt,

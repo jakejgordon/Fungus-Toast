@@ -26,6 +26,7 @@ namespace FungusToast.Unity
         private readonly Func<IReadOnlyList<string>> getTestingForcedAdaptationIds;
         private readonly Func<int> getGameplaySeed;
         private readonly Func<CampaignDifficulty> getCampaignStartDifficulty;
+        private readonly Func<int> getCampaignLevelIndex;
 
         public PlayerInitializer(
             GridVisualizer gridVisualizer,
@@ -37,7 +38,8 @@ namespace FungusToast.Unity
             Func<IReadOnlyList<int>> getConfiguredHumanMoldIndices,
             Func<IReadOnlyList<string>> getTestingForcedAdaptationIds,
             Func<int> getGameplaySeed,
-            Func<CampaignDifficulty> getCampaignStartDifficulty)
+            Func<CampaignDifficulty> getCampaignStartDifficulty,
+            Func<int> getCampaignLevelIndex)
         {
             this.gridVisualizer = gridVisualizer;
             this.ui = ui;
@@ -49,6 +51,7 @@ namespace FungusToast.Unity
             this.getTestingForcedAdaptationIds = getTestingForcedAdaptationIds;
             this.getGameplaySeed = getGameplaySeed;
             this.getCampaignStartDifficulty = getCampaignStartDifficulty;
+            this.getCampaignLevelIndex = getCampaignLevelIndex;
         }
 
         // totalPlayers: authoritative total player count for this game (from GameManager)
@@ -150,9 +153,13 @@ namespace FungusToast.Unity
             var definition = ai.MutationStrategy == null
                 ? null
                 : StrategyRegistry.GetDefinition(ai.MutationStrategy);
-            CampaignDifficulty? campaignDifficulty = getGameMode() == GameMode.Campaign
+            bool isCampaign = getGameMode() == GameMode.Campaign;
+            CampaignDifficulty? campaignDifficulty = isCampaign
                 ? getCampaignStartDifficulty()
                 : null;
+            int stageBonusAdaptationCount = isCampaign
+                ? CampaignEncounterRules.GetStageBonusStartingAdaptationCount(getCampaignLevelIndex())
+                : 0;
             var adaptationRng = new RandomStreamContract(getGameplaySeed())
                 .CreateAiDecisionRandom(ai.PlayerId, round: 0, decisionKind: "starting-adaptation-loadout");
             var resolvedAdaptationIds = AIStartingAdaptationResolver.Resolve(
@@ -160,7 +167,8 @@ namespace FungusToast.Unity
                 campaignDifficulty,
                 adaptationIds,
                 definition?.Metadata.SuggestedAdaptationSets,
-                adaptationRng);
+                adaptationRng,
+                stageBonusAdaptationCount);
 
             foreach (var adaptationId in resolvedAdaptationIds)
             {

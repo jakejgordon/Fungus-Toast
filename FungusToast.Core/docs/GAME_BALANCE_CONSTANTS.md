@@ -100,6 +100,7 @@ Use when:
 ### 8) Adaptation tuning
 Typical location:
 - `FungusToast.Core/Config/AdaptationGameBalance.cs`
+- `FungusToast.Core/Config/CampaignAiBalance.cs` (extra AI starting Adaptations per campaign stage; see `CAMPAIGN_HELPER.md`)
 - adaptation processors/repository
 
 Use for campaign balance, not main simulation balance, unless the tested mode includes Adaptations.

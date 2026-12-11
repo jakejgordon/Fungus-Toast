@@ -1,5 +1,20 @@
 # Fungus-Toast Worklog
 
+## AI stage-bonus starting Adaptations from Stage 6 — 2026-12-11
+
+Jake chose more AI starting Adaptations over more AIs. New Core table
+`CampaignAiBalance.StageBonusStartingAdaptationsByLevelIndex` = 0,0,0,0,0,2,3,4,5 (last entry carries
+forward), added to the start-difficulty quota in `AIStartingAdaptationResolver`. Unity's PlayerInitializer
+passes it by level index; the harness's `CampaignEncounterSetupProvider` now resolves each AI's whole
+loadout with the strategy's suggested sets, as the game does (identical to before when the bonus is 0).
+
+Screens (50 games): table +1..+4 gave Stages 6-10 66/50/42/50/42%; +2..+5 gave 54/44/28/38/58%; +6/+8
+on Stages 9-10 gave 56/30%, so Stage 9 does not respond steadily. 100-game confirmation (seed 20260327,
+read with `analyze_balance.py`): Stages 3-11 98.5/76/70/62/43.5/24/43/45/40% (Stages 3-5 unchanged).
+Stages 7-8 in band, 6 slightly above, 9-10 above and easier than 8: they need lineup work.
+Unity: compiled with no errors or warnings; a resumed Stage 6 run gave each of the 5 AIs its mold
+Adaptation plus 2. Saves and editor prefs restored after.
+
 ## Stages 3-7 retuned after the starting-position fix — 2026-12-11
 
 Jake approved retuning against the post-fix numbers (62 / 92 / 86 / 84 / 77% for Stages 3-7). Fifteen
