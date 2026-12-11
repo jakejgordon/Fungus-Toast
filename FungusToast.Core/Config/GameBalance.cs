@@ -204,7 +204,7 @@ namespace FungusToast.Core.Config
         // Anabolic Inversion (Tier 3 GeneticDrift)
         public const int AnabolicInversionPointsPerUpgrade = 1; 
         public const float AnabolicInversionGapBonusPerLevel = 0.15f;
-        public const int AnabolicInversionMaxMutationPointsPerRound = 4; // Cap on Anabolic Inversion points per round
+        public const int AnabolicInversionMaxMutationPointsPerRound = 2; // Cap on Anabolic Inversion points per round
         public const int AnabolicInversionMaxLevel = 3;
         // New distribution threshold constants (fractions of weight span)
         public const float AnabolicInversionHighRewardCutoff = 0.6f; // boundary before 4-5 MP bucket ends

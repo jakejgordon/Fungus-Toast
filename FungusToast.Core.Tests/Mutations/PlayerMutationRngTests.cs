@@ -140,16 +140,19 @@ public class PlayerMutationRngTests
     }
 
     [Fact]
-    public void RollAnabolicInversionBonus_returns_high_band_reward_when_rolls_favor_it()
+    public void RollAnabolicInversionBonus_returns_high_band_reward_up_to_the_per_round_cap_when_rolls_favor_it()
     {
         var player = CreatePlayer();
         var other = CreatePlayer(1);
         var board = new GameBoard(width: 3, height: 3, playerCount: 2);
         player.SetMutationLevel(MutationIds.AnabolicInversion, newLevel: 3, currentRound: 1);
+        var balance = new TestCoreBalance { AnabolicInversionMaxMutationPointsPerRound = 5 };
 
-        var bonus = player.RollAnabolicInversionBonus(new List<Player> { player, other }, new SequenceRandomSource(0.0, 0.0, 0.0), board, new Dictionary<int, int> { [0] = 0, [1] = 10 });
+        var bonus = player.RollAnabolicInversionBonus(new List<Player> { player, other }, new SequenceRandomSource(0.0, 0.0, 0.0), board, new Dictionary<int, int> { [0] = 0, [1] = 10 }, balance);
+        var cappedBonus = player.RollAnabolicInversionBonus(new List<Player> { player, other }, new SequenceRandomSource(0.0, 0.0, 0.0), board, new Dictionary<int, int> { [0] = 0, [1] = 10 });
 
         Assert.InRange(bonus, 4, 5);
+        Assert.Equal(System.Math.Min(5, GameBalance.AnabolicInversionMaxMutationPointsPerRound), cappedBonus);
     }
 
     [Fact]

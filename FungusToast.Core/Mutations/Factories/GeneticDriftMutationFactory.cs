@@ -68,7 +68,7 @@ namespace FungusToast.Core.Mutations.Factories
                 id: MutationIds.AnabolicInversion,
                 name: "Anabolic Inversion",
                 description: $"Falling behind can turn into a burst of mutation points.\n\n" +
-                    $"<b>Technical:</b> At Mutation Phase start, when you trail in living cells, each level adds a {helper.FormatPercent(GameBalance.AnabolicInversionGapBonusPerLevel, 1)} chance to gain 1-5 bonus mutation points. Larger living-cell deficits increase both the odds and the payout.",
+                    $"<b>Technical:</b> At Mutation Phase start, when you trail in living cells, each level adds a {helper.FormatPercent(GameBalance.AnabolicInversionGapBonusPerLevel, 1)} chance to gain 1-{GameBalance.AnabolicInversionMaxMutationPointsPerRound} bonus mutation points. Larger living-cell deficits increase both the odds and the payout.",
                 flavorText: "Under metabolic duress, anabolism inverts into compensatory feedback loops, prioritizing genomic plasticity.",
                 type: MutationType.BonusMutationPointChance,
                 effectPerLevel: GameBalance.AnabolicInversionGapBonusPerLevel,

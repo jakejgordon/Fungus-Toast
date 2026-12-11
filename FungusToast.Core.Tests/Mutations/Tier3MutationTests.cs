@@ -302,7 +302,7 @@ public class Tier3MutationTests
         Assert.Equal(3, prereq.RequiredLevel);
         Assert.Contains("Falling behind can turn into a burst of mutation points", mutation.Description);
         Assert.Contains("when you trail in living cells", mutation.Description);
-        Assert.Contains("gain 1-5 bonus mutation points", mutation.Description);
+        Assert.Contains($"gain 1-{GameBalance.AnabolicInversionMaxMutationPointsPerRound} bonus mutation points", mutation.Description);
     }
 
     [Fact]

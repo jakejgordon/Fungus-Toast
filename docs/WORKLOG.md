@@ -1,5 +1,17 @@
 # Fungus-Toast Worklog
 
+## Anabolic Inversion payout capped at 2 MP — 2026-12-11
+
+After the first nerf, a controlled "rush" tournament (one MinorEconomy BalancedControl base vs 30 test-only
+variants that each rush one mutation first; 1,500 games in an unmerged `exp/mutation-rush-tests` worktree)
+still had the Anabolic chain on top: rushing Anabolic Inversion, Latent Polymorphism or Hyperadaptive Drift
+(all of which require Anabolic 3) beat the base by +1.0 to +1.3 board share. Single-lever tests on an
+8-player economy lineup (seeds 21-23, 300 games each): Latent Polymorphism interest cap 5 -> 3 changed
+nothing (the cap rarely binds); `AnabolicInversionMaxMutationPointsPerRound` 4 -> 2 cut the three chain
+rushers from 21-26% to 14-17% win rate while the base was unchanged. Applied the cap of 2; the technical
+description now reads the cap from the constant (it said "1-5" while the cap was 4). `dotnet test
+FungusToast.sln`: Core 795, Simulation 313, 0 failed.
+
 ## Stages re-measured after the Anabolic Inversion nerf — 2026-12-11
 
 On `bf3d11ac`, 100 games, seed 20260327, read with `analyze_balance.py`: Stages 5-10 65.5/60/37/30/43/48.5%
