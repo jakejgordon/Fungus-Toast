@@ -342,6 +342,9 @@ Stage 6 moved from +2 to +3. Current numbers (100 games, seed `20260327`):
 | 9 | `Campaign8` | +5 | 43% (34-53) | 10-25% | above |
 | 10 | `Campaign9` | +5 | 48.5% (39-58) | 0-10% | above |
 
+After the Anabolic Inversion payout cap (`efe9f883`), Stages 5-8 measured 69.5/43/44/31% (100 games, seed
+`20260327`), all inside their bands, so the bonus table was left as is.
+
 Stages 9-11 do not get steadily harder with more Adaptations (Stage 9 measured 38% at +5 and 56% at +6 in
 50-game screens), so they need lineup work, and they are currently easier than Stage 8.
 

@@ -1,5 +1,10 @@
 # Fungus-Toast Worklog
 
+## Stages 5-8 after the Anabolic payout cap — 2026-12-11
+
+On `efe9f883`, 100 games, seed 20260327, read with `analyze_balance.py`: Stages 5-8 69.5/43/44/31%, all
+inside band. No tuning change. Stages 6 and 7 are now about equally hard (within noise).
+
 ## Anabolic Inversion payout capped at 2 MP — 2026-12-11
 
 After the first nerf, a controlled "rush" tournament (one MinorEconomy BalancedControl base vs 30 test-only
