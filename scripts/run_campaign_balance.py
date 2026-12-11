@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import re
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -227,7 +228,7 @@ def expected_shape_key(preset_id: str) -> Optional[str]:
     return next((m["shape_key"] for m in catalog if m["preset_id"] == preset_id), None)
 
 
-def run_level(level: dict, preset: dict, games: int, seed: int, runtime_budget_seconds: int, dry_run: bool) -> int:
+def run_level(level: dict, preset: dict, games: int, seed: int, runtime_budget_seconds: int, parallel: int, dry_run: bool) -> int:
     rot_layout = level.get("rotLayout", 0)
     catalog_preset_id = "Campaign7" if rot_layout == 3 else preset["presetId"]
     encounter = build_encounter_spec(level, preset, catalog_preset_id)
@@ -280,6 +281,8 @@ def run_level(level: dict, preset: dict, games: int, seed: int, runtime_budget_s
         "--runtime-budget-seconds",
         str(runtime_budget_seconds),
         "--no-keyboard",
+        "--parallel",
+        str(parallel),
     ]
     if rot_layout == 3:
         cmd.append("--central-rot")
@@ -327,6 +330,12 @@ def main() -> int:
             "confirmation standard and 600 seconds for smaller exploratory runs."
         ),
     )
+    parser.add_argument(
+        "--parallel",
+        type=int,
+        default=os.cpu_count() or 1,
+        help="Games to run at once (default: every core). Results match a one-at-a-time run.",
+    )
     parser.add_argument("--variant", help="Explicit authored alternate ID (requires --level).")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
@@ -339,6 +348,8 @@ def main() -> int:
         )
     if runtime_budget_seconds <= 0:
         raise SystemExit("--runtime-budget-seconds must be positive.")
+    if args.parallel < 1:
+        raise SystemExit("--parallel must be 1 or more.")
 
     levels = parse_progression(PROGRESSION)
     guid_map = build_guid_map(BOARD_PRESETS_DIR)
@@ -359,7 +370,7 @@ def main() -> int:
         if preset_path is None:
             raise SystemExit(f"Could not resolve board preset for campaign level {level['levelIndex']}.")
         preset = parse_board_preset(preset_path)
-        code = run_level(level, preset, args.games, args.seed, runtime_budget_seconds, args.dry_run)
+        code = run_level(level, preset, args.games, args.seed, runtime_budget_seconds, args.parallel, args.dry_run)
         if code != 0:
             return code
 

@@ -366,6 +366,10 @@ Fallback if older output files do not include per-player end-toxin values:
 
 For campaign-balance validation, `scripts/run_campaign_balance.py` is the preferred entry point rather than hand-assembling raw `dotnet run` commands.
 
+The harness runs games on every core by default (`--parallel`, passed through to the simulator's
+`--parallel <n>`). Each game depends only on its seed and setup, so every exported artifact is identical
+to a one-at-a-time run; use `--parallel 1` only to debug a single game's console output.
+
 The harness defaults to **100 games per level**, matching the experiment
 contract's holdout stage and the repository's standard for a balance
 confirmation. Smaller samples remain useful for explicitly exploratory

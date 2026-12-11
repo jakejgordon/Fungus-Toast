@@ -1,5 +1,17 @@
 # Fungus-Toast Worklog
 
+## Simulator runs games in parallel — 2026-12-10
+
+Branch `sim/parallel-games`, from the simulation audit. `MatchupRunner` takes `maxParallelGames`
+(CLI `--parallel <n>`, default 1); workers claim game indices in order and only the unbroken prefix of
+finished games is kept, so a budget or user stop still exports games 0..k. `run_campaign_balance.py`
+passes every core by default.
+
+Verified 2026-12-10: `dotnet test FungusToast.sln` (Core 791, Simulation 313, 0 failed). 48-game harness
+runs at Stage 3 and Stage 6 with `--parallel 1` and `--parallel 24` gave identical `players.parquet`,
+and at Stage 6 every exported parquet file was identical apart from runtime fields. Wall time for 48
+games, including the build: Stage 3 21 s to 5 s, Stage 6 20 s to 10 s.
+
 ## Campaign encounter rules moved into Core — 2026-12-10
 
 Branch `refactor/campaign-encounter-core`, the first slice of the audit's Core refactor. The pooled AI

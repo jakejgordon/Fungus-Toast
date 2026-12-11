@@ -460,7 +460,8 @@ namespace FungusToast.Simulation
                     strategyStartingSporeEdgeOffsetOverrides: config.StrategyStartingSporeEdgeOffsetOverrides,
                     perGameLineupSelector: perGameLineupSelector,
                     perGameSetupProvider: perGameSetupProvider,
-                    allowedNutrientPatchTypes: config.AllowedNutrientPatchTypes));
+                    allowedNutrientPatchTypes: config.AllowedNutrientPatchTypes,
+                    maxParallelGames: config.MaxParallelGames));
         }
 
         private static void RunStratifiedBatch(SimulationConfig config, ExperimentManifest inputManifest)
@@ -560,7 +561,8 @@ namespace FungusToast.Simulation
                                     preferredStartingPositionPoolsByPlayerId: config.PreferredStartingPositionPoolsByPlayerId,
                                     runtimeBudgetSeconds: remainingRuntimeSeconds,
                                     enableStartingAdaptations: config.EnableStartingAdaptations,
-                                    strategyStartingSporeEdgeOffsetOverrides: config.StrategyStartingSporeEdgeOffsetOverrides));
+                                    strategyStartingSporeEdgeOffsetOverrides: config.StrategyStartingSporeEdgeOffsetOverrides,
+                                    maxParallelGames: config.MaxParallelGames));
                         }
                         catch (Exception exception)
                         {
@@ -1439,6 +1441,18 @@ namespace FungusToast.Simulation
                             i++;
                         }
                         break;
+                    case "--parallel":
+                        if (i + 1 < args.Length && int.TryParse(args[i + 1], out int maxParallelGames) && maxParallelGames >= 1)
+                        {
+                            config.MaxParallelGames = maxParallelGames;
+                            i++;
+                        }
+                        else
+                        {
+                            Console.WriteLine("Invalid --parallel value (expected a whole number of 1 or more)");
+                            return null;
+                        }
+                        break;
                     case "--allowed-nutrient-patch-types":
                         if (i + 1 < args.Length)
                         {
@@ -1647,6 +1661,7 @@ namespace FungusToast.Simulation
             Console.WriteLine("  --strategy-start-offset-overrides Override strategy-owned starting-spore edge offsets (e.g. \"StrategyA=0,StrategyB=-3\")");
             Console.WriteLine("  --blocked-tiles-file     Text file with permanently blocked tile ids for shaped boards");
             Console.WriteLine("  --campaign-encounter     JSON stage spec; draws a fresh campaign run (lineup, seats, starts, mold, drafted Adaptations) per game");
+            Console.WriteLine("  --parallel <n>               Games to run at once (default: 1); results match a serial run");
             Console.WriteLine("  --allowed-nutrient-patch-types <csv>  Starting nutrient patch types to allow (1=Adaptogen, 2=Sporemeal, 3=Hypervariation)");
             Console.WriteLine("  --rotate-slots           Rotate strategy-to-player slot assignment each game");
             Console.WriteLine("  --fixed-slots            Keep strategy-to-player slot assignment fixed (default)");
@@ -1728,6 +1743,8 @@ namespace FungusToast.Simulation
             public CampaignEncounterSpec? CampaignEncounter { get; set; }
             /// <summary>Starting nutrient patch types to allow; null allows every type.</summary>
             public IReadOnlyList<NutrientPatchType>? AllowedNutrientPatchTypes { get; set; }
+            /// <summary>Games run at once. Results are identical to a one-at-a-time run.</summary>
+            public int MaxParallelGames { get; set; } = 1;
 
             public bool IsBatchMode =>
                 (PlayerCounts != null && PlayerCounts.Count > 0) ||

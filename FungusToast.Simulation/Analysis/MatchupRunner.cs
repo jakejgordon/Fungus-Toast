@@ -91,85 +91,118 @@ namespace FungusToast.Simulation.Analysis
             bool enableQuarantineRot = false,
             bool enableCentralRot = false,
             Func<int, int, PerGameSetup>? perGameSetupProvider = null,
-            IReadOnlyCollection<NutrientPatchType>? allowedNutrientPatchTypes = null)
+            IReadOnlyCollection<NutrientPatchType>? allowedNutrientPatchTypes = null,
+            int maxParallelGames = 1)
         {
+            if (maxParallelGames < 1)
+                throw new ArgumentOutOfRangeException(nameof(maxParallelGames), "At least one game must run at a time.");
             if (perGameSetupProvider != null && perGameLineupSelector != null)
                 throw new ArgumentException("A per-game setup provider already chooses the lineup; do not also pass a lineup selector.");
             if (gameSeedSchedule != null && gameSeedSchedule.Count != gamesToPlay)
                 throw new ArgumentException("Game seed schedule count must match gamesToPlay.", nameof(gameSeedSchedule));
 
-            var results = new List<GameResult>();
             var startTime = DateTime.UtcNow;
             var cumulativeDeathReasons = new Dictionary<DeathReason, int>();
+            var gameResults = new GameResult?[gamesToPlay];
+            int nextGameIndex = -1;
+            int stopRequested = 0;
 
             if (enableKeyboardInterrupt)
             {
                 Console.WriteLine("Press 'Q' at any time to stop the simulation and see results.");
             }
 
-            for (int i = 0; i < gamesToPlay; i++)
+            // Each worker claims the next game index in order, and only the unbroken run of finished
+            // games from game 0 is kept, so a run stopped by the budget or the user holds a prefix of
+            // the schedule. A game's outcome depends only on its seed and setup, so the results match
+            // a one-at-a-time run exactly.
+            void RunWorker()
             {
-                if (runtimeBudgetSeconds.HasValue
-                    && (DateTime.UtcNow - startTime).TotalSeconds >= runtimeBudgetSeconds.Value)
+                while (Volatile.Read(ref stopRequested) == 0)
                 {
-                    Console.WriteLine($"\nRuntime budget of {runtimeBudgetSeconds.Value:0.###} seconds reached after {results.Count} games; exporting partial evidence.");
-                    break;
-                }
-
-                // Check for user interrupt every loop when keyboard interruption is enabled
-                if (enableKeyboardInterrupt && Console.KeyAvailable)
-                {
-                    var key = Console.ReadKey(intercept: true);
-                    if (key.Key == ConsoleKey.Q || key.Key == ConsoleKey.Escape)
+                    int i = Interlocked.Increment(ref nextGameIndex);
+                    if (i >= gamesToPlay)
                     {
-                        Console.WriteLine("\nSimulation interrupted by user! Generating results so far...");
-                        break;
+                        return;
                     }
+
+                    if (runtimeBudgetSeconds.HasValue
+                        && (DateTime.UtcNow - startTime).TotalSeconds >= runtimeBudgetSeconds.Value)
+                    {
+                        if (Interlocked.Exchange(ref stopRequested, 1) == 0)
+                        {
+                            Console.WriteLine($"\nRuntime budget of {runtimeBudgetSeconds.Value:0.###} seconds reached after {i} games were started; exporting partial evidence.");
+                        }
+                        return;
+                    }
+
+                    if (enableKeyboardInterrupt && IsInterruptKeyPressed())
+                    {
+                        if (Interlocked.Exchange(ref stopRequested, 1) == 0)
+                        {
+                            Console.WriteLine("\nSimulation interrupted by user! Generating results so far...");
+                        }
+                        return;
+                    }
+
+                    var context = new SimulationTrackingContext();
+                    int gameSeed = gameSeedSchedule?[i] ?? unchecked(baseSeed + i);
+
+                    // Without a selector the lineup is the whole strategy list, which is the historical
+                    // behaviour and is right when the panel is the table. A panel larger than the table
+                    // needs a lineup drawn per game, or every game measures the same few strategies.
+                    var setup = perGameSetupProvider?.Invoke(i, gameSeed);
+                    var lineup = setup?.Lineup ?? perGameLineupSelector?.Invoke(i, gameSeed) ?? strategies;
+                    // A per-game setup has already placed every strategy in its seat.
+                    var assigned = setup != null ? lineup : BuildAssignedStrategies(lineup, i, slotAssignmentPolicy);
+                    var preferredPositionsByPlayerId = setup != null
+                        ? setup.PreferredPositionsByPlayerId
+                        : SelectPreferredStartingPositions(preferredStartingPositionPoolsByPlayerId, gameSeed);
+
+                    var result = GameSimulator.RunSimulation(
+                        assigned,
+                        seed: gameSeed,
+                        gameIndex: i + 1,
+                        totalGames: gamesToPlay,
+                        startTime: startTime,
+                        context: context,
+                        boardWidth: boardWidth,
+                        boardHeight: boardHeight,
+                        shuffleStartingSpores: setup?.ShuffleStartingSpores ?? slotAssignmentPolicy != SlotAssignmentPolicy.Fixed,
+                        enableNutrientPatches: enableNutrientPatches,
+                        enableMycovariantDraft: enableMycovariantDraft,
+                        permanentlyBlockedTileIds: permanentlyBlockedTileIds,
+                        startingPositionOverride: startingPositionOverride,
+                        startingAdaptationIds: setup?.StartingAdaptationIds ?? startingAdaptationIds,
+                        preferredPositionsByPlayerId: preferredPositionsByPlayerId,
+                        enableStartingAdaptations: enableStartingAdaptations,
+                        strategyStartingSporeEdgeOffsetOverrides: strategyStartingSporeEdgeOffsetOverrides,
+                        enableIntroductoryRot: enableIntroductoryRot,
+                        enableCentralRot: enableCentralRot,
+                        enableQuarantineRot: enableQuarantineRot,
+                        moldIndexBySlot: setup?.MoldIndexBySlot,
+                        enforceMinimumPlayableEdgeDistanceForPreferredPositions: setup?.EnforceMinimumPlayableEdgeDistanceForPreferredPositions ?? false,
+                        ignoreMinimumPlayableEdgeDistancePlayerIds: setup?.IgnoreMinimumPlayableEdgeDistancePlayerIds,
+                        allowedNutrientPatchTypes: allowedNutrientPatchTypes
+                    );
+
+                    gameResults[i] = result;
                 }
-
-                var context = new SimulationTrackingContext();
-                int gameSeed = gameSeedSchedule?[i] ?? unchecked(baseSeed + i);
-
-                // Without a selector the lineup is the whole strategy list, which is the historical
-                // behaviour and is right when the panel is the table. A panel larger than the table
-                // needs a lineup drawn per game, or every game measures the same few strategies.
-                var setup = perGameSetupProvider?.Invoke(i, gameSeed);
-                var lineup = setup?.Lineup ?? perGameLineupSelector?.Invoke(i, gameSeed) ?? strategies;
-                // A per-game setup has already placed every strategy in its seat.
-                var assigned = setup != null ? lineup : BuildAssignedStrategies(lineup, i, slotAssignmentPolicy);
-                var preferredPositionsByPlayerId = setup != null
-                    ? setup.PreferredPositionsByPlayerId
-                    : SelectPreferredStartingPositions(preferredStartingPositionPoolsByPlayerId, gameSeed);
-
-                var result = GameSimulator.RunSimulation(
-                    assigned,
-                    seed: gameSeed,
-                    gameIndex: i + 1,
-                    totalGames: gamesToPlay,
-                    startTime: startTime,
-                    context: context,
-                    boardWidth: boardWidth,
-                    boardHeight: boardHeight,
-                    shuffleStartingSpores: setup?.ShuffleStartingSpores ?? slotAssignmentPolicy != SlotAssignmentPolicy.Fixed,
-                    enableNutrientPatches: enableNutrientPatches,
-                    enableMycovariantDraft: enableMycovariantDraft,
-                    permanentlyBlockedTileIds: permanentlyBlockedTileIds,
-                    startingPositionOverride: startingPositionOverride,
-                    startingAdaptationIds: setup?.StartingAdaptationIds ?? startingAdaptationIds,
-                    preferredPositionsByPlayerId: preferredPositionsByPlayerId,
-                    enableStartingAdaptations: enableStartingAdaptations,
-                    strategyStartingSporeEdgeOffsetOverrides: strategyStartingSporeEdgeOffsetOverrides,
-                    enableIntroductoryRot: enableIntroductoryRot,
-                    enableCentralRot: enableCentralRot,
-                    enableQuarantineRot: enableQuarantineRot,
-                    moldIndexBySlot: setup?.MoldIndexBySlot,
-                    enforceMinimumPlayableEdgeDistanceForPreferredPositions: setup?.EnforceMinimumPlayableEdgeDistanceForPreferredPositions ?? false,
-                    ignoreMinimumPlayableEdgeDistancePlayerIds: setup?.IgnoreMinimumPlayableEdgeDistancePlayerIds,
-                    allowedNutrientPatchTypes: allowedNutrientPatchTypes
-                );
-
-                results.Add(result);
             }
+
+            if (maxParallelGames == 1 || gamesToPlay <= 1)
+            {
+                RunWorker();
+            }
+            else
+            {
+                var workers = Enumerable.Range(0, Math.Min(maxParallelGames, gamesToPlay))
+                    .Select(_ => Task.Run(RunWorker))
+                    .ToArray();
+                Task.WaitAll(workers);
+            }
+
+            var results = gameResults.TakeWhile(result => result != null).Select(result => result!).ToList();
 
             // Aggregate cumulative death reasons across all games
             foreach (var result in results)
@@ -193,6 +226,22 @@ namespace FungusToast.Simulation.Analysis
                 GameResults = results,
                 CumulativeDeathReasons = cumulativeDeathReasons
             };
+        }
+
+        private static readonly object InterruptKeyLock = new();
+
+        private static bool IsInterruptKeyPressed()
+        {
+            lock (InterruptKeyLock)
+            {
+                if (!Console.KeyAvailable)
+                {
+                    return false;
+                }
+
+                var key = Console.ReadKey(intercept: true);
+                return key.Key == ConsoleKey.Q || key.Key == ConsoleKey.Escape;
+            }
         }
 
         private static List<IMutationSpendingStrategy> BuildAssignedStrategies(

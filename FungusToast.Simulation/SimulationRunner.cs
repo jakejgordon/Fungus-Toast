@@ -36,7 +36,8 @@ namespace FungusToast.Simulation
             bool enableQuarantineRot = false,
             bool enableCentralRot = false,
             Func<int, int, PerGameSetup>? perGameSetupProvider = null,
-            IReadOnlyCollection<NutrientPatchType>? allowedNutrientPatchTypes = null)
+            IReadOnlyCollection<NutrientPatchType>? allowedNutrientPatchTypes = null,
+            int maxParallelGames = 1)
         {
             // Use TestingStrategies as default if none provided
             strategies ??= AIRoster.TestingStrategies;
@@ -72,7 +73,8 @@ namespace FungusToast.Simulation
                 enableCentralRot: enableCentralRot,
                 enableQuarantineRot: enableQuarantineRot,
                 perGameSetupProvider: perGameSetupProvider,
-                allowedNutrientPatchTypes: allowedNutrientPatchTypes);
+                allowedNutrientPatchTypes: allowedNutrientPatchTypes,
+                maxParallelGames: maxParallelGames);
 
             PrintParityInvariantSummary(results.GameResults);
 
