@@ -72,6 +72,28 @@ namespace FungusToast.Core.Campaign
             return table[Math.Min(levelIndex, table.Length - 1)];
         }
 
+        /// <summary>
+        /// Tiles every AI's starting spore moves toward the board center on this stage
+        /// (<see cref="Config.CampaignAiBalance.StageAiStartingSporeCenterShiftByLevelIndex"/>).
+        /// </summary>
+        public static int GetStageAiStartingSporeCenterShift(int levelIndex)
+        {
+            var table = Config.CampaignAiBalance.StageAiStartingSporeCenterShiftByLevelIndex;
+            if (levelIndex < 0 || table.Length == 0)
+            {
+                return 0;
+            }
+
+            return table[Math.Min(levelIndex, table.Length - 1)];
+        }
+
+        /// <summary>
+        /// Starting-spore edge offset for one player on a campaign stage: the strategy's own offset,
+        /// minus the stage's center shift for AIs (a negative edge offset moves toward the center).
+        /// </summary>
+        public static int GetCampaignStartingSporeEdgeOffset(int strategyEdgeOffset, bool isAi, int centerShift)
+            => isAi ? strategyEdgeOffset - Math.Max(0, centerShift) : strategyEdgeOffset;
+
         public static bool IsKnownCampaignStrategyName(string strategyName)
         {
             var normalizedName = AIRoster.NormalizeCampaignStrategyName(strategyName);

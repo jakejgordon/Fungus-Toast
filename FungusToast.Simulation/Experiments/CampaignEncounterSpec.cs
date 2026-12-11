@@ -50,6 +50,12 @@ public sealed class CampaignEncounterSpec
     /// <summary>Authored human start coordinates. When present they replace the catalog window.</summary>
     public IReadOnlyList<BoardCoordinate> HumanStartingCoordinatePool { get; init; } = Array.Empty<BoardCoordinate>();
 
+    /// <summary>
+    /// Screening override for the stage's AI starting-spore center shift, in tiles. Null uses the
+    /// game's table (CampaignAiBalance.StageAiStartingSporeCenterShiftByLevelIndex).
+    /// </summary>
+    public int? AiStartingSporeCenterShiftOverride { get; init; }
+
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,

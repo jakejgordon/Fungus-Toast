@@ -1,5 +1,22 @@
 # Fungus-Toast Worklog
 
+## Stages 9-11 harder: stronger lineups and an AI center shift — 2026-12-11
+
+Jake asked for smarter AIs or AI starts closer to the center. Baseline on `1e167d05` reproduced Stages 9-11
+30.5/21/37%. Lever A: two 400-game tournaments (proxy plus six AIs drawn from 16 and 14 candidates, Stage 9
+and 10 boards, seeds 777/778) found only VerdantReclaimer, AI13 and AI12 out-winning the proxy. Lever B: new
+`CampaignAiBalance.StageAiStartingSporeCenterShiftByLevelIndex` (AIs only; Unity `GameManager` and harness);
+alone at 6/12/18 tiles it gave Stage 9 27.5/21/29%, Stage 10 18.5/28/23%, Stage 11 17/23/20.5% (noisy). With
+the stronger lineups the 12-tile shift lowered all three on the same seed, so both ship: lineups in
+CAMPAIGN_HELPER.md and CAMPAIGN_AI_CURATION.md, shift 12 from Stage 9. 100-game confirmation (seed 20260327,
+read with `analyze_balance.py`): Stages 5-11 72.5/54/44/31.5/19/10/9%; holdout seed 20261211 for Stages
+9-11: 14/15/11%. `dotnet test FungusToast.sln`: Simulation 313 passed; Core 801 of 802, the one failure
+(`Campaign_preset_strategies_measure_inside_their_intended_band`, "acknowledged mismatches are resolved")
+also fails on a clean `1e167d05` checkout. Unity 6000.6.8f1 recompile 0 errors 0 warnings. The muted Play
+Mode smoke test in a fresh worktree Editor reached the main menu with no console errors, but its Custom
+Game and Campaign presses did not open the next screen, so no Stage 9 start was checked in Play Mode.
+`run_campaign_balance.py` needs PyYAML (installed into the repo-root `.venv`).
+
 ## Tougher Stage 9-10 opponents after the engine fixes — 2026-12-11
 
 Jake approved tougher Stage 9-10 opponents. On `cee3670c` the 100-game baseline was Stages 5-11

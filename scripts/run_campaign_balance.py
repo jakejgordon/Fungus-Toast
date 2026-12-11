@@ -228,10 +228,13 @@ def expected_shape_key(preset_id: str) -> Optional[str]:
     return next((m["shape_key"] for m in catalog if m["preset_id"] == preset_id), None)
 
 
-def run_level(level: dict, preset: dict, games: int, seed: int, runtime_budget_seconds: int, parallel: int, dry_run: bool) -> int:
+def run_level(level: dict, preset: dict, games: int, seed: int, runtime_budget_seconds: int, parallel: int, dry_run: bool,
+              ai_center_shift: Optional[int] = None) -> int:
     rot_layout = level.get("rotLayout", 0)
     catalog_preset_id = "Campaign7" if rot_layout == 3 else preset["presetId"]
     encounter = build_encounter_spec(level, preset, catalog_preset_id)
+    if ai_center_shift is not None:
+        encounter["aiStartingSporeCenterShiftOverride"] = ai_center_shift
 
     width, height = preset["boardWidth"], preset["boardHeight"]
     if rot_layout == 3:
@@ -253,6 +256,8 @@ def run_level(level: dict, preset: dict, games: int, seed: int, runtime_budget_s
     mask_path.write_text(",".join(map(str, blocked)), encoding="utf-8")
 
     experiment_id = f"campaign_balance_lvl{level['levelIndex']:02d}_{preset['presetId']}_g{games}_seed{seed}"
+    if ai_center_shift is not None:
+        experiment_id += f"_aishift{ai_center_shift}"
     cmd = [
         "dotnet",
         "run",
@@ -337,6 +342,14 @@ def main() -> int:
         help="Games to run at once (default: every core). Results match a one-at-a-time run.",
     )
     parser.add_argument("--variant", help="Explicit authored alternate ID (requires --level).")
+    parser.add_argument(
+        "--ai-center-shift",
+        type=int,
+        help=(
+            "Screening override: tiles every AI's starting spore moves toward the board center, "
+            "replacing the stage's CampaignAiBalance.StageAiStartingSporeCenterShiftByLevelIndex entry."
+        ),
+    )
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     runtime_budget_seconds = args.runtime_budget_seconds
@@ -370,7 +383,8 @@ def main() -> int:
         if preset_path is None:
             raise SystemExit(f"Could not resolve board preset for campaign level {level['levelIndex']}.")
         preset = parse_board_preset(preset_path)
-        code = run_level(level, preset, args.games, args.seed, runtime_budget_seconds, args.parallel, args.dry_run)
+        code = run_level(level, preset, args.games, args.seed, runtime_budget_seconds, args.parallel, args.dry_run,
+                         args.ai_center_shift)
         if code != 0:
             return code
 

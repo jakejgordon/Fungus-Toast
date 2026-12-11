@@ -25,5 +25,11 @@ namespace FungusToast.Simulation.Models
         public bool EnforceMinimumPlayableEdgeDistanceForPreferredPositions { get; init; }
 
         public ISet<int>? IgnoreMinimumPlayableEdgeDistancePlayerIds { get; init; }
+
+        /// <summary>
+        /// Added to each slot's strategy starting-spore edge offset; negative moves toward the center.
+        /// The campaign harness uses it for the stage's AI center shift.
+        /// </summary>
+        public IReadOnlyList<int>? StartingSporeEdgeOffsetAdjustmentsBySlot { get; init; }
     }
 }

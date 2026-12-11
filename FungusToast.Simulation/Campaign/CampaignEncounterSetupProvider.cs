@@ -107,6 +107,12 @@ namespace FungusToast.Simulation.Campaign
                     stageBonus));
             }
 
+            int centerShift = spec.AiStartingSporeCenterShiftOverride
+                ?? CampaignEncounterRules.GetStageAiStartingSporeCenterShift(spec.LevelIndex);
+            var edgeOffsetAdjustments = Enumerable.Range(0, playerCount)
+                .Select(slot => CampaignEncounterRules.GetCampaignStartingSporeEdgeOffset(0, isAi: slot != HumanPlayerId, centerShift))
+                .ToList();
+
             var (preferred, ignoreEdge) = ResolveHumanStart(spec, playerCount, streams.CreateAiDecisionRandom(HumanPlayerId, 0, "campaign-human-start"));
 
             return new PerGameSetup
@@ -117,7 +123,8 @@ namespace FungusToast.Simulation.Campaign
                 PreferredPositionsByPlayerId = preferred,
                 ShuffleStartingSpores = true,
                 EnforceMinimumPlayableEdgeDistanceForPreferredPositions = true,
-                IgnoreMinimumPlayableEdgeDistancePlayerIds = ignoreEdge
+                IgnoreMinimumPlayableEdgeDistancePlayerIds = ignoreEdge,
+                StartingSporeEdgeOffsetAdjustmentsBySlot = edgeOffsetAdjustments
             };
         }
 

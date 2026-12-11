@@ -1256,8 +1256,15 @@ namespace FungusToast.Unity
 
         private void PlaceStartingSpores()
         {
+            // Campaign stages can pull every AI's start toward the center (CampaignAiBalance).
+            int aiCenterShift = CurrentGameMode == GameMode.Campaign
+                ? CampaignEncounterRules.GetStageAiStartingSporeCenterShift(campaignController?.State?.levelIndex ?? 0)
+                : 0;
             var edgeOffsets = players
-                .Select(player => player.MutationStrategy is ParameterizedSpendingStrategy parameterized ? parameterized.StartingSporeEdgeOffset : 0)
+                .Select(player => CampaignEncounterRules.GetCampaignStartingSporeEdgeOffset(
+                    player.MutationStrategy is ParameterizedSpendingStrategy parameterized ? parameterized.StartingSporeEdgeOffset : 0,
+                    isAi: player.PlayerType == PlayerTypeEnum.AI,
+                    aiCenterShift))
                 .ToArray();
             quarantineRotPlan = null;
             if (CurrentGameMode == GameMode.Campaign
