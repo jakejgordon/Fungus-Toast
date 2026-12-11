@@ -330,6 +330,18 @@ combined quota. Measured 2026-12-11 (100 games, seed `20260327`):
 | 10 | `Campaign9` | +5 | 45% (36-55) | 0-10% | above |
 | 11 | `Campaign10` | +5 | 40% (31-50) | not set | - |
 
+After the Anabolic Inversion nerf (`57aa49a1`) the same runs gave Stages 5-10 65.5/60/37/30/43/48.5%, so
+Stage 6 moved from +2 to +3. Current numbers (100 games, seed `20260327`):
+
+| Stage | Preset | AI bonus | Proxy win rate (Wilson 95%) | Target | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| 5 | `Campaign4` | +0 | 65.5% (56-74) | 50-70% | inside |
+| 6 | `Campaign5` | +3 | 38% (29-48) | 35-55% | inside |
+| 7 | `Campaign6` | +3 | 37% (28-47) | 25-45% | inside |
+| 8 | `Campaign7` | +4 | 30% (22-40) | 15-35% | inside |
+| 9 | `Campaign8` | +5 | 43% (34-53) | 10-25% | above |
+| 10 | `Campaign9` | +5 | 48.5% (39-58) | 0-10% | above |
+
 Stages 9-11 do not get steadily harder with more Adaptations (Stage 9 measured 38% at +5 and 56% at +6 in
 50-game screens), so they need lineup work, and they are currently easier than Stage 8.
 

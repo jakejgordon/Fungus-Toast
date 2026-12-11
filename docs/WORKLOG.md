@@ -1,5 +1,12 @@
 # Fungus-Toast Worklog
 
+## Stages re-measured after the Anabolic Inversion nerf — 2026-12-11
+
+On `bf3d11ac`, 100 games, seed 20260327, read with `analyze_balance.py`: Stages 5-10 65.5/60/37/30/43/48.5%
+(were 70/62/43.5/24/43/45%). Only Stage 6 left its band, so its AI bonus went from +2 to +3
+(`CampaignAiBalance` = 0,0,0,0,0,3,3,4,5); rerun: 38% (35-55). Stages 9-10 still easier than Stage 8;
+their opponents wait on Jake.
+
 ## Anabolic Inversion nerfed to a true catch-up mutation — 2026-12-11
 
 A 3,000-game mutation sweep (Testing + Proven, 4/6/8 players, 25 seeds; scripts in `TEMP/mutbal/`) put
