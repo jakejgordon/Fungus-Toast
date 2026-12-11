@@ -115,17 +115,17 @@ namespace FungusToast.Unity.UI.Icons
             canvas.Line(60f, 30f, 80f, 30f, 5f, p.Highlight);
         }
 
-        /// <summary>A toxin's halo reaching the four cells around it.</summary>
+        /// <summary>A toxin's halo reaching the four rival cells around it.</summary>
         private static void DrawMycotoxicHalo(IconCanvas canvas, Palette p)
         {
-            canvas.Ring(50f, 52f, 19f, 3f, p.Highlight);
-            foreach (var (x, y) in new[] { (24f, 52f), (76f, 52f), (50f, 26f), (50f, 78f) })
+            canvas.Glow(50f, 52f, 34f, new Color(p.Accent.r, p.Accent.g, p.Accent.b, 0.45f));
+            canvas.Ring(50f, 52f, 21f, 4f, p.Highlight);
+            foreach (var (x, y) in new[] { (20f, 52f), (80f, 52f), (50f, 22f), (50f, 82f) })
             {
-                IconGlyphs.EnemyCell(canvas, x, y, 12f, IconGlyphs.Palette.Enemy);
-                IconGlyphs.KillMark(canvas, x, y, 3.5f, 2.5f, IconGlyphs.Palette.Enemy);
+                IconGlyphs.EnemyCell(canvas, x, y, 16f, IconGlyphs.Palette.Enemy);
             }
 
-            IconGlyphs.Toxin(canvas, 50f, 52f, 10f, IconGlyphs.Palette.Toxin);
+            IconGlyphs.Toxin(canvas, 50f, 52f, 13f, IconGlyphs.Palette.Toxin);
         }
 
         /// <summary>A fresh toxin whipping the first enemy cell beside it.</summary>
@@ -138,13 +138,14 @@ namespace FungusToast.Unity.UI.Icons
             IconGlyphs.KillMark(canvas, 72f, 64f, 5f, 3f, IconGlyphs.Palette.Enemy);
         }
 
-        /// <summary>A mutation helix whose low rungs fade away while its crown blooms.</summary>
+        /// <summary>Retrograde: a U-turn arrow takes levels off the bottom of a mutation helix and blooms them at its top.</summary>
         private static void DrawRetrogradeBloom(IconCanvas canvas, Palette p)
         {
-            IconGlyphs.Helix(canvas, 40f, 30f, 84f, 11f, 5, p.Accent, IconGlyphs.Palette.Faint, UIStyleTokens.State.Warning, 4, 5);
-            canvas.Arrow(68f, 50f, 68f, 80f, 4f, 9f, IconGlyphs.Palette.Enemy);
-            canvas.Glow(40f, 22f, 16f, new Color(1f, 0.85f, 0.4f, 0.6f));
-            IconGlyphs.Sparkle(canvas, 40f, 20f, 10f, 3f, UIStyleTokens.State.Warning);
+            IconGlyphs.Helix(canvas, 58f, 30f, 84f, 11f, 5, p.Accent, IconGlyphs.Palette.Faint, UIStyleTokens.State.Warning, 4, 5);
+            canvas.Arc(36f, 56f, 20f, 90f, 270f, 4.5f, IconGlyphs.Palette.Enemy);
+            canvas.ArrowHead(48f, 36f, 1f, 0f, 10f, IconGlyphs.Palette.Enemy);
+            canvas.Glow(58f, 20f, 16f, new Color(1f, 0.85f, 0.4f, 0.6f));
+            IconGlyphs.Sparkle(canvas, 58f, 18f, 10f, 3f, UIStyleTokens.State.Warning);
         }
 
         /// <summary>The first cells grown each round come out shielded.</summary>
@@ -211,13 +212,14 @@ namespace FungusToast.Unity.UI.Icons
             IconGlyphs.ResistantCell(canvas, 74f, 26f, 20f, p.Accent, p.Mark);
         }
 
-        /// <summary>An ascus wearing a crown in front of the draft hand: you pick first.</summary>
+        /// <summary>A crowned ascus at the head of a queue of smaller asci: you draft first.</summary>
         private static void DrawAscusPrimacy(IconCanvas canvas, Palette p)
         {
-            canvas.FillRect(20f, 46f, 26f, 36f, Color.Lerp(p.Accent, p.Background, 0.55f), 4f);
-            canvas.FillRect(62f, 46f, 26f, 36f, Color.Lerp(p.Accent, p.Background, 0.55f), 4f);
-            IconGlyphs.Ascus(canvas, 52f, 58f, 13f, 26f, 4, p.Highlight, p.Accent);
-            IconGlyphs.Crown(canvas, 52f, 28f, 26f, UIStyleTokens.State.Warning);
+            Color back = Color.Lerp(p.Highlight, p.Background, 0.45f);
+            IconGlyphs.Ascus(canvas, 78f, 62f, 8f, 16f, 3, back, Color.Lerp(p.Accent, p.Background, 0.4f));
+            IconGlyphs.Ascus(canvas, 60f, 60f, 9f, 18f, 3, back, Color.Lerp(p.Accent, p.Background, 0.3f));
+            IconGlyphs.Ascus(canvas, 32f, 56f, 13f, 26f, 4, p.Highlight, p.Accent);
+            IconGlyphs.Crown(canvas, 32f, 27f, 26f, UIStyleTokens.State.Warning);
         }
 
         /// <summary>The starting spore firing a toxin beside each enemy spore.</summary>
@@ -316,25 +318,21 @@ namespace FungusToast.Unity.UI.Icons
             }
         }
 
-        /// <summary>A short mutation helix with two rungs already lit at the start.</summary>
+        /// <summary>Priming: a mutation helix with its two lowest-but-one rungs pre-filled in gold.</summary>
         private static void DrawHyphalPriming(IconCanvas canvas, Palette p)
         {
-            IconGlyphs.Helix(canvas, 40f, 22f, 84f, 12f, 5, IconGlyphs.Palette.Faint, IconGlyphs.Palette.Faint, UIStyleTokens.State.Warning, 1, 3);
-            canvas.Arrow(70f, 80f, 70f, 40f, 4f, 10f, p.Highlight);
-            IconGlyphs.Sparkle(canvas, 70f, 28f, 8f, 2.5f, p.Highlight);
+            IconGlyphs.Helix(canvas, 50f, 18f, 86f, 16f, 5, p.Highlight, IconGlyphs.Palette.Faint, UIStyleTokens.State.Warning, 1, 3);
+            canvas.Glow(50f, 58f, 22f, new Color(1f, 0.8f, 0.35f, 0.45f));
         }
 
         /// <summary>Everything within reach of the spore swept clear after a draft.</summary>
         private static void DrawTropicLysis(IconCanvas canvas, Palette p)
         {
-            IconGlyphs.Radius(canvas, 50f, 54f, 28f, 2.5f, p.Highlight);
-            IconGlyphs.EnemyCell(canvas, 32f, 40f, 10f, IconGlyphs.Palette.Enemy);
-            IconGlyphs.KillMark(canvas, 32f, 40f, 6f, 2.5f, p.Highlight);
-            IconGlyphs.Toxin(canvas, 66f, 38f, 5f, IconGlyphs.Palette.Toxin);
-            IconGlyphs.KillMark(canvas, 66f, 38f, 6f, 2.5f, p.Highlight);
-            IconGlyphs.DissolvingCell(canvas, 64f, 70f, 10f, IconGlyphs.Palette.Dead);
-            IconGlyphs.KillMark(canvas, 64f, 70f, 6f, 2.5f, p.Highlight);
-            IconGlyphs.Spore(canvas, 50f, 54f, 8f, p.Accent, p.Highlight);
+            canvas.Ring(50f, 52f, 30f, 4.5f, p.Highlight);
+            IconGlyphs.EmptyTile(canvas, 36f, 38f, 14f, IconGlyphs.Palette.Faint);
+            IconGlyphs.EmptyTile(canvas, 66f, 68f, 14f, IconGlyphs.Palette.Faint);
+            IconGlyphs.EnemyCell(canvas, 88f, 20f, 12f, IconGlyphs.Palette.Enemy);
+            IconGlyphs.Spore(canvas, 50f, 52f, 11f, p.Accent, p.Highlight);
         }
 
         /// <summary>A heartbeat pulse line with a mutation point riding one of its peaks.</summary>
@@ -349,12 +347,12 @@ namespace FungusToast.Unity.UI.Icons
             IconGlyphs.MutationPoint(canvas, 70f, 34f, 12f);
         }
 
-        /// <summary>A surge bolt trailed by fading after-images: it lingers a round longer.</summary>
+        /// <summary>A surge bolt with a hollow echo of itself and an echo wave: it lingers a round longer.</summary>
         private static void DrawHyphalEcho(IconCanvas canvas, Palette p)
         {
-            IconGlyphs.SurgeChevron(canvas, 30f, 52f, 40f, new Color(p.Accent.r, p.Accent.g, p.Accent.b, 0.3f));
-            IconGlyphs.SurgeChevron(canvas, 44f, 52f, 44f, new Color(p.Accent.r, p.Accent.g, p.Accent.b, 0.55f));
-            IconGlyphs.SurgeChevron(canvas, 62f, 52f, 50f, p.Accent);
+            IconGlyphs.SurgeChevron(canvas, 34f, 52f, 50f, p.Accent);
+            canvas.Arc(36f, 52f, 26f, -45f, 45f, 4.5f, p.Highlight);
+            canvas.Arc(36f, 52f, 38f, -38f, 38f, 4f, Color.Lerp(p.Highlight, p.Background, 0.35f));
         }
 
         /// <summary>A colony climbing corner to corner while the side tiles stay empty: diagonal growth up, orthogonal growth down.</summary>
@@ -404,13 +402,15 @@ namespace FungusToast.Unity.UI.Icons
             IconGlyphs.Spore(canvas, 42f, 58f, 7f, p.Accent, p.Highlight);
         }
 
-        /// <summary>Two smaller (Tier 2) surge bolts with a discounted mutation point.</summary>
+        /// <summary>A Tier 2 surge signal: a bolt on a two-rung step broadcasting, with a discounted mutation point.</summary>
         private static void DrawSignalEconomy(IconCanvas canvas, Palette p)
         {
-            IconGlyphs.SurgeChevron(canvas, 28f, 48f, 36f, p.Accent);
-            IconGlyphs.SurgeChevron(canvas, 46f, 48f, 36f, p.Accent);
-            IconGlyphs.MutationPoint(canvas, 70f, 68f, 12f);
-            canvas.Line(62f, 32f, 80f, 32f, 5f, p.Highlight);
+            canvas.FillRect(14f, 72f, 20f, 10f, p.Highlight, 3f);
+            canvas.FillRect(36f, 62f, 20f, 20f, p.Highlight, 3f);
+            IconGlyphs.SurgeChevron(canvas, 46f, 36f, 36f, p.Accent);
+            canvas.Arc(46f, 36f, 22f, -150f, -30f, 3.5f, p.Highlight);
+            IconGlyphs.MutationPoint(canvas, 74f, 70f, 12f);
+            canvas.Line(66f, 30f, 86f, 30f, 5f, p.Highlight);
         }
 
         /// <summary>A nutrient patch laid down against the edge nearest your spore.</summary>
@@ -421,14 +421,13 @@ namespace FungusToast.Unity.UI.Icons
             IconGlyphs.NutrientPatch(canvas, 64f, 62f, 14f, IconGlyphs.Palette.Nutrient);
         }
 
-        /// <summary>A colony sheltering under a shield while rot-toxin drips glance off it.</summary>
+        /// <summary>A colony sheltering under a shield while rot toxins glance off it.</summary>
         private static void DrawPutrefactiveResilience(IconCanvas canvas, Palette p)
         {
-            IconGlyphs.LivingCell(canvas, 40f, 68f, 26f, p.Accent);
-            IconGlyphs.Shield(canvas, 40f, 40f, 16f, p.Highlight);
-            IconGlyphs.ToxinDrop(canvas, 72f, 30f, 6f, IconGlyphs.Palette.Toxin);
-            IconGlyphs.ToxinDrop(canvas, 80f, 56f, 5f, IconGlyphs.Palette.Toxin);
-            canvas.Line(62f, 38f, 70f, 46f, 2.5f, p.Highlight);
+            IconGlyphs.LivingCell(canvas, 40f, 70f, 26f, p.Accent);
+            IconGlyphs.Shield(canvas, 40f, 40f, 17f, p.Highlight);
+            IconGlyphs.Toxin(canvas, 76f, 26f, 10f, IconGlyphs.Palette.Toxin);
+            canvas.Arrow(68f, 36f, 78f, 58f, 3.5f, 9f, p.Highlight);
         }
 
         /// <summary>A stacked pile of banked mutation points with a bonus coin landing on top.</summary>
@@ -523,7 +522,7 @@ namespace FungusToast.Unity.UI.Icons
                 "centripetal_germination" => Color.Lerp(UIStyleTokens.State.Info, UIStyleTokens.State.Warning, 0.28f),
                 "signal_economy" => Color.Lerp(UIStyleTokens.State.Success, UIStyleTokens.State.Info, 0.22f),
                 "liminal_sporemeal" => Color.Lerp(UIStyleTokens.State.Warning, UIStyleTokens.State.Success, 0.18f),
-                "putrefactive_resilience" => Color.Lerp(UIStyleTokens.Accent.Putrefaction, UIStyleTokens.State.Info, 0.24f),
+                "putrefactive_resilience" => Color.Lerp(UIStyleTokens.State.Success, UIStyleTokens.State.Info, 0.3f),
                 "compound_reserve" => Color.Lerp(UIStyleTokens.State.Success, UIStyleTokens.State.Warning, 0.18f),
                 "hyphal_priming" => Color.Lerp(UIStyleTokens.State.Warning, UIStyleTokens.Text.Primary, 0.12f),
                 "tropic_lysis" => Color.Lerp(UIStyleTokens.State.Warning, UIStyleTokens.Accent.Putrefaction, 0.3f),

@@ -18,10 +18,10 @@ namespace FungusToast.Unity.UI.Icons
     {
         public const float FrameThickness = 5f;
 
-        private const float PipRadius = 2.6f;
-        private const float PipSpacing = 6.5f;
-        private const float PipY = 14f;
-        private const float PipRightEdge = 86f;
+        private const float PipRadius = 3.6f;
+        private const float PipSpacing = 9f;
+        private const float PipY = 15f;
+        private const float PipRightEdge = 84f;
 
         public static Color Background(Mycovariant mycovariant)
         {
@@ -254,12 +254,11 @@ namespace FungusToast.Unity.UI.Icons
             canvas.Line(82f, 24f, 82f, 36f, 4.5f, highlight);
         }
 
-        /// <summary>A bursting ascus flings one spore to the top rung of a mutation helix: a random Tier 5 level.</summary>
+        /// <summary>A bursting ascus flings one spore to the gold top rung of a mutation helix: a random Tier 5 level.</summary>
         private static void DrawAscusWager(IconCanvas canvas, Color accent, Color highlight)
         {
-            IconGlyphs.Helix(canvas, 72f, 20f, 84f, 10f, 5, IconGlyphs.Palette.Faint, IconGlyphs.Palette.Faint, UIStyleTokens.State.Warning, 4, 5);
-            IconGlyphs.Ascus(canvas, 26f, 62f, 11f, 22f, 3, highlight, accent);
-            IconGlyphs.FlightArc(canvas, 30f, 36f, 60f, 22f, 8f, 3f, highlight);
+            IconGlyphs.Helix(canvas, 72f, 20f, 84f, 11f, 5, highlight, highlight, UIStyleTokens.State.Warning, 4, 5);
+            IconGlyphs.Ascus(canvas, 28f, 60f, 13f, 26f, 3, highlight, accent);
         }
 
         /// <summary>A spore skewered on a fish hook: a lure, not a prize.</summary>
@@ -272,13 +271,16 @@ namespace FungusToast.Unity.UI.Icons
             IconGlyphs.Spore(canvas, 34f, 36f, 7.5f, highlight, accent);
         }
 
-        /// <summary>A ghostly decoy mushroom; the shield it promises is crossed out.</summary>
+        /// <summary>A solid mushroom with a dashed decoy twin; the shield it promises is crossed out.</summary>
         private static void DrawSporophoreDecoy(IconCanvas canvas, Color accent, Color highlight)
         {
-            IconGlyphs.Mushroom(canvas, 44f, 48f, 28f, 34f, accent, highlight, 0.5f);
-            canvas.DashedArc(44f, 48f, 29f, 180f, 360f, 2.5f, 5f, 3.5f, highlight);
-            IconGlyphs.Shield(canvas, 76f, 72f, 10f, highlight);
-            IconGlyphs.KillMark(canvas, 76f, 72f, 10f, 3.5f, IconGlyphs.Palette.Enemy);
+            canvas.DashedArc(64f, 44f, 20f, 180f, 360f, 3.5f, 5f, 3.5f, highlight);
+            canvas.DashedLine(44f, 44f, 84f, 44f, 3.5f, 5f, 3.5f, highlight);
+            canvas.DashedLine(58f, 44f, 58f, 70f, 3.5f, 5f, 3.5f, highlight);
+            canvas.DashedLine(70f, 44f, 70f, 70f, 3.5f, 5f, 3.5f, highlight);
+            IconGlyphs.Mushroom(canvas, 34f, 52f, 22f, 30f, accent, highlight, 1f);
+            IconGlyphs.Shield(canvas, 76f, 80f, 9f, highlight);
+            IconGlyphs.KillMark(canvas, 76f, 80f, 9f, 3.5f, IconGlyphs.Palette.Enemy);
         }
 
         /// <summary>Cells along the line between two starting spores caught in snare loops.</summary>
@@ -309,13 +311,14 @@ namespace FungusToast.Unity.UI.Icons
             }
         }
 
-        /// <summary>A haloed cell with the toxin beside it struck out.</summary>
+        /// <summary>A cell inside a protective mantle with a toxin bouncing off it.</summary>
         private static void DrawNeutralizingMantle(IconCanvas canvas, Color accent, Color highlight)
         {
-            IconGlyphs.LivingCell(canvas, 38f, 52f, 20f, accent);
-            canvas.Ring(38f, 52f, 18f, 3f, highlight);
-            IconGlyphs.Toxin(canvas, 72f, 52f, 9f, IconGlyphs.Palette.Toxin);
-            IconGlyphs.KillMark(canvas, 72f, 52f, 11f, 3.5f, highlight);
+            canvas.Glow(36f, 56f, 30f, new Color(highlight.r, highlight.g, highlight.b, 0.35f));
+            canvas.Ring(36f, 56f, 22f, 5f, highlight);
+            IconGlyphs.LivingCell(canvas, 36f, 56f, 22f, accent);
+            IconGlyphs.Toxin(canvas, 76f, 30f, 10f, IconGlyphs.Palette.Toxin);
+            canvas.Arrow(62f, 44f, 80f, 66f, 3.5f, 9f, highlight);
         }
 
         /// <summary>A toxin wrapped in a long clock sweep: it lingers.</summary>
@@ -430,15 +433,16 @@ namespace FungusToast.Unity.UI.Icons
             canvas.ArrowHead(62f, 60f, 0.94f, -0.34f, 8f, highlight);
         }
 
-        /// <summary>A cluster of your cells with the chosen ones shielded.</summary>
+        /// <summary>A bastion: a wall of three shielded cells standing in front of the colony.</summary>
         private static void DrawMycelialBastion(IconCanvas canvas, Color accent, Color background)
         {
             Color mark = IconGlyphs.MarkFor(accent);
-            IconGlyphs.LivingCell(canvas, 30f, 34f, 21f, accent);
-            IconGlyphs.ResistantCell(canvas, 54f, 34f, 21f, accent, mark);
-            IconGlyphs.ResistantCell(canvas, 42f, 58f, 21f, accent, mark);
-            IconGlyphs.ResistantCell(canvas, 66f, 58f, 21f, accent, mark);
-            IconGlyphs.LivingCell(canvas, 54f, 80f, 19f, accent);
+            foreach (float y in new[] { 30f, 56f, 82f })
+            {
+                IconGlyphs.ResistantCell(canvas, 62f, y - 4f, 24f, accent, mark);
+            }
+
+            IconGlyphs.LivingCell(canvas, 28f, 52f, 18f, Color.Lerp(accent, background, 0.35f));
         }
 
         /// <summary>One resistant cell placed anywhere on the board along a flight arc.</summary>
@@ -451,27 +455,14 @@ namespace FungusToast.Unity.UI.Icons
             IconGlyphs.ResistantCell(canvas, 74f, 30f, 14f, accent, IconGlyphs.MarkFor(accent));
         }
 
-        /// <summary>Resistance spreading from a shielded centre to its neighbours, diagonals included.</summary>
+        /// <summary>Resistance spreading from a shielded cell to a neighbour, diagonals included.</summary>
         private static void DrawHyphalResistanceTransfer(IconCanvas canvas, Color accent, Color background)
         {
             Color mark = IconGlyphs.MarkFor(accent);
-            for (int row = -1; row <= 1; row++)
-            {
-                for (int col = -1; col <= 1; col++)
-                {
-                    float x = 50f + col * 20f;
-                    float y = 52f + row * 20f;
-                    bool shielded = (row == 0 && col == 0) || (row == -1 && col == -1) || (row == 0 && col == 1) || (row == 1 && col == 0);
-                    if (shielded)
-                    {
-                        IconGlyphs.ResistantCell(canvas, x, y, row == 0 && col == 0 ? 16f : 13f, accent, mark);
-                    }
-                    else
-                    {
-                        IconGlyphs.LivingCell(canvas, x, y, 13f, accent);
-                    }
-                }
-            }
+            Color arrow = IconGlyphs.Lighten(accent, 0.3f);
+            IconGlyphs.ResistantCell(canvas, 32f, 66f, 30f, accent, mark);
+            canvas.Arrow(46f, 52f, 60f, 38f, 4f, 10f, arrow);
+            IconGlyphs.ResistantCell(canvas, 72f, 28f, 22f, accent, mark);
         }
 
         /// <summary>A dying cell raising the alarm; its orthogonal neighbours shield up.</summary>
@@ -491,22 +482,14 @@ namespace FungusToast.Unity.UI.Icons
             IconGlyphs.LivingCell(canvas, 50f, 74f, 13f, accent);
         }
 
-        /// <summary>A scattered colony with a random share of cells stamped resistant.</summary>
+        /// <summary>Septa sealing: one ringed, shielded cell among plain ones.</summary>
         private static void DrawSeptalSeal(IconCanvas canvas, Color accent, Color highlight, Color background)
         {
             Color mark = IconGlyphs.MarkFor(accent);
-            foreach (var (x, y, isSealed) in new[] { (28f, 34f, false), (48f, 30f, true), (68f, 38f, false), (32f, 58f, false), (58f, 58f, true), (46f, 78f, false), (72f, 74f, false) })
-            {
-                if (isSealed)
-                {
-                    IconGlyphs.ResistantCell(canvas, x, y, 12f, accent, mark);
-                    canvas.Ring(x, y, 9.5f, 2.2f, highlight);
-                }
-                else
-                {
-                    IconGlyphs.LivingCell(canvas, x, y, 12f, accent);
-                }
-            }
+            IconGlyphs.LivingCell(canvas, 26f, 34f, 18f, accent);
+            IconGlyphs.LivingCell(canvas, 74f, 74f, 18f, accent);
+            canvas.Ring(52f, 54f, 21f, 4.5f, highlight);
+            IconGlyphs.ResistantCell(canvas, 52f, 54f, 24f, accent, mark);
         }
 
         /// <summary>A conduit of cells reaching from your spore straight at a rival's.</summary>

@@ -32,6 +32,9 @@ namespace FungusToast.Unity.UI.Icons
         /// <summary>Hyphal hairs around each living cell's rim.</summary>
         private const int HairCount = 22;
 
+        /// <summary>Thinnest stroke for marks that must survive the 28px slot: X marks, dashed arcs and radius rings.</summary>
+        public const float MinSlotStroke = 3.4f;
+
         /// <summary>Per-position seed so neighbouring cells get different lobes and fringes, deterministically.</summary>
         private static int Seed(float cx, float cy) => (int)(cx * 31f) * 7919 + (int)(cy * 17f);
 
@@ -427,8 +430,8 @@ namespace FungusToast.Unity.UI.Icons
         {
             const int twists = 6;
             const int steps = 120;
-            float amplitude = radius * 0.16f;
-            float t = Math.Max(2.5f, radius * 0.12f);
+            float amplitude = radius * 0.14f;
+            float t = Math.Max(4f, radius * 0.17f);
             var front = new List<Vector2>();
             var back = new List<Vector2>();
             for (int i = 0; i <= steps; i++)
@@ -600,6 +603,7 @@ namespace FungusToast.Unity.UI.Icons
         /// <summary>An X stroke over a target: the kill / clear mark.</summary>
         public static void KillMark(IconCanvas canvas, float cx, float cy, float halfSize, float thickness, Color color)
         {
+            thickness = Math.Max(thickness, MinSlotStroke);
             canvas.Line(cx - halfSize, cy - halfSize, cx + halfSize, cy + halfSize, thickness, color);
             canvas.Line(cx - halfSize, cy + halfSize, cx + halfSize, cy - halfSize, thickness, color);
         }
@@ -611,6 +615,7 @@ namespace FungusToast.Unity.UI.Icons
         /// </summary>
         public static void FlightArc(IconCanvas canvas, float x0, float y0, float x1, float y1, float bulge, float thickness, Color color, bool arrowHead = true)
         {
+            thickness = Math.Max(thickness, MinSlotStroke);
             float mx = (x0 + x1) * 0.5f;
             float my = (y0 + y1) * 0.5f;
             float dx = x1 - x0;
@@ -641,6 +646,7 @@ namespace FungusToast.Unity.UI.Icons
         /// <summary>A dashed ring showing an effect radius.</summary>
         public static void Radius(IconCanvas canvas, float cx, float cy, float radius, float thickness, Color color)
         {
+            thickness = Math.Max(thickness, MinSlotStroke);
             canvas.DashedRing(cx, cy, radius, thickness, thickness * 1.8f, thickness * 1.4f, color);
         }
     }
