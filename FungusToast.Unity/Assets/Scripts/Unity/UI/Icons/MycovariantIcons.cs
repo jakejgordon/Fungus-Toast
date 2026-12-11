@@ -119,8 +119,8 @@ namespace FungusToast.Unity.UI.Icons
             Color accent = Accent(mycovariant);
             Color highlight = Color.Lerp(accent, Color.white, 0.32f);
 
-            canvas.Fill(background);
-            canvas.Frame(accent, FrameThickness);
+            IconGlyphs.Backdrop(canvas, background);
+            IconGlyphs.BeginGlyphs(canvas);
 
             switch (mycovariant.Id)
             {
@@ -210,6 +210,8 @@ namespace FungusToast.Unity.UI.Icons
                     break;
             }
 
+            IconGlyphs.EndGlyphs(canvas);
+            IconGlyphs.BevelFrame(canvas, accent, FrameThickness);
             DrawTierPips(canvas, ResolveTier(mycovariant.Name), background, accent);
         }
 
@@ -221,10 +223,10 @@ namespace FungusToast.Unity.UI.Icons
                 return;
             }
 
-            float width = PipSpacing * (tier - 1) + PipRadius * 2f + 6f;
-            canvas.FillRect(PipRightEdge + PipRadius + 3f - width, PipY - PipRadius - 3f, width, PipRadius * 2f + 6f, background, 3f);
             float centerX = PipRightEdge - PipSpacing * (tier - 1) * 0.5f;
-            IconGlyphs.Pips(canvas, centerX, PipY, tier, PipRadius, PipSpacing, accent);
+            IconGlyphs.BeginGlyphs(canvas);
+            IconGlyphs.Pips(canvas, centerX, PipY, tier, PipRadius, PipSpacing, IconGlyphs.Lighten(accent, 0.2f));
+            IconGlyphs.EndGlyphs(canvas);
         }
 
         /// <summary>Source cell, a straight jet of cells, then the widening toxin fan past its tip.</summary>
@@ -243,35 +245,21 @@ namespace FungusToast.Unity.UI.Icons
             IconGlyphs.Toxin(canvas, 81f, y + 11f, 5.5f, toxin);
         }
 
-        /// <summary>Two plasmid loops absorbed, with a plus for the mutation points they yield.</summary>
+        /// <summary>A foreign plasmid (circular DNA) absorbed and paid out as mutation points.</summary>
         private static void DrawPlasmidBounty(IconCanvas canvas, Color accent, Color highlight)
         {
-            canvas.Ring(42f, 54f, 19f, 5f, accent);
-            canvas.Ring(42f, 54f, 9f, 3f, highlight);
-            canvas.Line(69f, 54f, 85f, 54f, 4.5f, highlight);
-            canvas.Line(77f, 46f, 77f, 62f, 4.5f, highlight);
+            IconGlyphs.Plasmid(canvas, 40f, 46f, 24f, accent, highlight);
+            IconGlyphs.MutationPoint(canvas, 70f, 72f, 12f);
+            canvas.Line(76f, 30f, 88f, 30f, 4.5f, highlight);
+            canvas.Line(82f, 24f, 82f, 36f, 4.5f, highlight);
         }
 
-        /// <summary>A bursting ascus sends one spore to the top rung of a five-tier ladder.</summary>
+        /// <summary>A bursting ascus flings one spore to the top rung of a mutation helix: a random Tier 5 level.</summary>
         private static void DrawAscusWager(IconCanvas canvas, Color accent, Color highlight)
         {
-            Color rail = IconGlyphs.Palette.Faint;
-            canvas.Line(22f, 26f, 22f, 84f, 3f, rail);
-            canvas.Line(42f, 26f, 42f, 84f, 3f, rail);
-            for (int i = 0; i < 5; i++)
-            {
-                float y = 80f - 12.5f * i;
-                canvas.Line(22f, y, 42f, y, 3f, i == 4 ? highlight : rail);
-            }
-
-            canvas.FillPolygon(new[]
-            {
-                new Vector2(58f, 82f), new Vector2(70f, 70f), new Vector2(84f, 72f), new Vector2(86f, 84f), new Vector2(72f, 88f)
-            }, accent);
-            canvas.FillCircle(66f, 58f, 2.4f, highlight);
-            canvas.FillCircle(56f, 46f, 2.4f, highlight);
-            canvas.FillCircle(44f, 36f, 2.6f, highlight);
-            canvas.FillCircle(32f, 30f, 4.2f, UIStyleTokens.State.Warning);
+            IconGlyphs.Helix(canvas, 72f, 20f, 84f, 10f, 5, IconGlyphs.Palette.Faint, IconGlyphs.Palette.Faint, UIStyleTokens.State.Warning, 4, 5);
+            IconGlyphs.Ascus(canvas, 26f, 62f, 11f, 22f, 3, highlight, accent);
+            IconGlyphs.FlightArc(canvas, 30f, 36f, 60f, 22f, 8f, 3f, highlight);
         }
 
         /// <summary>A spore skewered on a fish hook: a lure, not a prize.</summary>
@@ -284,16 +272,13 @@ namespace FungusToast.Unity.UI.Icons
             IconGlyphs.Spore(canvas, 34f, 36f, 7.5f, highlight, accent);
         }
 
-        /// <summary>A hollow mushroom silhouette; the shield it promises is crossed out.</summary>
+        /// <summary>A ghostly decoy mushroom; the shield it promises is crossed out.</summary>
         private static void DrawSporophoreDecoy(IconCanvas canvas, Color accent, Color highlight)
         {
-            canvas.DashedArc(46f, 50f, 24f, 180f, 360f, 3f, 5f, 3.5f, accent);
-            canvas.DashedLine(22f, 50f, 70f, 50f, 3f, 5f, 3.5f, accent);
-            canvas.DashedLine(38f, 50f, 38f, 82f, 3f, 5f, 3.5f, accent);
-            canvas.DashedLine(54f, 50f, 54f, 82f, 3f, 5f, 3.5f, accent);
-            canvas.DashedLine(38f, 82f, 54f, 82f, 3f, 5f, 3.5f, accent);
-            IconGlyphs.Shield(canvas, 78f, 74f, 8f, highlight);
-            IconGlyphs.KillMark(canvas, 78f, 74f, 8f, 3f, IconGlyphs.Palette.Enemy);
+            IconGlyphs.Mushroom(canvas, 44f, 48f, 28f, 34f, accent, highlight, 0.5f);
+            canvas.DashedArc(44f, 48f, 29f, 180f, 360f, 2.5f, 5f, 3.5f, highlight);
+            IconGlyphs.Shield(canvas, 76f, 72f, 10f, highlight);
+            IconGlyphs.KillMark(canvas, 76f, 72f, 10f, 3.5f, IconGlyphs.Palette.Enemy);
         }
 
         /// <summary>Cells along the line between two starting spores caught in snare loops.</summary>
@@ -394,8 +379,8 @@ namespace FungusToast.Unity.UI.Icons
         private static void DrawCornerConduit(IconCanvas canvas, Color accent, Color highlight)
         {
             Color crust = Color.Lerp(UIStyleTokens.Accent.Putrefaction, UIStyleTokens.Text.Primary, 0.2f);
-            canvas.FillRect(10f, 10f, 56f, 8f, crust);
-            canvas.FillRect(10f, 10f, 8f, 56f, crust);
+            IconGlyphs.CrustBlock(canvas, 10f, 10f, 56f, 8f, crust);
+            IconGlyphs.CrustBlock(canvas, 10f, 10f, 8f, 56f, crust);
             IconGlyphs.LivingCell(canvas, 26f, 26f, 12f, accent);
             IconGlyphs.LivingCell(canvas, 40f, 26f, 12f, accent);
             IconGlyphs.LivingCell(canvas, 26f, 40f, 12f, accent);
@@ -449,11 +434,11 @@ namespace FungusToast.Unity.UI.Icons
         private static void DrawMycelialBastion(IconCanvas canvas, Color accent, Color background)
         {
             Color mark = IconGlyphs.MarkFor(accent);
-            IconGlyphs.LivingCell(canvas, 36f, 40f, 14f, accent);
-            IconGlyphs.ResistantCell(canvas, 52f, 40f, 14f, accent, mark);
-            IconGlyphs.ResistantCell(canvas, 44f, 56f, 14f, accent, mark);
-            IconGlyphs.LivingCell(canvas, 60f, 56f, 14f, accent);
-            IconGlyphs.LivingCell(canvas, 52f, 72f, 14f, accent);
+            IconGlyphs.LivingCell(canvas, 30f, 34f, 21f, accent);
+            IconGlyphs.ResistantCell(canvas, 54f, 34f, 21f, accent, mark);
+            IconGlyphs.ResistantCell(canvas, 42f, 58f, 21f, accent, mark);
+            IconGlyphs.ResistantCell(canvas, 66f, 58f, 21f, accent, mark);
+            IconGlyphs.LivingCell(canvas, 54f, 80f, 19f, accent);
         }
 
         /// <summary>One resistant cell placed anywhere on the board along a flight arc.</summary>

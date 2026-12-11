@@ -81,9 +81,8 @@ namespace FungusToast.Unity.UI.Icons
         public static void Draw(IconCanvas canvas, string iconId)
         {
             var palette = new Palette(Background(iconId), Accent(iconId));
-            canvas.Fill(palette.Background);
-            canvas.Frame(palette.Accent, FrameThickness, FrameCornerRadius);
-
+            IconGlyphs.Backdrop(canvas, palette.Background);
+            IconGlyphs.BeginGlyphs(canvas);
             if (iconId != null && Drawers.TryGetValue(iconId, out var drawer))
             {
                 drawer(canvas, palette);
@@ -92,6 +91,9 @@ namespace FungusToast.Unity.UI.Icons
             {
                 DrawFallback(canvas, palette);
             }
+
+            IconGlyphs.EndGlyphs(canvas);
+            IconGlyphs.BevelFrame(canvas, palette.Accent, FrameThickness, FrameCornerRadius);
         }
 
         // ------------------------------------------------------------------ drawings
@@ -99,17 +101,18 @@ namespace FungusToast.Unity.UI.Icons
         /// <summary>The starting spore takes flight to a fresh tile.</summary>
         private static void DrawConidialRelay(IconCanvas canvas, Palette p)
         {
-            IconGlyphs.Spore(canvas, 28f, 70f, 8f, p.Accent, p.Highlight);
+            IconGlyphs.Spore(canvas, 26f, 72f, 11f, p.Accent, p.Highlight);
             IconGlyphs.FlightArc(canvas, 36f, 62f, 68f, 34f, 12f, 2.5f, p.Highlight);
-            IconGlyphs.EmptyTile(canvas, 72f, 30f, 16f, IconGlyphs.Palette.Faint);
-            IconGlyphs.Spore(canvas, 72f, 30f, 6f, p.Highlight, p.Accent);
+            IconGlyphs.EmptyTile(canvas, 72f, 30f, 20f, IconGlyphs.Palette.Faint);
+            IconGlyphs.Spore(canvas, 72f, 30f, 8f, p.Highlight, p.Accent);
         }
 
-        /// <summary>A surge with a minus: surges cost less.</summary>
+        /// <summary>A surge bolt with a discounted mutation point: surges cost less.</summary>
         private static void DrawHyphalEconomy(IconCanvas canvas, Palette p)
         {
-            IconGlyphs.SurgeChevron(canvas, 42f, 52f, 44f, p.Accent);
-            canvas.Line(66f, 52f, 84f, 52f, 5f, p.Highlight);
+            IconGlyphs.SurgeChevron(canvas, 38f, 46f, 52f, p.Accent);
+            IconGlyphs.MutationPoint(canvas, 68f, 68f, 13f);
+            canvas.Line(60f, 30f, 80f, 30f, 5f, p.Highlight);
         }
 
         /// <summary>A toxin's halo reaching the four cells around it.</summary>
@@ -135,26 +138,23 @@ namespace FungusToast.Unity.UI.Icons
             IconGlyphs.KillMark(canvas, 72f, 64f, 5f, 3f, IconGlyphs.Palette.Enemy);
         }
 
-        /// <summary>Tier ladder: the bottom rungs lose levels while the top rung blooms.</summary>
+        /// <summary>A mutation helix whose low rungs fade away while its crown blooms.</summary>
         private static void DrawRetrogradeBloom(IconCanvas canvas, Palette p)
         {
-            IconGlyphs.Ladder(canvas, 30f, 52f, 80f, 13f, 5, IconGlyphs.Palette.Faint);
-            canvas.Line(30f, 28f, 52f, 28f, 3f, p.Highlight);
-            canvas.Ring(64f, 80f, 3.5f, 2f, IconGlyphs.Palette.Enemy);
-            canvas.Ring(64f, 67f, 3.5f, 2f, IconGlyphs.Palette.Enemy);
-            canvas.Arrow(76f, 74f, 76f, 38f, 3f, 8f, p.Highlight);
-            canvas.FillCircle(64f, 28f, 5f, UIStyleTokens.State.Warning);
-            IconGlyphs.Sparkle(canvas, 64f, 28f, 10f, 2f, p.Highlight);
+            IconGlyphs.Helix(canvas, 40f, 30f, 84f, 11f, 5, p.Accent, IconGlyphs.Palette.Faint, UIStyleTokens.State.Warning, 4, 5);
+            canvas.Arrow(68f, 50f, 68f, 80f, 4f, 9f, IconGlyphs.Palette.Enemy);
+            canvas.Glow(40f, 22f, 16f, new Color(1f, 0.85f, 0.4f, 0.6f));
+            IconGlyphs.Sparkle(canvas, 40f, 20f, 10f, 3f, UIStyleTokens.State.Warning);
         }
 
         /// <summary>The first cells grown each round come out shielded.</summary>
         private static void DrawAegisHyphae(IconCanvas canvas, Palette p)
         {
-            IconGlyphs.ResistantCell(canvas, 26f, 46f, 15f, p.Accent, p.Mark);
-            IconGlyphs.ResistantCell(canvas, 42f, 46f, 15f, p.Accent, p.Mark);
-            IconGlyphs.LivingCell(canvas, 58f, 46f, 15f, p.Accent);
-            IconGlyphs.LivingCell(canvas, 74f, 46f, 15f, p.Accent);
-            canvas.Arrow(20f, 70f, 82f, 70f, 3f, 9f, p.Highlight);
+            IconGlyphs.ResistantCell(canvas, 22f, 44f, 18f, p.Accent, p.Mark);
+            IconGlyphs.LivingCell(canvas, 42f, 44f, 18f, p.Accent);
+            IconGlyphs.LivingCell(canvas, 62f, 44f, 18f, p.Accent);
+            IconGlyphs.LivingCell(canvas, 82f, 44f, 14f, p.Accent);
+            canvas.Arrow(16f, 72f, 84f, 72f, 4f, 10f, p.Highlight);
         }
 
         /// <summary>A dead cell beside a resistant one is eaten, leaving the tile empty.</summary>
@@ -183,50 +183,41 @@ namespace FungusToast.Unity.UI.Icons
             canvas.Line(84f, 50f, 84f, 56f, 3f, p.Highlight);
         }
 
-        /// <summary>A maxed mutation bar spilling mutation points from its top.</summary>
+        /// <summary>A fully lit mutation helix topped out, spilling mutation points from its tip.</summary>
         private static void DrawApicalYield(IconCanvas canvas, Palette p)
         {
-            canvas.FillRect(30f, 26f, 18f, 58f, p.Accent, 4f);
-            canvas.FillRect(30f, 26f, 18f, 8f, p.Highlight, 4f);
-            canvas.FillCircle(62f, 24f, 4f, UIStyleTokens.State.Warning);
-            canvas.FillCircle(74f, 34f, 4f, UIStyleTokens.State.Warning);
-            canvas.FillCircle(66f, 46f, 4f, UIStyleTokens.State.Warning);
-            canvas.Line(74f, 58f, 74f, 72f, 4f, p.Highlight);
-            canvas.Line(67f, 65f, 81f, 65f, 4f, p.Highlight);
+            IconGlyphs.Helix(canvas, 34f, 24f, 84f, 11f, 5, p.Accent, IconGlyphs.Palette.Faint, p.Highlight, 0, 5);
+            IconGlyphs.Crown(canvas, 34f, 22f, 18f, UIStyleTokens.State.Warning);
+            IconGlyphs.MutationPoint(canvas, 66f, 46f, 10f);
+            IconGlyphs.MutationPoint(canvas, 72f, 70f, 10f);
         }
 
         /// <summary>Cells that reach the crust harden.</summary>
         private static void DrawCrustalCallus(IconCanvas canvas, Palette p)
         {
-            IconGlyphs.Crust(canvas, CrustEdge.Right, 10f, 9f, Color.Lerp(UIStyleTokens.Accent.Putrefaction, UIStyleTokens.Text.Primary, 0.2f));
-            IconGlyphs.LivingCell(canvas, 44f, 52f, 13f, p.Accent);
-            foreach (float y in new[] { 30f, 52f, 74f })
+            IconGlyphs.Crust(canvas, CrustEdge.Right, 10f, 11f, Color.Lerp(UIStyleTokens.Accent.Putrefaction, UIStyleTokens.Text.Primary, 0.2f));
+            IconGlyphs.LivingCell(canvas, 38f, 52f, 18f, p.Accent);
+            foreach (float y in new[] { 28f, 52f, 76f })
             {
-                IconGlyphs.ResistantCell(canvas, 68f, y, 13f, p.Accent, p.Mark);
+                IconGlyphs.ResistantCell(canvas, 64f, y, 19f, p.Accent, p.Mark);
             }
         }
 
         /// <summary>A resistant cell arching from the spore into the far corner.</summary>
         private static void DrawDistalSpore(IconCanvas canvas, Palette p)
         {
-            IconGlyphs.Spore(canvas, 22f, 78f, 7f, p.Accent, p.Highlight);
-            IconGlyphs.FlightArc(canvas, 28f, 72f, 72f, 28f, 16f, 2.5f, p.Highlight);
-            IconGlyphs.ResistantCell(canvas, 76f, 24f, 14f, p.Accent, p.Mark);
+            IconGlyphs.Spore(canvas, 24f, 76f, 10f, p.Accent, p.Highlight);
+            IconGlyphs.FlightArc(canvas, 32f, 68f, 66f, 34f, 16f, 3f, p.Highlight);
+            IconGlyphs.ResistantCell(canvas, 74f, 26f, 20f, p.Accent, p.Mark);
         }
 
-        /// <summary>A raised draft card wearing a crown: you pick first.</summary>
+        /// <summary>An ascus wearing a crown in front of the draft hand: you pick first.</summary>
         private static void DrawAscusPrimacy(IconCanvas canvas, Palette p)
         {
-            Color back = Color.Lerp(p.Accent, p.Background, 0.55f);
-            canvas.FillRect(24f, 48f, 32f, 40f, back, 4f);
-            canvas.FillRect(34f, 42f, 32f, 40f, Color.Lerp(p.Accent, p.Background, 0.3f), 4f);
-            canvas.FillRect(44f, 30f, 32f, 42f, p.Highlight, 4f);
-            canvas.StrokeRect(44f, 30f, 32f, 42f, 2.5f, p.Accent, 4f);
-            canvas.FillPolygon(new[]
-            {
-                new Vector2(50f, 24f), new Vector2(53f, 14f), new Vector2(58f, 20f), new Vector2(60f, 11f),
-                new Vector2(62f, 20f), new Vector2(67f, 14f), new Vector2(70f, 24f)
-            }, UIStyleTokens.State.Warning);
+            canvas.FillRect(20f, 46f, 26f, 36f, Color.Lerp(p.Accent, p.Background, 0.55f), 4f);
+            canvas.FillRect(62f, 46f, 26f, 36f, Color.Lerp(p.Accent, p.Background, 0.55f), 4f);
+            IconGlyphs.Ascus(canvas, 52f, 58f, 13f, 26f, 4, p.Highlight, p.Accent);
+            IconGlyphs.Crown(canvas, 52f, 28f, 26f, UIStyleTokens.State.Warning);
         }
 
         /// <summary>The starting spore firing a toxin beside each enemy spore.</summary>
@@ -244,49 +235,56 @@ namespace FungusToast.Unity.UI.Icons
         /// <summary>Four cells dropped at even intervals between your spore and the nearest rival's.</summary>
         private static void DrawHyphalBridge(IconCanvas canvas, Palette p)
         {
-            IconGlyphs.Spore(canvas, 16f, 52f, 7f, p.Accent, p.Highlight);
-            IconGlyphs.EnemySpore(canvas, 84f, 52f, 7f, IconGlyphs.Palette.Enemy);
+            IconGlyphs.Spore(canvas, 16f, 52f, 9f, p.Accent, p.Highlight);
+            IconGlyphs.EnemySpore(canvas, 84f, 52f, 9f, IconGlyphs.Palette.Enemy);
             for (int k = 1; k <= 4; k++)
             {
-                IconGlyphs.LivingCell(canvas, 16f + 68f * k / 5f, 52f, 11f, p.Accent);
+                IconGlyphs.LivingCell(canvas, 16f + 68f * k / 5f, 52f, 12f, p.Accent);
             }
         }
 
-        /// <summary>An expired toxin popping into the tiles around it.</summary>
+        /// <summary>A toxin vesicle (bubble) popping and splashing toxin onto the tiles around it.</summary>
         private static void DrawVesicleBurst(IconCanvas canvas, Palette p)
         {
+            Color toxin = IconGlyphs.Palette.Toxin;
             for (int i = 0; i < 8; i++)
             {
                 float angle = (22.5f + 45f * i) * (float)Math.PI / 180f;
                 float cos = (float)Math.Cos(angle), sin = (float)Math.Sin(angle);
-                canvas.Line(50f + cos * 14f, 52f + sin * 14f, 50f + cos * 21f, 52f + sin * 21f, 2.5f, p.Highlight);
+                canvas.Line(50f + cos * 21f, 52f + sin * 21f, 50f + cos * 28f, 52f + sin * 28f, 3f, p.Highlight);
             }
 
-            IconGlyphs.Toxin(canvas, 50f, 52f, 10f, IconGlyphs.Palette.Toxin);
-            IconGlyphs.EnemyCell(canvas, 50f, 24f, 12f, IconGlyphs.Palette.Enemy);
-            IconGlyphs.EmptyTile(canvas, 78f, 52f, 12f, IconGlyphs.Palette.Faint);
-            IconGlyphs.DeadCell(canvas, 22f, 52f, 12f, IconGlyphs.Palette.Dead);
-            foreach (var (x, y) in new[] { (50f, 24f), (78f, 52f), (22f, 52f) })
+            canvas.FillCircle(50f, 52f, 17f, new Color(toxin.r, toxin.g, toxin.b, 0.35f));
+            canvas.Ring(50f, 52f, 17f, 3f, IconGlyphs.Lighten(toxin, 0.3f));
+            canvas.Arc(50f, 52f, 12f, 200f, 260f, 2.5f, new Color(1f, 1f, 1f, 0.8f));
+            IconGlyphs.Toxin(canvas, 50f, 54f, 8f, toxin);
+            foreach (var (x, y, r) in new[] { (18f, 24f, 4f), (84f, 26f, 3.5f), (82f, 80f, 4.5f), (18f, 80f, 3.5f) })
             {
-                canvas.FillCircle(x, y, 2.8f, IconGlyphs.Palette.Toxin);
+                IconGlyphs.ToxinDrop(canvas, x, y + r, r, toxin);
             }
         }
 
-        /// <summary>Roots converging on a nutrient patch that counts as one tile bigger.</summary>
+        /// <summary>Root-like rhizomorphs reaching into a nutrient patch.</summary>
         private static void DrawRhizomorphicHunger(IconCanvas canvas, Palette p)
         {
-            IconGlyphs.NutrientPatch(canvas, 58f, 52f, 16f, IconGlyphs.Palette.Nutrient);
-            canvas.Arrow(18f, 30f, 40f, 44f, 3f, 8f, p.Accent);
-            canvas.Arrow(18f, 74f, 40f, 60f, 3f, 8f, p.Accent);
-            IconGlyphs.EmptyTile(canvas, 82f, 52f, 12f, p.Highlight);
+            IconGlyphs.Rhizomorph(canvas, 14f, 24f, 54f, 46f, 6f, 5f, p.Accent);
+            IconGlyphs.Rhizomorph(canvas, 14f, 80f, 54f, 58f, -6f, 5f, p.Accent);
+            IconGlyphs.Rhizomorph(canvas, 16f, 52f, 50f, 52f, 3f, 5f, p.Accent);
+            IconGlyphs.NutrientPatch(canvas, 66f, 52f, 18f, IconGlyphs.Palette.Nutrient);
         }
 
-        /// <summary>A surge lit up on its own, twice.</summary>
+        /// <summary>Rising swell bars building to a lit surge bolt: surges fire on their own.</summary>
         private static void DrawMycelialCrescendo(IconCanvas canvas, Palette p)
         {
-            IconGlyphs.SurgeChevron(canvas, 50f, 52f, 46f, p.Accent);
-            IconGlyphs.Sparkle(canvas, 24f, 28f, 7f, 2.5f, p.Highlight);
-            IconGlyphs.Sparkle(canvas, 76f, 28f, 7f, 2.5f, p.Highlight);
+            for (int i = 0; i < 3; i++)
+            {
+                float h = 12f + i * 12f;
+                canvas.FillRect(14f + i * 12f, 80f - h, 8f, h, p.Highlight, 3f);
+            }
+
+            canvas.Glow(70f, 50f, 26f, new Color(p.Accent.r, p.Accent.g, p.Accent.b, 0.6f));
+            IconGlyphs.SurgeChevron(canvas, 70f, 50f, 54f, p.Accent);
+            IconGlyphs.Sparkle(canvas, 86f, 22f, 6f, 2.5f, p.Highlight);
         }
 
         /// <summary>A resistant cell pushing harder in all four orthogonal directions.</summary>
@@ -318,13 +316,12 @@ namespace FungusToast.Unity.UI.Icons
             }
         }
 
-        /// <summary>Free levels stamped onto a Tier 2 rung.</summary>
+        /// <summary>A short mutation helix with two rungs already lit at the start.</summary>
         private static void DrawHyphalPriming(IconCanvas canvas, Palette p)
         {
-            IconGlyphs.Ladder(canvas, 28f, 52f, 80f, 13f, 5, IconGlyphs.Palette.Faint);
-            canvas.Line(28f, 67f, 52f, 67f, 3.5f, p.Highlight);
-            canvas.FillCircle(64f, 67f, 4.5f, UIStyleTokens.State.Warning);
-            canvas.FillCircle(76f, 67f, 4.5f, UIStyleTokens.State.Warning);
+            IconGlyphs.Helix(canvas, 40f, 22f, 84f, 12f, 5, IconGlyphs.Palette.Faint, IconGlyphs.Palette.Faint, UIStyleTokens.State.Warning, 1, 3);
+            canvas.Arrow(70f, 80f, 70f, 40f, 4f, 10f, p.Highlight);
+            IconGlyphs.Sparkle(canvas, 70f, 28f, 8f, 2.5f, p.Highlight);
         }
 
         /// <summary>Everything within reach of the spore swept clear after a draft.</summary>
@@ -340,23 +337,24 @@ namespace FungusToast.Unity.UI.Icons
             IconGlyphs.Spore(canvas, 50f, 54f, 8f, p.Accent, p.Highlight);
         }
 
-        /// <summary>Three pulse beats on a timeline; one of them pays out.</summary>
+        /// <summary>A heartbeat pulse line with a mutation point riding one of its peaks.</summary>
         private static void DrawPrimePulse(IconCanvas canvas, Palette p)
         {
-            canvas.Line(16f, 62f, 84f, 62f, 3f, IconGlyphs.Palette.Faint);
-            canvas.Ring(30f, 62f, 4.5f, 2.5f, p.Accent);
-            canvas.Ring(70f, 62f, 4.5f, 2.5f, p.Accent);
-            canvas.FillCircle(50f, 62f, 7f, UIStyleTokens.State.Warning);
-            canvas.Line(50f, 52f, 50f, 40f, 3f, p.Highlight);
-            IconGlyphs.Pips(canvas, 50f, 32f, 3, 3f, 8f, p.Highlight);
+            var beat = new[]
+            {
+                new Vector2(12f, 64f), new Vector2(28f, 64f), new Vector2(34f, 54f), new Vector2(40f, 74f),
+                new Vector2(48f, 34f), new Vector2(56f, 80f), new Vector2(62f, 64f), new Vector2(88f, 64f)
+            };
+            canvas.Polyline(beat, 4f, p.Highlight);
+            IconGlyphs.MutationPoint(canvas, 70f, 34f, 12f);
         }
 
-        /// <summary>A surge with echo rings: it lingers a round longer.</summary>
+        /// <summary>A surge bolt trailed by fading after-images: it lingers a round longer.</summary>
         private static void DrawHyphalEcho(IconCanvas canvas, Palette p)
         {
-            IconGlyphs.SurgeChevron(canvas, 42f, 52f, 40f, p.Accent);
-            canvas.Arc(42f, 52f, 27f, -48f, 48f, 3f, p.Highlight);
-            canvas.Arc(42f, 52f, 36f, -38f, 38f, 2.5f, Color.Lerp(p.Highlight, p.Background, 0.4f));
+            IconGlyphs.SurgeChevron(canvas, 30f, 52f, 40f, new Color(p.Accent.r, p.Accent.g, p.Accent.b, 0.3f));
+            IconGlyphs.SurgeChevron(canvas, 44f, 52f, 44f, new Color(p.Accent.r, p.Accent.g, p.Accent.b, 0.55f));
+            IconGlyphs.SurgeChevron(canvas, 62f, 52f, 50f, p.Accent);
         }
 
         /// <summary>A colony climbing corner to corner while the side tiles stay empty: diagonal growth up, orthogonal growth down.</summary>
@@ -389,12 +387,11 @@ namespace FungusToast.Unity.UI.Icons
             IconGlyphs.ResistantCell(canvas, 72f, 58f, 16f, p.Accent, p.Mark);
         }
 
-        /// <summary>Mycotoxin Tracer with its levels pre-filled.</summary>
+        /// <summary>A toxin beside a mutation helix that starts with three rungs lit.</summary>
         private static void DrawToxinPrimacy(IconCanvas canvas, Palette p)
         {
-            IconGlyphs.Toxin(canvas, 38f, 54f, 13f, IconGlyphs.Palette.Toxin);
-            canvas.StrokeRect(64f, 24f, 14f, 58f, 2.5f, p.Accent, 4f);
-            canvas.FillRect(64f, 47f, 14f, 35f, p.Highlight, 4f);
+            IconGlyphs.Toxin(canvas, 34f, 54f, 15f, IconGlyphs.Palette.Toxin);
+            IconGlyphs.Helix(canvas, 72f, 22f, 84f, 10f, 5, p.Accent, IconGlyphs.Palette.Faint, p.Highlight, 0, 3);
         }
 
         /// <summary>The starting spore pulled in from the edge toward the board's centre.</summary>
@@ -407,12 +404,13 @@ namespace FungusToast.Unity.UI.Icons
             IconGlyphs.Spore(canvas, 42f, 58f, 7f, p.Accent, p.Highlight);
         }
 
-        /// <summary>Two small surges with a minus: Tier 2 surges cost less.</summary>
+        /// <summary>Two smaller (Tier 2) surge bolts with a discounted mutation point.</summary>
         private static void DrawSignalEconomy(IconCanvas canvas, Palette p)
         {
-            IconGlyphs.SurgeChevron(canvas, 30f, 52f, 28f, p.Accent);
-            IconGlyphs.SurgeChevron(canvas, 52f, 52f, 28f, p.Accent);
-            canvas.Line(68f, 52f, 84f, 52f, 5f, p.Highlight);
+            IconGlyphs.SurgeChevron(canvas, 28f, 48f, 36f, p.Accent);
+            IconGlyphs.SurgeChevron(canvas, 46f, 48f, 36f, p.Accent);
+            IconGlyphs.MutationPoint(canvas, 70f, 68f, 12f);
+            canvas.Line(62f, 32f, 80f, 32f, 5f, p.Highlight);
         }
 
         /// <summary>A nutrient patch laid down against the edge nearest your spore.</summary>
@@ -423,25 +421,30 @@ namespace FungusToast.Unity.UI.Icons
             IconGlyphs.NutrientPatch(canvas, 64f, 62f, 14f, IconGlyphs.Palette.Nutrient);
         }
 
-        /// <summary>A cell shielded against an incoming toxin.</summary>
+        /// <summary>A colony sheltering under a shield while rot-toxin drips glance off it.</summary>
         private static void DrawPutrefactiveResilience(IconCanvas canvas, Palette p)
         {
-            IconGlyphs.LivingCell(canvas, 38f, 52f, 22f, p.Accent);
-            IconGlyphs.Shield(canvas, 54f, 52f, 17f, p.Highlight);
-            IconGlyphs.Toxin(canvas, 78f, 44f, 8f, IconGlyphs.Palette.Toxin);
-            canvas.Line(68f, 56f, 64f, 66f, 2.5f, p.Highlight);
-            canvas.Line(70f, 58f, 74f, 68f, 2.5f, p.Highlight);
+            IconGlyphs.LivingCell(canvas, 40f, 68f, 26f, p.Accent);
+            IconGlyphs.Shield(canvas, 40f, 40f, 16f, p.Highlight);
+            IconGlyphs.ToxinDrop(canvas, 72f, 30f, 6f, IconGlyphs.Palette.Toxin);
+            IconGlyphs.ToxinDrop(canvas, 80f, 56f, 5f, IconGlyphs.Palette.Toxin);
+            canvas.Line(62f, 38f, 70f, 46f, 2.5f, p.Highlight);
         }
 
-        /// <summary>Banked mutation points with a bonus point on top.</summary>
+        /// <summary>A stacked pile of banked mutation points with a bonus coin landing on top.</summary>
         private static void DrawCompoundReserve(IconCanvas canvas, Palette p)
         {
-            canvas.FillRect(30f, 70f, 40f, 11f, p.Accent, 5f);
-            canvas.FillRect(30f, 56f, 40f, 11f, p.Accent, 5f);
-            canvas.FillRect(30f, 42f, 40f, 11f, p.Accent, 5f);
-            canvas.FillCircle(50f, 28f, 6f, UIStyleTokens.State.Warning);
-            canvas.Line(60f, 28f, 72f, 28f, 3f, p.Highlight);
-            canvas.Line(66f, 22f, 66f, 34f, 3f, p.Highlight);
+            Color edge = IconGlyphs.Darken(UIStyleTokens.State.Warning, 0.3f);
+            for (int i = 0; i < 4; i++)
+            {
+                float y = 80f - i * 9f;
+                canvas.FillRect(24f, y - 5f, 40f, 10f, edge, 5f);
+                canvas.FillRect(24f, y - 7f, 40f, 8f, IconGlyphs.Lighten(UIStyleTokens.State.Warning, 0.15f), 4f);
+            }
+
+            IconGlyphs.MutationPoint(canvas, 70f, 34f, 12f);
+            canvas.Line(36f, 30f, 50f, 30f, 4.5f, p.Highlight);
+            canvas.Line(43f, 23f, 43f, 37f, 4.5f, p.Highlight);
         }
 
         private static void DrawFallback(IconCanvas canvas, Palette p)

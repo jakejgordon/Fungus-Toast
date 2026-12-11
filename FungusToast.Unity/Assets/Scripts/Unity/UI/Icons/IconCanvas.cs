@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -21,9 +22,10 @@ namespace FungusToast.Unity.UI.Icons
 
         /// <summary>
         /// Default texture size. Icons are displayed at 28-68 UI units (twice that on a 4K
-        /// display), so 128 keeps the largest slot sharp while mipmaps handle the small ones.
+        /// display, up to 136px), so 256 keeps the largest slot sharp with room for the finer
+        /// shading detail, while mipmaps handle the small ones.
         /// </summary>
-        public const int DefaultSize = 128;
+        public const int DefaultSize = 256;
 
         private const float BezierFlattenSegments = 24f;
 
@@ -57,6 +59,18 @@ namespace FungusToast.Unity.UI.Icons
         {
             float half = thickness * 0.5f;
             StrokeRect(half, half, Extent - thickness, Extent - thickness, thickness, color, Math.Max(0f, cornerRadius - half));
+        }
+
+        /// <summary>Frame like <see cref="Frame"/>, shaded from <paramref name="top"/> to <paramref name="bottom"/> so it reads as a bevelled rim.</summary>
+        public void FrameShaded(Color top, Color bottom, float thickness, float cornerRadius = 0f)
+        {
+            float half = thickness * 0.5f;
+            float hw = (Extent - thickness) * 0.5f;
+            float c = Extent * 0.5f;
+            float r = Math.Max(0f, cornerRadius - half);
+            FillShape(0f, 0f, Extent, Extent,
+                (x, y) => Math.Abs(RoundBox(x - c, y - c, hw, hw, r)) - half,
+                (x, y) => Color.Lerp(top, bottom, Clamp01(y / Extent)));
         }
 
         public void FillCircle(float cx, float cy, float radius, Color color)
@@ -263,6 +277,290 @@ namespace FungusToast.Unity.UI.Icons
             }, color);
         }
 
+        // ------------------------------------------------------------------ shaded primitives
+
+        /// <summary>
+        /// Fills any shape given by a signed-distance function (logical units, negative inside)
+        /// with a per-pixel colour. <paramref name="feather"/> softens the edge by that many
+        /// logical units, for glows and fuzzy rims.
+        /// </summary>
+        public void FillShape(float minX, float minY, float maxX, float maxY, Func<float, float, float> signedDistance, Func<float, float, Color> shader, float feather = 0f)
+        {
+            Paint(minX, minY, maxX, maxY, signedDistance, shader, default, feather);
+        }
+
+        /// <summary>A disc shaded like a lit sphere: <paramref name="lit"/> at the highlight (up-left), <paramref name="shade"/> at the rim.</summary>
+        public void FillSphere(float cx, float cy, float radius, Color lit, Color shade)
+        {
+            float hx = cx - radius * 0.35f;
+            float hy = cy - radius * 0.4f;
+            FillShape(cx - radius, cy - radius, cx + radius, cy + radius,
+                (x, y) => Length(x - cx, y - cy) - radius,
+                (x, y) => Color.Lerp(lit, shade, Clamp01(Length(x - hx, y - hy) / (radius * 1.45f))));
+        }
+
+        /// <summary>A soft radial glow: <paramref name="color"/> at the centre fading to nothing at <paramref name="radius"/>.</summary>
+        public void Glow(float cx, float cy, float radius, Color color)
+        {
+            FillShape(cx - radius, cy - radius, cx + radius, cy + radius,
+                (x, y) => Length(x - cx, y - cy) - radius,
+                (x, y) =>
+                {
+                    float t = 1f - Clamp01(Length(x - cx, y - cy) / radius);
+                    return new Color(color.r, color.g, color.b, color.a * t * t);
+                });
+        }
+
+        /// <summary>
+        /// Fills the whole canvas with a radial gradient (lighter centre, darker edge) plus a
+        /// faint deterministic grain, so backgrounds read as a lit surface rather than flat paint.
+        /// </summary>
+        public void FillBackdrop(Color centre, Color edge, float grain)
+        {
+            const float cx = Extent * 0.45f;
+            const float cy = Extent * 0.38f;
+            float reach = Extent * 0.78f;
+            for (int row = 0; row < Size; row++)
+            {
+                float y = (row + 0.5f) / scale;
+                int bufferRow = Size - 1 - row;
+                for (int px = 0; px < Size; px++)
+                {
+                    float x = (px + 0.5f) / scale;
+                    float t = Clamp01(Length(x - cx, y - cy) / reach);
+                    Color c = Color.Lerp(centre, edge, t * t);
+                    float n = (ValueNoise(x * 0.35f, y * 0.35f, 11) - 0.5f) * grain
+                        + (ValueNoise(x * 1.3f, y * 1.3f, 23) - 0.5f) * grain * 0.5f;
+                    pixels[bufferRow * Size + px] = new Color(Clamp01(c.r + n), Clamp01(c.g + n), Clamp01(c.b + n), c.a);
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------ layers
+
+        private readonly Stack<Color[]> layerStack = new Stack<Color[]>();
+
+        /// <summary>Layer alpha below which paint does not contribute to the outline or shadow.</summary>
+        private const float OutlineAlphaFloor = 0.6f;
+
+        /// <summary>
+        /// Starts a transparent layer: everything drawn until <see cref="PopLayer"/> is
+        /// composited onto what was there before, with an outline and drop shadow traced from
+        /// the layer's own silhouette. This is what gives every glyph a sticker-like edge that
+        /// separates it from the backdrop at any slot size.
+        /// </summary>
+        public void PushLayer()
+        {
+            var saved = new Color[pixels.Length];
+            Array.Copy(pixels, saved, pixels.Length);
+            layerStack.Push(saved);
+            Array.Clear(pixels, 0, pixels.Length);
+        }
+
+        /// <summary>Composites the current layer over the saved one; widths and offsets are logical units.</summary>
+        public void PopLayer(Color outline, float outlineWidth, Color shadow, float shadowOffsetX, float shadowOffsetY, float shadowBlur)
+        {
+            if (layerStack.Count == 0)
+            {
+                return;
+            }
+
+            Color[] below = layerStack.Pop();
+            int n = Size;
+            var alpha = new float[n * n];
+            for (int i = 0; i < alpha.Length; i++)
+            {
+                // Only solid paint casts an outline: soft glows and hyphal fringes stay unoutlined
+                // and so read as light and fuzz rather than as more hard shapes.
+                float t = Clamp01((pixels[i].a - OutlineAlphaFloor) / (1f - OutlineAlphaFloor));
+                alpha[i] = t * t * (3f - 2f * t);
+            }
+
+            float[] outlineAlpha = Dilate(alpha, n, outlineWidth * scale);
+            float[] shadowAlpha = BoxBlur(Shift(outlineAlpha, n, shadowOffsetX * scale, -shadowOffsetY * scale), n, Math.Max(1, (int)Math.Round(shadowBlur * scale * 0.5f)));
+
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                Color c = below[i];
+                c = Blend(c, shadow, shadowAlpha[i]);
+                c = Blend(c, outline, outlineAlpha[i]);
+                Color top = pixels[i];
+                if (top.a > 0f)
+                {
+                    c = Blend(c, new Color(top.r, top.g, top.b, 1f), top.a);
+                }
+
+                pixels[i] = c;
+            }
+        }
+
+        private static float[] Dilate(float[] src, int n, float radius)
+        {
+            if (radius <= 0f)
+            {
+                return (float[])src.Clone();
+            }
+
+            // Disc dilation with a fractional rim: exact enough for 1-4 px outlines.
+            int r = (int)Math.Ceiling(radius);
+            var offsets = new List<(int dx, int dy, float w)>();
+            for (int dy = -r; dy <= r; dy++)
+            {
+                for (int dx = -r; dx <= r; dx++)
+                {
+                    float d = (float)Math.Sqrt(dx * dx + dy * dy);
+                    float w = Clamp01(radius + 0.5f - d);
+                    if (w > 0f)
+                    {
+                        offsets.Add((dx, dy, w));
+                    }
+                }
+            }
+
+            var dst = new float[src.Length];
+            for (int y = 0; y < n; y++)
+            {
+                for (int x = 0; x < n; x++)
+                {
+                    float best = 0f;
+                    foreach (var (dx, dy, w) in offsets)
+                    {
+                        int sx = x + dx;
+                        int sy = y + dy;
+                        if (sx < 0 || sy < 0 || sx >= n || sy >= n)
+                        {
+                            continue;
+                        }
+
+                        float v = src[sy * n + sx] * w;
+                        if (v > best)
+                        {
+                            best = v;
+                            if (best >= 1f)
+                            {
+                                break;
+                            }
+                        }
+                    }
+
+                    dst[y * n + x] = best;
+                }
+            }
+
+            return dst;
+        }
+
+        private static float[] Shift(float[] src, int n, float dx, float dy)
+        {
+            int ix = (int)Math.Round(dx);
+            int iy = (int)Math.Round(dy);
+            var dst = new float[src.Length];
+            for (int y = 0; y < n; y++)
+            {
+                int sy = y - iy;
+                if (sy < 0 || sy >= n)
+                {
+                    continue;
+                }
+
+                for (int x = 0; x < n; x++)
+                {
+                    int sx = x - ix;
+                    if (sx >= 0 && sx < n)
+                    {
+                        dst[y * n + x] = src[sy * n + sx];
+                    }
+                }
+            }
+
+            return dst;
+        }
+
+        private static float[] BoxBlur(float[] src, int n, int radius)
+        {
+            float[] a = src;
+            // Two passes of a separable box blur approximate a Gaussian.
+            for (int pass = 0; pass < 2; pass++)
+            {
+                var h = new float[a.Length];
+                for (int y = 0; y < n; y++)
+                {
+                    float sum = 0f;
+                    for (int x = -radius; x <= radius; x++)
+                    {
+                        sum += a[y * n + Math.Min(n - 1, Math.Max(0, x))];
+                    }
+
+                    for (int x = 0; x < n; x++)
+                    {
+                        h[y * n + x] = sum / (radius * 2 + 1);
+                        sum += a[y * n + Math.Min(n - 1, x + radius + 1)] - a[y * n + Math.Max(0, x - radius)];
+                    }
+                }
+
+                var v = new float[a.Length];
+                for (int x = 0; x < n; x++)
+                {
+                    float sum = 0f;
+                    for (int y = -radius; y <= radius; y++)
+                    {
+                        sum += h[Math.Min(n - 1, Math.Max(0, y)) * n + x];
+                    }
+
+                    for (int y = 0; y < n; y++)
+                    {
+                        v[y * n + x] = sum / (radius * 2 + 1);
+                        sum += h[Math.Min(n - 1, y + radius + 1) * n + x] - h[Math.Max(0, y - radius) * n + x];
+                    }
+                }
+
+                a = v;
+            }
+
+            return a;
+        }
+
+        // ------------------------------------------------------------------ noise
+
+        /// <summary>Deterministic 2D value noise in [0,1]; same input, same output, on every platform.</summary>
+        public static float ValueNoise(float x, float y, int seed)
+        {
+            int x0 = (int)Math.Floor(x);
+            int y0 = (int)Math.Floor(y);
+            float fx = x - x0;
+            float fy = y - y0;
+            float sx = fx * fx * (3f - 2f * fx);
+            float sy = fy * fy * (3f - 2f * fy);
+            float a = Hash(x0, y0, seed);
+            float b = Hash(x0 + 1, y0, seed);
+            float c = Hash(x0, y0 + 1, seed);
+            float d = Hash(x0 + 1, y0 + 1, seed);
+            return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+        }
+
+        /// <summary>1D periodic noise around a circle, for wobbly organic outlines; result in [-1,1].</summary>
+        public static float AngularNoise(float angleRadians, int frequency, int seed)
+        {
+            float t = (angleRadians / (2f * (float)Math.PI) + 1f) * frequency;
+            int i0 = (int)Math.Floor(t);
+            float f = t - i0;
+            float s = f * f * (3f - 2f * f);
+            float a = Hash(((i0 % frequency) + frequency) % frequency, 0, seed);
+            float b = Hash((((i0 + 1) % frequency) + frequency) % frequency, 0, seed);
+            return (a + (b - a) * s) * 2f - 1f;
+        }
+
+        private static float Hash(int x, int y, int seed)
+        {
+            unchecked
+            {
+                uint h = (uint)(x * 374761393 + y * 668265263 + seed * 2147483647);
+                h = (h ^ (h >> 13)) * 1274126177u;
+                h ^= h >> 16;
+                return (h & 0xFFFFFF) / (float)0xFFFFFF;
+            }
+        }
+
         // ------------------------------------------------------------------ path helpers
 
         public static List<Vector2> FlattenBezier(float x0, float y0, float x1, float y1, float x2, float y2)
@@ -340,10 +638,23 @@ namespace FungusToast.Unity.UI.Icons
         /// </summary>
         private void Paint(float minX, float minY, float maxX, float maxY, Color color, Func<float, float, float> signedDistance)
         {
-            int pxMin = Math.Max(0, (int)Math.Floor(minX * scale) - 1);
-            int pxMax = Math.Min(Size - 1, (int)Math.Ceiling(maxX * scale) + 1);
-            int rowMin = Math.Max(0, (int)Math.Floor(minY * scale) - 1);
-            int rowMax = Math.Min(Size - 1, (int)Math.Ceiling(maxY * scale) + 1);
+            Paint(minX, minY, maxX, maxY, signedDistance, null, color, 0f);
+        }
+
+        /// <summary>
+        /// Core rasterizer. Coverage comes from the signed distance with one pixel of smoothing
+        /// plus <paramref name="feather"/> logical units of extra softness; colour comes from
+        /// <paramref name="shader"/> when given (evaluated per pixel in logical coordinates),
+        /// otherwise <paramref name="flat"/>.
+        /// </summary>
+        private void Paint(float minX, float minY, float maxX, float maxY, Func<float, float, float> signedDistance, Func<float, float, Color>? shader, Color flat, float feather)
+        {
+            float pad = feather + 1f / scale;
+            int pxMin = Math.Max(0, (int)Math.Floor((minX - pad) * scale) - 1);
+            int pxMax = Math.Min(Size - 1, (int)Math.Ceiling((maxX + pad) * scale) + 1);
+            int rowMin = Math.Max(0, (int)Math.Floor((minY - pad) * scale) - 1);
+            int rowMax = Math.Min(Size - 1, (int)Math.Ceiling((maxY + pad) * scale) + 1);
+            float softness = 1f + feather * scale;
 
             for (int row = rowMin; row <= rowMax; row++)
             {
@@ -352,14 +663,14 @@ namespace FungusToast.Unity.UI.Icons
                 for (int px = pxMin; px <= pxMax; px++)
                 {
                     float x = (px + 0.5f) / scale;
-                    float coverage = Clamp01(0.5f - signedDistance(x, y) * scale);
+                    float coverage = Clamp01(0.5f - signedDistance(x, y) * scale / softness);
                     if (coverage <= 0f)
                     {
                         continue;
                     }
 
                     int index = bufferRow * Size + px;
-                    pixels[index] = Blend(pixels[index], color, coverage);
+                    pixels[index] = Blend(pixels[index], shader != null ? shader(x, y) : flat, coverage);
                 }
             }
         }
@@ -386,11 +697,11 @@ namespace FungusToast.Unity.UI.Icons
                 outA);
         }
 
-        private static float Clamp01(float value) => value < 0f ? 0f : (value > 1f ? 1f : value);
+        public static float Clamp01(float value) => value < 0f ? 0f : (value > 1f ? 1f : value);
 
-        private static float Length(float x, float y) => (float)Math.Sqrt(x * x + y * y);
+        public static float Length(float x, float y) => (float)Math.Sqrt(x * x + y * y);
 
-        private static float RoundBox(float dx, float dy, float halfWidth, float halfHeight, float radius)
+        public static float RoundBox(float dx, float dy, float halfWidth, float halfHeight, float radius)
         {
             float qx = Math.Abs(dx) - halfWidth + radius;
             float qy = Math.Abs(dy) - halfHeight + radius;

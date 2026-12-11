@@ -54,9 +54,8 @@ namespace FungusToast.Unity.UI.Icons
             Color accent = Accent(mutationId);
             Color highlight = Color.Lerp(accent, Color.white, 0.32f);
 
-            canvas.Fill(background);
-            canvas.Frame(accent, FrameThickness);
-            DrawFamilyMark(canvas, background, accent);
+            IconGlyphs.Backdrop(canvas, background);
+            IconGlyphs.BeginGlyphs(canvas);
 
             switch (mutationId)
             {
@@ -82,13 +81,17 @@ namespace FungusToast.Unity.UI.Icons
                     DrawFallback(canvas, accent, highlight);
                     break;
             }
+
+            IconGlyphs.EndGlyphs(canvas);
+            IconGlyphs.BevelFrame(canvas, accent, FrameThickness);
+            DrawFamilyMark(canvas, background, accent);
         }
 
         /// <summary>Surge family tell: a small chevron notched into the top of the frame.</summary>
         private static void DrawFamilyMark(IconCanvas canvas, Color background, Color accent)
         {
-            canvas.FillRect(41f, 0f, 18f, 11f, background, 3f);
-            IconGlyphs.SurgeChevron(canvas, 50f, 6f, 11f, accent);
+            canvas.FillRect(41f, 0f, 18f, 11f, IconGlyphs.Darken(accent, 0.3f), 3f);
+            IconGlyphs.SurgeChevron(canvas, 50f, 6f, 11f, IconGlyphs.Lighten(accent, 0.3f));
         }
 
         /// <summary>Cells stacking upward while the one at the base dissolves: growth paid for in cells.</summary>

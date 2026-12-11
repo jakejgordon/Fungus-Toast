@@ -9,7 +9,7 @@ cd tools/icon-preview
 dotnet run
 ```
 
-Writes PNGs per icon (at 128px and at the in-game slot sizes) and
+Writes PNGs per icon (at the 256px source size and at the in-game slot sizes) and
 `TEMP/icon-sheets/icon-review.html`, a review sheet showing each icon at every size
 next to a one-line summary of the ability. Pass `--out <dir>` after `--` to change
 the output folder. The process exits 1 and lists the offenders if any adaptation,
