@@ -128,14 +128,26 @@ namespace FungusToast.Unity.UI.Icons
             IconGlyphs.Toxin(canvas, 50f, 52f, 13f, IconGlyphs.Palette.Toxin);
         }
 
-        /// <summary>A fresh toxin whipping the first enemy cell beside it.</summary>
+        /// <summary>A fresh toxin cracking a whip-like lash into the first rival cell beside it.</summary>
         private static void DrawMycotoxicLash(IconCanvas canvas, Palette p)
         {
-            IconGlyphs.Toxin(canvas, 30f, 60f, 11f, IconGlyphs.Palette.Toxin);
-            canvas.Bezier(38f, 50f, 52f, 20f, 66f, 46f, 3.5f, p.Highlight);
-            canvas.ArrowHead(69f, 52f, 0.45f, 0.89f, 9f, p.Highlight);
-            IconGlyphs.EnemyCell(canvas, 72f, 64f, 16f, IconGlyphs.Palette.Enemy);
-            IconGlyphs.KillMark(canvas, 72f, 64f, 5f, 3f, IconGlyphs.Palette.Enemy);
+            IconGlyphs.Toxin(canvas, 24f, 70f, 13f, IconGlyphs.Palette.Toxin);
+            var whip = new List<Vector2>();
+            for (int i = 0; i <= 24; i++)
+            {
+                float k = i / 24f;
+                whip.Add(new Vector2(32f + 40f * k, 60f - 34f * k + (float)Math.Sin(k * Math.PI * 2.5f) * 8f * (1f - k)));
+            }
+
+            for (int i = 0; i < whip.Count - 1; i++)
+            {
+                float k = i / (float)(whip.Count - 1);
+                canvas.Line(whip[i].x, whip[i].y, whip[i + 1].x, whip[i + 1].y, 5f - 2.5f * k, p.Highlight);
+            }
+
+            IconGlyphs.Sparkle(canvas, 74f, 26f, 8f, 3f, p.Highlight);
+            IconGlyphs.EnemyCell(canvas, 76f, 54f, 22f, IconGlyphs.Palette.Enemy);
+            IconGlyphs.KillMark(canvas, 76f, 54f, 6f, 3.5f, IconGlyphs.Palette.Enemy);
         }
 
         /// <summary>Retrograde: a U-turn arrow takes levels off the bottom of a mutation helix and blooms them at its top.</summary>
@@ -375,14 +387,14 @@ namespace FungusToast.Unity.UI.Icons
             canvas.Arrow(82f, 22f, 90f, 14f, 3.5f, 7f, p.Highlight);
         }
 
-        /// <summary>A dying cell bouncing straight back as a resistant one.</summary>
+        /// <summary>A dying cell caught by a cycle arrow and reborn resistant.</summary>
         private static void DrawThanatrophicRebound(IconCanvas canvas, Palette p)
         {
-            IconGlyphs.LivingCell(canvas, 28f, 56f, 16f, p.Accent);
-            IconGlyphs.KillMark(canvas, 28f, 56f, 5f, 3f, IconGlyphs.Palette.Enemy);
-            canvas.Bezier(36f, 46f, 50f, 14f, 66f, 46f, 3.5f, p.Highlight);
-            canvas.ArrowHead(68f, 50f, 0.45f, 0.89f, 9f, p.Highlight);
-            IconGlyphs.ResistantCell(canvas, 72f, 58f, 16f, p.Accent, p.Mark);
+            canvas.Arc(50f, 52f, 30f, 200f, 470f, 4.5f, p.Highlight);
+            float end = 470f * (float)Math.PI / 180f;
+            canvas.ArrowHead(50f + (float)Math.Cos(end) * 30f, 52f + (float)Math.Sin(end) * 30f, -(float)Math.Sin(end), (float)Math.Cos(end), 11f, p.Highlight);
+            IconGlyphs.KillMark(canvas, 22f, 40f, 6f, 3.5f, IconGlyphs.Palette.Enemy);
+            IconGlyphs.ResistantCell(canvas, 50f, 52f, 30f, p.Accent, p.Mark);
         }
 
         /// <summary>A toxin beside a mutation helix that starts with three rungs lit.</summary>
