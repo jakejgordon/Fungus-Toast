@@ -18,7 +18,7 @@ unity open FungusToast.Unity        # from the repository root; first open of a 
 .\scripts\unity_smoke.ps1
 ```
 
-[`scripts/unity_smoke.ps1`](../scripts/unity_smoke.ps1) backs up the development saves, enters Play Mode, captures the main menu, presses **Custom Game**, **Start Game**, **Start Game** (setup, then mold choice), captures after each press and once the board has settled, writes `console.json`, exits Play Mode, and restores the saves. Output goes to `TEMP/unity-smoke/<timestamp>/`. It exits 1 on any console error or a missing button. Pass `-Clicks` to walk a different path, for example `-Clicks 'Campaign'`.
+[`scripts/unity_smoke.ps1`](../scripts/unity_smoke.ps1) backs up the development saves, mutes the Editor until Play Mode ends, enters Play Mode, captures the main menu, presses **Custom Game**, **Start Game**, **Start Game** (setup, then mold choice), captures after each press and once the board has settled, writes `console.json`, exits Play Mode, and restores the saves. Output goes to `TEMP/unity-smoke/<timestamp>/`. It exits 1 on any console error or a missing button. Pass `-Clicks` to walk a different path, for example `-Clicks 'Campaign'`.
 
 Read the captures; a passing exit code only proves nothing threw.
 
@@ -32,7 +32,7 @@ Set `UNITY_PROJECT_PATH` to the project folder (or pass `--project-path`) and `U
 | Compile and report errors and warnings | `unity recompile --json` (add `--strict` to fail on warnings) |
 | Read the console | `unity command console --level warning --tail 50` |
 | Clear the console before a check | `unity command clear_console` |
-| Enter and leave Play Mode | `unity command editor_play`, `unity command editor_stop` |
+| Enter and leave Play Mode | `unity command editor_play`, `unity command editor_stop` (audio stays muted, see [Pitfalls](#pitfalls)) |
 | Capture the Game view | `unity command capture_game_view` (returns `base64`; decode it yourself) |
 | Run C# in the Editor or the playing game | `unity command eval_file --file <path.cs>` |
 | Scene hierarchy | `unity command get_scene_hierarchy` |
@@ -53,6 +53,7 @@ return "not found";
 
 ## Pitfalls
 
+- **Agent Play Mode is silent by default; keep it that way.** The game's sound plays on Jake's speakers. [`AgentPlayModeAudio`](../FungusToast.Unity/Assets/Editor/AgentPlayModeAudio.cs) mutes the Editor (the Game view's Mute Audio switch) whenever Play Mode starts while the Editor is in the background, which is how a CLI or MCP `editor_play` starts it, and restores the previous state when Play Mode ends. Pressing Play in a focused Editor is untouched, and nothing ships in builds. To cover the case where the Editor happens to be focused, run `return AgentPlayModeAudio.MuteUntilPlayModeEnds();` through `eval_file` right before `editor_play`, as the smoke script does. Jake can turn the automatic mute off from **Fungus Toast > Mute Background Play Mode**. Never unmute the Editor yourself.
 - **Play Mode overwrites the developer's saves.** The Editor uses the root save folder (`%USERPROFILE%\AppData\LocalLow\jakejgordon\Fungus Toast\solo_save.json`, `campaign_save.json`); release builds use `production/` ([ADR 0008](decisions/0008-scoped-saves-and-compatibility.md)). Starting a game in the Editor replaced Jake's `solo_save.json` during the first test. Back up the `*.json` files before playing and restore them after, as the smoke script does. A local debug or release build launched from `TEMP/` shares the same folders.
 - **`capture_game_view --save_path` writes under `Assets/`.** Any path, even an absolute one inside the project, is saved relative to `Assets/`, which creates an untracked asset and `.meta`. Use the inline `base64` result instead, and delete any `Assets/Temp` folder a mistaken call creates.
 - **Windows PowerShell mangles quoted arguments** to native programs, so `unity command eval --code "..."` with string literals fails to parse. Write the code to a file and use `eval_file`.

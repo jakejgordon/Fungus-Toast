@@ -1,5 +1,17 @@
 # Fungus-Toast Worklog
 
+## Agent Play Mode is silent by default — 2026-12-11
+
+Jake asked for agent development without sound. `FungusToast.Unity/Assets/Editor/AgentPlayModeAudio.cs`
+mutes the Editor (`EditorUtility.audioMasterMute`, the Game view's Mute Audio switch) when Play Mode starts
+with the Editor in the background, which is how CLI or MCP `editor_play` starts it, and restores the prior
+state on exit. Agents also call `AgentPlayModeAudio.MuteUntilPlayModeEnds()` before `editor_play`, as
+`scripts/unity_smoke.ps1` now does. Menu toggle: **Fungus Toast > Mute Background Play Mode**. Note that
+`audioMasterMute` is a machine-wide Unity preference (`AudioMasterMute_h3604209190` in the registry) that
+each Editor reads at startup. Verified in a 6000.6.8f1 Editor on the worktree: compile clean; unfocused
+`editor_play` muted and `editor_stop` restored unmuted; with the auto-mute off, the explicit call muted
+and restored; a muted baseline stayed muted after play.
+
 ## AI stage-bonus starting Adaptations from Stage 6 — 2026-12-11
 
 Jake chose more AI starting Adaptations over more AIs. New Core table
