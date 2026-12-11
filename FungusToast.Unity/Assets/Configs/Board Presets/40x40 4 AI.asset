@@ -19,9 +19,9 @@ MonoBehaviour:
   pooledAiPlayerCount: 4
   aiStrategyPool:
   - CMP_Mobility_Overextender_Training_Offset2
-  - CMP_Mobility_Overextender_Training_Offset1
   - CMP_Defense_ResilientShell_Easy
-  - CMP_Mobility_Overextender_Training
+  - CMP_Surge_GrowthTempo_Medium
   - CMP_AnabolicBeaconRhizolith_Elite
   - TST_AI10_BeaconRegression
+  - CMP_Surge_Pulsar_Easy
   poolAdaptationOverrides: []

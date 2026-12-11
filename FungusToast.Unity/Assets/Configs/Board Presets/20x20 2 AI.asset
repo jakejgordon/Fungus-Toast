@@ -19,6 +19,6 @@ MonoBehaviour:
   pooledAiPlayerCount: 2
   aiStrategyPool:
   - TST_Training_ResilientMycelium
-  - CMP_Surge_GrowthTempo_Medium
+  - CMP_Attrition_ToxicTurtle_Training_Offset1
   - CMP_Reclaim_InfiltrationSurge_Easy
   poolAdaptationOverrides: []

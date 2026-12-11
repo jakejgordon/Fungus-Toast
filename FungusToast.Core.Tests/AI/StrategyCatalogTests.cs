@@ -504,7 +504,6 @@ public class StrategyCatalogTests
             "CMP_Surge_GrowthTempo_Medium",
             "CMP_Surge_Pulsar_Easy",
             "TST_AI10_BeaconRegression",
-            "TST_AI10_CreepingRegression",
             "TST_Campaign7_KillReclaim_Offset1",
             "TST_Campaign7_KillReclaim_Offset2",
             "TST_Campaign7_KillReclaim_Offset3",

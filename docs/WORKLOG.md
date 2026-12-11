@@ -1,5 +1,17 @@
 # Fungus-Toast Worklog
 
+## Stages 3-7 retuned after the starting-position fix — 2026-12-11
+
+Jake approved retuning against the post-fix numbers (62 / 92 / 86 / 84 / 77% for Stages 3-7). Fifteen
+50-game screens, then 100-game confirmation on seed 20260327 read with `analyze_balance.py`
+(`campaign_balance_lvl02..08_*_g100_seed20260327`): Stage 3 98.5%, Stage 4 76%, Stage 5 70% (all inside
+band), Stage 6 70% (35-55), Stage 7 62.5% (25-45), Stage 8 58% (15-35), Stage 9 74% (10-25). Pools are
+listed in `docs/CAMPAIGN_AI_CURATION.md`; only opponent identities changed, not counts. Stage 6-9 still
+need a bigger lever; waiting on Jake. The starting-position catalog's favor ranks were measured with the
+old opponents and were not regenerated. `dotnet test FungusToast.sln`: Core 792, Simulation 313, 0 failed
+(after dropping `TST_AI10_CreepingRegression` from the acknowledged band mismatches, since no preset
+fields it now).
+
 ## Campaign starts fixed; starting-position catalog regenerated — 2026-12-10
 
 Branch `fix/campaign-start-placement`, approved by Jake. `StartingSporeUtility`'s fallback ranked tiles

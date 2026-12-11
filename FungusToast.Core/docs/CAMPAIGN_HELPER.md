@@ -294,6 +294,23 @@ the starting-position catalog predated the 3-tile edge rule, so Stages 1-3 sent 
 center, and its favor ranks were measured with shuffled spores, so a start difficulty's window was in
 effect a random subset of seats rather than the most (or least) favorable ones.
 
+After the retune on 2026-12-11 (same harness, seed and catalog; opponent pools changed for Stages 3-7,
+see `docs/CAMPAIGN_AI_CURATION.md`):
+
+| Stage | Preset | Proxy win rate (Wilson 95%) | Target | Verdict |
+| --- | --- | --- | --- | --- |
+| 3 | `Campaign2` | 98.5% (94-100) | 90-100% | inside |
+| 4 | `Campaign3` | 76% (67-83) | 70-90% | inside |
+| 5 | `Campaign4` | 70% (60-78) | 50-70% | inside |
+| 6 | `Campaign5` | 70% (60-78) | 35-55% | above |
+| 7 | `Campaign6` | 62.5% (53-71) | 25-45% | above |
+| 8 | `Campaign7` | 58% (48-67) | 15-35% | above |
+| 9 | `Campaign8` | 74% (65-82) | 10-25% | above |
+
+Stages 6-9 stay well above their bands. Opponent swaps alone move them only 10-20 points; a bigger lever
+(more AIs, which needs the starting-position catalog regenerated, or more AI starting adaptations) is
+needed to reach them, and Stage 9 is easier than Stage 8.
+
 ## Campaign strategy naming direction
 
 Legacy campaign strategies currently use simple IDs like `AI1..AI13`.

@@ -18,10 +18,10 @@ MonoBehaviour:
   aiPlayers: []
   pooledAiPlayerCount: 5
   aiStrategyPool:
-  - TST_AI10_BeaconRegression
-  - CMP_Surge_Pulsar_Easy
-  - TST_AI10_CreepingRegression
-  - CMP_Defense_ReclaimShell_Easy
+  - CMP_Reclaim_Scavenger_Easy
+  - CMP_Growth_Pressure_Medium
+  - CMP_Bloom_Thanatophyte_Elite
+  - CMP_Bloom_NecrotoxinGauntlet_Elite
+  - CMP_Economy_TempoReclaim_Medium
   - AI6
-  - CMP_TierCap_GrowthResilience_Easy
   poolAdaptationOverrides: []

@@ -18,7 +18,7 @@ MonoBehaviour:
   aiPlayers:
   - strategyName: TST_Training_ResilientMycelium_Offset1
     startingAdaptationIds: []
-  - strategyName: CMP_Mobility_Overextender_Training_Offset3
+  - strategyName: CMP_Surge_GrowthTempo_Medium
     startingAdaptationIds: []
   - strategyName: TST_Training_ResilientMycelium_Offset3
     startingAdaptationIds: []

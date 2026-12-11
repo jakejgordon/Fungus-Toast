@@ -18,11 +18,15 @@ Do **not** use it for detailed simulation history or long experiment logs. Those
 - Starting Adaptations are now a real authoring lever for curated elites/boss-like opponents.
 - Hard-tier molds (`*_Hard`) are too punishing before roughly Campaign10; even one hard mold as early as Campaign8 has driven the safe proxy to `0/20` in prior screens. Introduce hard identities gradually starting around Campaign10, and confirm with an artifact-backed run before locking in an earlier placement.
 
-## Early-campaign pools (Stages 2-3)
+## Early and mid-campaign pools (Stages 2-7, retuned 2026-12-11)
 
-- `Campaign1` (`15x15 1 AI.asset`) pools `CMP_Reclaim_InfiltrationSurge_Easy` and `TST_Training_ResilientMycelium`.
-- `Campaign2` (`20x20 2 AI.asset`) draws two of `TST_Training_ResilientMycelium`, `CMP_Surge_GrowthTempo_Medium` and `CMP_Reclaim_InfiltrationSurge_Easy`.
-- Keep `CMP_Surge_BeaconTempo_Medium` and `CMP_Surge_BeaconSprinter_Medium` out of Stages 1-4. On these small boards the safe proxy wins only 49-75% against any lineup that includes one, and 40-54% when one joins the Stage 4 lineup; weaker partners make the Beacon stronger, not weaker. `GrowthTempo` beats the proxy 54% one-on-one at 15x15 but sits at 91-96% in a Stage 3 pair (2026-12-10 runs, details in `docs/WORKLOG.md`).
+- `Campaign1` (`15x15 1 AI.asset`): one of `CMP_Reclaim_InfiltrationSurge_Easy`, `TST_Training_ResilientMycelium`.
+- `Campaign2` (`20x20 2 AI.asset`): two of `TST_Training_ResilientMycelium`, `CMP_Attrition_ToxicTurtle_Training_Offset1`, `CMP_Reclaim_InfiltrationSurge_Easy`. `GrowthTempo` was dropped here: with the fixed starting positions it and InfiltrationSurge together held the proxy to 62%.
+- `Campaign3` (`30x30 3 AI.asset`): fixed `ResilientMycelium_Offset1`, `CMP_Surge_GrowthTempo_Medium`, `ResilientMycelium_Offset3`.
+- `Campaign4` (`40x40 4 AI.asset`): two Overextender variants swapped for `CMP_Surge_GrowthTempo_Medium` and `CMP_Surge_Pulsar_Easy`.
+- `Campaign5` and `Campaign6` now draw from the Stage 8 roster (`Scavenger`, `Pressure`, `Thanatophyte`, `NecrotoxinGauntlet`, plus `TempoReclaim` or `FortifyMimic`/`WildfireBloom`). They still measure above band; see the table in `CAMPAIGN_HELPER.md`.
+- Keep `CMP_Surge_BeaconTempo_Medium` and `CMP_Surge_BeaconSprinter_Medium` out of Stages 1-4: on small boards any lineup with one held the proxy to 49-75%, and adding one to Stage 4 dropped it to 40-54%. Those screens ran before the starting-position fix, so recheck before reusing them.
+- Change only which opponents a stage draws, not how many: the starting-position catalog is generated per player count.
 
 ## Supplemental campaign difficulty indices
 
