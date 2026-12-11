@@ -274,25 +274,25 @@ Current scope / unresolved edge:
 - `Campaign11+` and any later elite or boss progression are not fully settled yet; those levels may continue this decline or adopt a separate acceptance rule once late-campaign expectations are finalized.
 - Treat these as artifact-backed validation targets, not a guarantee that every single pooled seed lands exactly inside band.
 
-Baseline measured with the per-game campaign harness (2026-12-10, 100 games per stage, seed
-`20260327`, `campaign_balance_lvl0*_g100_seed20260327` artifacts). The proxy's win rate is a difficulty
-index for a conservative, non-reactive player, not a human win rate; compare stages with it, and only
-against runs made with the same harness.
+Baseline measured with the per-game campaign harness after the starting-position fix (2026-12-10,
+100 games per stage, seed `20260327`, `campaign_balance_lvl0*_g100_seed20260327` artifacts). The
+proxy's win rate is a difficulty index for a conservative, non-reactive player, not a human win rate;
+compare stages with it, and only against runs made with the same harness and catalog.
 
 | Stage | Preset | Proxy win rate (Wilson 95%) | Target | Verdict |
 | --- | --- | --- | --- | --- |
 | 1 | `Campaign0` | 100% (96-100) | 90-100% | inside |
-| 2 | `Campaign1` | 100% (96-100) | 90-100% | inside |
-| 3 | `Campaign2` | 98% (93-99) | 90-100% | inside |
-| 4 | `Campaign3` | 80% (71-87) | 70-90% | inside |
-| 5 | `Campaign4` | 59% (49-68) | 50-70% | inside |
-| 6 | `Campaign5` | 81% (72-87) | 35-55% | above |
-| 7 | `Campaign6` | 79% (70-86) | 25-45% | above |
+| 2 | `Campaign1` | 92% (86-96) | 90-100% | inside |
+| 3 | `Campaign2` | 62% (52-71) | 90-100% | below |
+| 4 | `Campaign3` | 92% (85-96) | 70-90% | above |
+| 5 | `Campaign4` | 86% (78-91) | 50-70% | above |
+| 6 | `Campaign5` | 84% (76-90) | 35-55% | above |
+| 7 | `Campaign6` | 77% (68-84) | 25-45% | above |
 
-Known bias in Stages 1-3: `CampaignBoardStartingPositionCatalog.g.cs` was generated before the
-3-tile minimum edge distance existed, so every catalog start on `Campaign0-2` fails that rule and
-`StartingSporeUtility`'s fallback moves the human to the board center and the AIs toward the rim. The
-real game does the same, so these numbers describe the game as it plays today, not as designed.
+Earlier numbers from the same day (Stage 3 98%, Stage 5 59%) predate two fixes and are not comparable:
+the starting-position catalog predated the 3-tile edge rule, so Stages 1-3 sent the human to the board
+center, and its favor ranks were measured with shuffled spores, so a start difficulty's window was in
+effect a random subset of seats rather than the most (or least) favorable ones.
 
 ## Campaign strategy naming direction
 

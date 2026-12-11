@@ -1,5 +1,28 @@
 # Fungus-Toast Worklog
 
+## Campaign starts fixed; starting-position catalog regenerated — 2026-12-10
+
+Branch `fix/campaign-start-placement`, approved by Jake. `StartingSporeUtility`'s fallback ranked tiles
+by distance from other spores first, so a start failing the 3-tile edge rule sent the first spore to the
+board center and later ones to the rim. It now picks the nearest tile to the intended start that keeps
+the edge rule and a minimum spacing (`GameBalance.MinimumStartingSporeSpacingLayoutFraction` of the
+layout's closest pair), and a preferred start consumes its nearest layout slot.
+
+`scripts/generate_campaign_starting_position_metadata.py` mirrors that fallback, pins simulated starts
+to the catalog positions, ranks positions by where the proxy actually started (it grouped by lineup
+slot while spores were shuffled, so ranks were noise), and reads parquet in-process. Run it with
+`--max-workers 1`: concurrent simulator processes collide on the timestamped output log. Stages 1-3
+starts moved inward; every stage's Training window changed.
+
+New baseline (100 games, seed 20260327): Stages 1-7 = 100, 92, 62, 92, 86, 84, 77% (table in
+[CAMPAIGN_HELPER.md](../FungusToast.Core/docs/CAMPAIGN_HELPER.md#safe-proxy-validation-targets)).
+Stage 3 is now below its band and Stages 4-7 above; retune handed to the UX thread.
+
+Verified 2026-12-10: `dotnet test FungusToast.sln` (Core 792, Simulation 313, 0 failed); Core and Python
+placements match on the Stage 1-3 masks; worktree Editor compiled with 0 errors and 0 warnings; Play
+Mode started a Training campaign with the human at the catalog's (5, 5) and the AI at (2, 5) (only
+console error: the Editor's own search indexer).
+
 ## Simulator runs games in parallel — 2026-12-10
 
 Branch `sim/parallel-games`, from the simulation audit. `MatchupRunner` takes `maxParallelGames`
