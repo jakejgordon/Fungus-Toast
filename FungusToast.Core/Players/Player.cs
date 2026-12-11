@@ -648,6 +648,8 @@ namespace FungusToast.Core.Players
             if (avgOthersLivingCells <= 0f) avgOthersLivingCells = 1f;
 
             float ratio = Math.Clamp(myLivingCells / avgOthersLivingCells, 0f, 1f); // 0 = far behind, 1 = at/above average
+            if (ratio >= 1f)
+                return 0; // Catch-up only: no payout at or above the average colony size.
             float rawChance = (1f - ratio) + pm.CurrentLevel * balanceSource.AnabolicInversionGapBonusPerLevel;
             float chance = Math.Clamp(rawChance, 0f, 1f); // Prevent >100% auto-triggering
 

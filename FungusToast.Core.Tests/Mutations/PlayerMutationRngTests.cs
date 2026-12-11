@@ -110,6 +110,23 @@ public class PlayerMutationRngTests
     }
 
     [Fact]
+    public void RollAnabolicInversionBonus_never_pays_at_or_above_average_even_when_roll_would_hit()
+    {
+        var player = CreatePlayer();
+        var other = CreatePlayer(1);
+        var board = new GameBoard(width: 3, height: 3, playerCount: 2);
+        player.SetMutationLevel(MutationIds.AnabolicInversion, newLevel: 3, currentRound: 1);
+
+        var bonus = player.RollAnabolicInversionBonus(
+            new List<Player> { player, other },
+            new SequenceRandomSource(0.0, 0.0, 0.0),
+            board,
+            new Dictionary<int, int> { [0] = 5, [1] = 3 });
+
+        Assert.Equal(0, bonus);
+    }
+
+    [Fact]
     public void RollAnabolicInversionBonus_returns_one_when_proc_hits_but_reward_roll_is_lowest_band()
     {
         var player = CreatePlayer();
