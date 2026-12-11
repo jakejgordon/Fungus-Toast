@@ -342,6 +342,27 @@ The remaining observations and their prior statuses were not changed by this ret
 
 Seen while verifying, not changed: starting the adaptation draft logs "Coroutine couldn't be started because the game object 'UI_MycovariantDraftPanel' is inactive" (`AddDraftMessage` runs before `ShowDraftUI`); the code order predates this change.
 
+## 2026-12-10 audit: remaining-findings remediation
+
+**Status: Fixed and play-tested in the Editor (2026-12-10).** Branch `fix/ux-audit-remaining` takes the 2026-12-09 audit items after the top five. Verification: Unity recompile in a worktree Editor with 0 errors and 0 warnings after every change, and Play Mode captures of each screen below (Custom Game on a 40 × 40 board for 14 rounds, a Training campaign with the development card's fast-forward and forced win, then Stage 2's start).
+
+- **A04 — Targeting text overflowed its banner: Fixed.** The selection banner's text now auto-sizes (floor 16 px) instead of wrapping onto the board, which covers every targeting prompt and the Beacon rot warnings. The Beacon prompt reads "Click a highlighted tile to place your Chemotactic Beacon." Captured with that prompt and with a deliberately overlong one; both stay inside the banner.
+- **B01 — Win condition taught after the first decision: Fixed.** The round-1 Welcome card adds "When the toast fills up, the colony with the most living cells wins." The round-2 How to Win card still teaches the scoreboard.
+- **B02 — Mold choice hid its starting adaptation: Fixed.** Custom Game's mold step and the campaign setup both show "<mold> starts with <adaptation>" and its effect under the selection, and update when the selection changes.
+- **B03 — Adaptation icons read as errors: Fixed for both named icons.** Oblique Filament is a corner-to-corner staircase of cells beside empty side tiles (it was four diagonal arrows, an "X"); Saprophage Ring is a large resistant cell ringed by cleared tiles (its old drawing was tiny). Checked in the exported icon sheet and in the HUD rail.
+- **B04 — Board size list showed 39 development presets: Fixed.** Custom Game offers Small 40, Medium 60, Standard 75 (recommended, the default), Large 100, Huge 130 and Giant 160.
+- **B05 — Locked difficulty tiles looked available: Fixed.** Locked tiles use the dark panel fill with a muted label (about 6:1), and every tile's detail text is 14 px (it was about 11.6 px).
+- **B06 — Empty campaign hub: Fixed.** With no save, the hub explains a campaign, run-long Adaptations and Moldiness in one paragraph above Start New Campaign; it hides on the setup step.
+- **B07 — Results vocabulary: Partly fixed.** The Moldiness panel says what Moldiness is, and the button that closes the app reads "Quit to Desktop" (it read "Exit Game"). Not changed: column header tooltips and the button's light style, because other buttons clone it as a template.
+- **B09 — First stage advertised an unreachable draft: Fixed.** The sidebar projects the last round from the last round's occupancy gain and reads "Round 15, if the game lasts" when the draft falls after it. Checked with the live sidebar on a simulated fast fill (round 8 at 52 %, 12 % per round); a slow 40 × 40 game kept "Round 15 (in N)" and reached its draft.
+- **B11 — Disabled controls looked enabled: Fixed for the two named.** The disabled Reset Campaign Rewards label is dimmed; the spend button reads "Choosing Tile" during targeting instead of the command-like "Select Tile".
+- **C03 — Copy consistency: Fixed.** "Click the Spend Points button to open the mutation tree", the tree intro is titled "The Mutation Tree", and the Adaptations card says "the whole game ... carry over to every later stage" instead of "level" and "run".
+- **C04 — Pause menu: Fixed in part.** The confirm button names the action (Restart Stage or Restart Game, Save & Leave, Save & Quit), the Restart label follows the mode each time the menu opens, the app-closing button reads "Quit to Desktop", and the card no longer keeps a 520 px minimum, so confirmations are not half empty. Section headers and the volume presets are unchanged.
+- **C05 — Setup wording: Fixed.** Step 1's button reads "Next", the setup title stays "Game Setup" (the mold section keeps "Choose a Mold"), and the unique-mold note shows only with two or more humans.
+- **Seen in the top-five pass: Fixed.** Opening the adaptation draft no longer logs "Coroutine couldn't be started ... 'UI_MycovariantDraftPanel' is inactive"; feed rows added while the panel is hidden scroll once it is shown.
+
+Not addressed in this pass: B08 (stage briefing), B10 (irregular-board playable edge), B12 (accessibility options), C01, C02, C06, C07 (the ellipsis glyph warning still logs), C08, C09 and C10.
+
 ## Cross-game priorities
 
 1. **P1 — Enforce one active teaching/modal layer at a time.** Tutorial, draft, placement, hover-inspector, mutation-tree, and results states currently stack and obscure each other.

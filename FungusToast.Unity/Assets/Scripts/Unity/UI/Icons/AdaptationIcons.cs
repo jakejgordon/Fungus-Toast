@@ -160,12 +160,13 @@ namespace FungusToast.Unity.UI.Icons
         /// <summary>A dead cell beside a resistant one is eaten, leaving the tile empty.</summary>
         private static void DrawSaprophageRing(IconCanvas canvas, Palette p)
         {
-            IconGlyphs.ResistantCell(canvas, 30f, 52f, 18f, p.Accent, p.Mark);
-            IconGlyphs.DissolvingCell(canvas, 56f, 52f, 18f, IconGlyphs.Palette.Dead);
-            canvas.FillCircle(60f, 40f, 1.8f, IconGlyphs.Palette.Dead);
-            canvas.FillCircle(66f, 44f, 1.6f, IconGlyphs.Palette.Dead);
-            canvas.Arrow(68f, 52f, 76f, 52f, 2.5f, 6f, p.Highlight);
-            IconGlyphs.EmptyTile(canvas, 82f, 52f, 10f, IconGlyphs.Palette.Faint);
+            // A resistant cell ringed by cleared tiles: sized to fill the frame so it stays legible at HUD size.
+            foreach (var (dx, dy) in new[] { (0f, -1f), (1f, 0f), (0f, 1f), (-1f, 0f) })
+            {
+                IconGlyphs.DissolvingCell(canvas, 50f + dx * 30f, 52f + dy * 30f, 20f, IconGlyphs.Palette.Dead);
+            }
+
+            IconGlyphs.ResistantCell(canvas, 50f, 52f, 30f, p.Accent, p.Mark);
         }
 
         /// <summary>Border threats on the crust cleared the moment your cell grows beside them.</summary>
@@ -358,21 +359,24 @@ namespace FungusToast.Unity.UI.Icons
             canvas.Arc(42f, 52f, 36f, -38f, 38f, 2.5f, Color.Lerp(p.Highlight, p.Background, 0.4f));
         }
 
-        /// <summary>Diagonal growth up, orthogonal growth down.</summary>
+        /// <summary>A colony climbing corner to corner while the side tiles stay empty: diagonal growth up, orthogonal growth down.</summary>
+        /// <remarks>One staircase instead of four diagonal arrows, which read as a close or error "X" at HUD size.</remarks>
         private static void DrawObliqueFilament(IconCanvas canvas, Palette p)
         {
-            foreach (var (dx, dy) in new[] { (0f, -1f), (1f, 0f), (0f, 1f), (-1f, 0f) })
+            foreach (var (x, y) in new[] { (30f, 52f), (52f, 74f), (52f, 30f), (74f, 52f) })
             {
-                canvas.DashedLine(50f + dx * 12f, 52f + dy * 12f, 50f + dx * 26f, 52f + dy * 26f, 2.5f, 3f, 2.5f, IconGlyphs.Palette.Faint);
+                IconGlyphs.EmptyTile(canvas, x, y, 17f, IconGlyphs.Palette.Faint);
             }
 
-            const float d = 0.7071f;
-            foreach (var (dx, dy) in new[] { (-d, -d), (d, -d), (d, d), (-d, d) })
+            foreach (var (x, y) in new[] { (30f, 74f), (52f, 52f), (74f, 30f) })
             {
-                canvas.Arrow(50f + dx * 13f, 52f + dy * 13f, 50f + dx * 34f, 52f + dy * 34f, 4f, 9f, p.Highlight);
+                IconGlyphs.LivingCell(canvas, x, y, 23f, p.Mark);
             }
 
-            IconGlyphs.LivingCell(canvas, 50f, 52f, 16f, p.Accent);
+            IconGlyphs.LivingCell(canvas, 30f, 74f, 19f, p.Accent);
+            IconGlyphs.LivingCell(canvas, 52f, 52f, 19f, p.Accent);
+            IconGlyphs.LivingCell(canvas, 74f, 30f, 19f, p.Highlight);
+            canvas.Arrow(82f, 22f, 90f, 14f, 3.5f, 7f, p.Highlight);
         }
 
         /// <summary>A dying cell bouncing straight back as a resistant one.</summary>

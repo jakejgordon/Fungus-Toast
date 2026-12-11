@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [string[]]$Clicks = @('Custom Game', 'Start Game', 'Start Game'),
+    [string[]]$Clicks = @('Custom Game', 'Next', 'Start Game'),
     [int]$StepSeconds = 4,
     [int]$SettleSeconds = 15,
     [string]$OutDir,

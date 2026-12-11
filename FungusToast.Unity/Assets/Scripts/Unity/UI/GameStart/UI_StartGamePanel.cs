@@ -26,6 +26,8 @@ namespace FungusToast.Unity.UI.GameStart
         // a small table on a board where the player's own colony is easy to find. Eight players on
         // the largest board made the human colony a few pixels wide (UX audit 2026-12-09, A06).
         private const int DefaultHotseatPlayerCount = 4;
+        private const float MoldSelectionHelperMinHeight = 42f;
+        private const float MoldSelectionHelperWidth = 500f;
         private const int DefaultCustomGameBoardSize = 75;
         private const int DefaultHotseatHumanPlayerCount = 1;
         private const string DevelopmentTestingEnabledPrefsKey = "StartGame.DevelopmentTestingEnabled";
@@ -1931,14 +1933,14 @@ namespace FungusToast.Unity.UI.GameStart
 
             if (setupTitleLabel != null)
             {
-                setupTitleLabel.text = isMoldSelectionStep ? "Choose a Mold" : defaultTitleText;
+                setupTitleLabel.text = defaultTitleText;
             }
 
             if (isMoldSelectionStep)
             {
                 RefreshMoldSelectionUi();
             }
-            ConfigureButtonContent(startGameButton, isMoldSelectionStep ? GetMoldStepPrimaryButtonText() : "Start Game", isMoldSelectionStep ? null : ForwardStepButtonIcon, iconOnRight: true);
+            ConfigureButtonContent(startGameButton, isMoldSelectionStep ? GetMoldStepPrimaryButtonText() : "Next", isMoldSelectionStep ? null : ForwardStepButtonIcon, iconOnRight: true);
             ConfigureButtonContent(backButton, "Back", BackButtonIcon, iconOnRight: false);
             startGameButton.interactable = isMoldSelectionStep ? IsCurrentHumanMoldSelected() : selectedPlayerCount.HasValue;
             if (resumeSavedGameButton != null)
@@ -2105,10 +2107,44 @@ namespace FungusToast.Unity.UI.GameStart
 
             if (moldSelectionHelperLabel != null)
             {
-                moldSelectionHelperLabel.text = "Each human player must choose a unique mold.";
+                moldSelectionHelperLabel.text = BuildMoldSelectionHelperText();
+                FitLabelHeightToText(moldSelectionHelperLabel, MoldSelectionHelperMinHeight);
             }
 
             RebuildMoldSelectionButtons();
+        }
+
+        // The selected mold's starting adaptation is the one thing the choice changes, so it
+        // shows here rather than only in a hover tooltip.
+        private string BuildMoldSelectionHelperText()
+        {
+            string uniqueMoldNote = selectedHumanPlayerCount > 1
+                ? "\nEach human player needs a different mold."
+                : string.Empty;
+            int selectedMoldIndex = currentHumanMoldSelectionIndex >= 0 && currentHumanMoldSelectionIndex < selectedHumanMoldIndices.Count
+                ? selectedHumanMoldIndices[currentHumanMoldSelectionIndex] ?? -1
+                : -1;
+            if (selectedMoldIndex < 0)
+            {
+                return "Each mold starts with a different adaptation. Pick one to see it." + uniqueMoldNote;
+            }
+
+            string moldName = MoldCatalog.GetDisplayName(selectedMoldIndex);
+            string adaptationId = MoldCatalog.GetStartingAdaptationId(selectedMoldIndex);
+            if (!AdaptationRepository.TryGetById(adaptationId, out var adaptation))
+            {
+                return moldName + uniqueMoldNote;
+            }
+
+            string description = AdaptationRepository.GetTooltipDescription(adaptation, selectedBoardSize);
+            return $"<b>{moldName}</b> starts with <b>{adaptation.Name}</b>\n{description}{uniqueMoldNote}";
+        }
+
+        private static void FitLabelHeightToText(TextMeshProUGUI label, float minHeight)
+        {
+            float width = label.rectTransform.rect.width > 0f ? label.rectTransform.rect.width : MoldSelectionHelperWidth;
+            float preferredHeight = label.GetPreferredValues(label.text, width, 0f).y;
+            label.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Max(minHeight, preferredHeight));
         }
 
         private string BuildMoldSelectionStatusText()
@@ -2921,34 +2957,54 @@ namespace FungusToast.Unity.UI.GameStart
                 return;
             }
 
-            selectedBoardSize = DevelopmentTestingBoardSizePresets.ClampToSupportedSize(selectedBoardSize);
-            List<string> labels;
-            try
+            selectedBoardSize = SnapToCustomBoardSize(selectedBoardSize);
+            var labels = new List<string>(CustomBoardSizeChoices.Length);
+            foreach (var choice in CustomBoardSizeChoices)
             {
-                labels = DevelopmentTestingBoardSizePresets.BuildLabels(ResolveSoloBoardMedium());
-            }
-            catch (MissingReferenceException)
-            {
-                labels = DevelopmentTestingBoardSizePresets.BuildLabels();
+                labels.Add($"{choice.Name} ({choice.Size}x{choice.Size}) - {choice.Hint}");
             }
 
             boardSizeDropdown.ClearOptions();
             boardSizeDropdown.AddOptions(labels);
-            boardSizeDropdown.value = DevelopmentTestingBoardSizePresets.GetIndex(selectedBoardSize);
+            boardSizeDropdown.value = GetCustomBoardSizeIndex(selectedBoardSize);
             boardSizeDropdown.RefreshShownValue();
             ApplyDropdownReadability(boardSizeDropdown);
         }
 
-        private void OnBoardSizeSelected(int index)
+        // A short list of named sizes instead of every 5-cell development step.
+        private static readonly (int Size, string Name, string Hint)[] CustomBoardSizeChoices =
         {
-            selectedBoardSize = DevelopmentTestingBoardSizePresets.GetSizeAt(index);
-            RefreshTestingSectionLayout();
+            (40, "Small", "fastest games"),
+            (60, "Medium", "shorter games"),
+            (DefaultCustomGameBoardSize, "Standard", "recommended"),
+            (100, "Large", "longer games"),
+            (130, "Huge", "long games"),
+            (160, "Giant", "very long games"),
+        };
+
+        private static int GetCustomBoardSizeIndex(int size)
+        {
+            int bestIndex = 0;
+            for (int index = 1; index < CustomBoardSizeChoices.Length; index++)
+            {
+                if (Mathf.Abs(CustomBoardSizeChoices[index].Size - size) < Mathf.Abs(CustomBoardSizeChoices[bestIndex].Size - size))
+                {
+                    bestIndex = index;
+                }
+            }
+
+            return bestIndex;
         }
 
-        private static BoardMediumConfig ResolveSoloBoardMedium()
+        private static int SnapToCustomBoardSize(int size)
         {
-            GridVisualizer gridVisualizer = FindAnyObjectByType<GridVisualizer>();
-            return gridVisualizer != null ? gridVisualizer.ActiveBoardMedium : null;
+            return CustomBoardSizeChoices[GetCustomBoardSizeIndex(size)].Size;
+        }
+
+        private void OnBoardSizeSelected(int index)
+        {
+            selectedBoardSize = CustomBoardSizeChoices[Mathf.Clamp(index, 0, CustomBoardSizeChoices.Length - 1)].Size;
+            RefreshTestingSectionLayout();
         }
 
         private static void ApplySoloBoardSize(GameManager manager)

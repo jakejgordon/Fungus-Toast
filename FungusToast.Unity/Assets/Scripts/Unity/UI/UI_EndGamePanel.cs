@@ -76,6 +76,7 @@ namespace FungusToast.Unity.UI
         private const float CampaignMoldinessAwardPulseSpeed = 2.6f;
         private const float CampaignMoldinessAwardPulseMinAlpha = 0.82f;
         private const float CampaignMoldinessToastWidth = 240f;
+        private const string MoldinessExplainerText = "Campaign experience. Every level unlocks a permanent reward for all future runs.";
         private const float ClaimRewardPulseStrength = 0.045f;
         private const float ClaimRewardPulseSpeed = 4.2f;
         private const float EndGameConfirmationPrimaryButtonWidth = 500f;
@@ -253,7 +254,11 @@ namespace FungusToast.Unity.UI
                 Debug.LogWarning("UI_EndGamePanel: PlayAgainButton reference is missing (player cannot return to main menu).");
 
             if (exitButton != null)
+            {
                 exitButton.onClick.AddListener(OnExitGame);
+                // "Exit Game" read as leaving the match; this button closes the app.
+                SetButtonLabel(exitButton, "Quit to Desktop");
+            }
             else
                 Debug.LogWarning("UI_EndGamePanel: ExitButton reference is missing (player cannot exit results).");
 
@@ -1163,7 +1168,7 @@ namespace FungusToast.Unity.UI
             if (exitButton != null)
             {
                 exitButton.gameObject.SetActive(true);
-                SetButtonLabel(exitButton, "Exit Game");
+                SetButtonLabel(exitButton, "Quit to Desktop");
             }
 
             UpdatePostVictoryTestingVisibility(false);
@@ -1833,6 +1838,15 @@ namespace FungusToast.Unity.UI
             ApplyCarryoverInfoTextWidth(title, CampaignMoldinessSummaryTextWidth);
             title.alignment = TextAlignmentOptions.Center;
             ConfigureCampaignMoldinessAwardPulse(title, snapshot.isFinalCampaignVictory && snapshot.moldinessAwarded > 0);
+
+            // The first results screen is where Moldiness first appears, so say what it is.
+            var explainer = CreateCarryoverInfoText(root.transform,
+                MoldinessExplainerText,
+                16f,
+                UIStyleTokens.Text.Secondary,
+                FontStyles.Normal);
+            ApplyCarryoverInfoTextWidth(explainer, CampaignMoldinessSummaryTextWidth);
+            explainer.alignment = TextAlignmentOptions.Center;
 
             var meter = UI_MoldinessToastMeter.Create(root.transform, CampaignMoldinessToastWidth);
             meter.TileFilled = () => GameManager.Instance?.PlayStartingSporeDropSound();
@@ -5486,7 +5500,7 @@ namespace FungusToast.Unity.UI
         private string GetExitButtonTooltipText()
         {
             string label = GetButtonLabelText(exitButton);
-            return string.Equals(label, "Exit Game", StringComparison.Ordinal)
+            return string.Equals(label, "Quit to Desktop", StringComparison.Ordinal)
                 ? "Close Fungus Toast."
                 : "Return to the mode select menu.";
         }

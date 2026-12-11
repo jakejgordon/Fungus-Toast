@@ -26,7 +26,7 @@ namespace FungusToast.Unity.UI.MutationTree
 {
     public class UI_MutationManager : MonoBehaviour
     {
-        private const string BeaconSelectionPrompt = "Select one empty, non-nutrient tile to place your Chemotactic Beacon.";
+        private const string BeaconSelectionPrompt = "Click a highlighted tile to place your Chemotactic Beacon.";
         private const string BeaconRotLineWarning = "Blocked by rot: this Beacon cannot reach the marker.";
         private const string BeaconRotSpiralWarning = "The marker is reachable, but spiral growth stops at rot.";
         private const string SpendPointsTooltipText = "Open your upgrades and spend your mutation points now.";
@@ -874,7 +874,7 @@ namespace FungusToast.Unity.UI.MutationTree
             if (pendingTargetedSurgeSelection != null)
             {
                 spendPointsButton.interactable = false;
-                SetSpendPointsButtonText("Select Tile");
+                SetSpendPointsButtonText("Choosing Tile");
                 buttonOutline.enabled = false;
 
                 if (mutationPointsCounterText != null)
