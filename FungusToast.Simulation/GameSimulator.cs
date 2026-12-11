@@ -45,7 +45,8 @@ namespace FungusToast.Simulation.GameSimulation
             IReadOnlyList<int>? moldIndexBySlot = null,
             bool enforceMinimumPlayableEdgeDistanceForPreferredPositions = false,
             ISet<int>? ignoreMinimumPlayableEdgeDistancePlayerIds = null,
-            IReadOnlyCollection<NutrientPatchType>? allowedNutrientPatchTypes = null
+            IReadOnlyCollection<NutrientPatchType>? allowedNutrientPatchTypes = null,
+            IReadOnlyList<int>? startingSporeEdgeOffsetAdjustmentsBySlot = null
         )
         {
             var gameStopwatch = Stopwatch.StartNew();
@@ -69,7 +70,8 @@ namespace FungusToast.Simulation.GameSimulation
                 moldIndexBySlot,
                 enforceMinimumPlayableEdgeDistanceForPreferredPositions,
                 ignoreMinimumPlayableEdgeDistancePlayerIds,
-                allowedNutrientPatchTypes);
+                allowedNutrientPatchTypes,
+                startingSporeEdgeOffsetAdjustmentsBySlot);
             var quarantinePlan = enableQuarantineRot ? QuarantineRotLayout.Build(board, players.Count) : null;
             QuarantinePopulationEvidence? quarantineEvidence = quarantinePlan == null ? null : new()
             {
@@ -356,7 +358,8 @@ namespace FungusToast.Simulation.GameSimulation
             IReadOnlyList<int>? moldIndexBySlot = null,
             bool enforceMinimumPlayableEdgeDistanceForPreferredPositions = false,
             ISet<int>? ignoreMinimumPlayableEdgeDistancePlayerIds = null,
-            IReadOnlyCollection<NutrientPatchType>? allowedNutrientPatchTypes = null)
+            IReadOnlyCollection<NutrientPatchType>? allowedNutrientPatchTypes = null,
+            IReadOnlyList<int>? startingSporeEdgeOffsetAdjustmentsBySlot = null)
         {
             var rng = randomStreams.Gameplay;
             int playerCount = strategies.Count;
@@ -440,6 +443,9 @@ namespace FungusToast.Simulation.GameSimulation
                         : strategy is ParameterizedSpendingStrategy parameterized
                             ? parameterized.StartingSporeEdgeOffset
                             : 0)
+                .Select((edgeOffset, slot) => startingSporeEdgeOffsetAdjustmentsBySlot != null && slot < startingSporeEdgeOffsetAdjustmentsBySlot.Count
+                    ? edgeOffset + startingSporeEdgeOffsetAdjustmentsBySlot[slot]
+                    : edgeOffset)
                 .ToArray();
             if (enableQuarantineRot) Array.Clear(edgeOffsets, 0, edgeOffsets.Length);
             StartingSporeUtility.PlaceStartingSpores(

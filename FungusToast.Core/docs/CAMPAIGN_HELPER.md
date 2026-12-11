@@ -371,6 +371,46 @@ above their bands. Stage 11 is easier than Stage 10.
 Stages 9-11 do not get steadily harder with more Adaptations (Stage 9 measured 38% at +5 and 56% at +6 in
 50-game screens), so they need lineup work, and they are currently easier than Stage 8.
 
+### Stronger Stage 9-11 lineups and the AI center shift (2026-12-11)
+
+Two 400-game tournaments on the Stage 9 and 10 boards (the proxy plus six AIs drawn per game from 16 and
+14 candidates) found only three strategies that out-win the safe proxy: `CMP_Growth_VerdantReclaimer_Elite`
+(33% win, 17.6% share), `AI13` and `AI12` (23-30%). Every other candidate, including the hard and elite
+identities, won less than the proxy. The new lineups:
+
+- Stage 9 (`Campaign8`): `CMP_Growth_Pressure_Medium` becomes `AI12` and `CMP_Bloom_CreepingRegression_Elite`
+  becomes `CMP_Bloom_AnabolicRegression_Medium`.
+- Stage 10 (`Campaign9`): `CMP_Bloom_CreepingNecro_Medium`, `TST_Campaign7_KillReclaim_Offset8` and `AI5`
+  become `CMP_Growth_VerdantReclaimer_Elite`, `AI13` and `AI12`.
+- Stage 11 (`Campaign10`): `AI12`, `CMP_Growth_PutridTendrils_Medium`, `AI13`,
+  `CMP_Bloom_AnabolicRegression_Medium`, `CMP_Growth_VerdantReclaimer_Elite` (IronShell and its authored
+  Adaptations, AI4, CreepingRegression, CreepingNecro and LateSpike leave).
+
+From Stage 9 on, every AI's starting spore also moves 12 tiles toward the board center
+(`CampaignAiBalance.StageAiStartingSporeCenterShiftByLevelIndex`, read through
+`CampaignEncounterRules.GetStageAiStartingSporeCenterShift`, applied as a negative edge offset on top of the
+strategy's own in `GameManager.PlaceStartingSpores` and in the harness). The human's start is unchanged. On
+the old lineups the shift alone was noisy (Stage 9: 30.5% at 0 tiles, 27.5/21/29% at 6/12/18), but with the
+stronger lineups it lowered every stage on the same seed (Stage 9 28 -> 19%, Stage 10 12 -> 10%, Stage 11
+13 -> 9%). `run_campaign_balance.py --ai-center-shift N` overrides the table for screening.
+
+Numbers (100 games each, read with `analyze_balance.py`; Stages 5-8 unchanged):
+
+| Stage | Preset | Proxy win, seed `20260327` | Holdout seed `20261211` | Target | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| 5 | `Campaign4` | 72.5% | - | 50-70% | above |
+| 6 | `Campaign5` | 54% | - | 35-55% | inside |
+| 7 | `Campaign6` | 44% | - | 25-45% | inside |
+| 8 | `Campaign7` | 31.5% | - | 15-35% | inside |
+| 9 | `Campaign8` | 19% | 14% | 10-25% | inside |
+| 10 | `Campaign9` | 10% | 15% | 5-15% | inside |
+| 11 | `Campaign10` | 9% | 11% | 0-10% | inside (holdout 1 point over) |
+
+Targets follow the curve above (`Campaign9` is 5-15%, `Campaign10` 0-10%); the earlier tables in this
+section listed Stage 10 against 0-10% and Stage 11 as not set. Stages 12-16 inherit the 12-tile shift (the table's last entry) but were not re-measured. Stages 10-11 now
+field the finale's (`Campaign15`) strongest identities, so the finale differs mainly by its size and two
+extra AIs.
+
 ## Campaign strategy naming direction
 
 Legacy campaign strategies currently use simple IDs like `AI1..AI13`.

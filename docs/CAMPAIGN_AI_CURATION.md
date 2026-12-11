@@ -28,6 +28,14 @@ Do **not** use it for detailed simulation history or long experiment logs. Those
 - Keep `CMP_Surge_BeaconTempo_Medium` and `CMP_Surge_BeaconSprinter_Medium` out of Stages 1-4: on small boards any lineup with one held the proxy to 49-75%, and adding one to Stage 4 dropped it to 40-54%. Those screens ran before the starting-position fix, so recheck before reusing them.
 - Change only which opponents a stage draws, not how many: the starting-position catalog is generated per player count.
 
+## Late-campaign lineups (Stages 9-11, 2026-12-11)
+
+- Only `CMP_Growth_VerdantReclaimer_Elite`, `AI13` and `AI12` out-win the safe proxy on the 100-110 tile boards (400-game tournaments; details and numbers in `CAMPAIGN_HELPER.md`). Every other candidate, hard and elite identities included, wins less than the proxy there, so adding more of them does not make a late stage harder.
+- `Campaign8`: `KillReclaim`, `PutridTendrils`, `AI12`, `AI4`, `CreepingNecro`, `AnabolicRegression`.
+- `Campaign9`: `VerdantReclaimer`, `KillReclaim`, `PutridTendrils`, `AI13`, `AI12`, `AI4`.
+- `Campaign10`: `AI12`, `PutridTendrils`, `AI13`, `AnabolicRegression`, `VerdantReclaimer`.
+- From Stage 9 on, AIs also start 12 tiles closer to the center (`CampaignAiBalance.StageAiStartingSporeCenterShiftByLevelIndex`).
+
 ## Supplemental campaign difficulty indices
 
 The ladder validator primarily uses the frozen P7 Campaign-panel point estimates.

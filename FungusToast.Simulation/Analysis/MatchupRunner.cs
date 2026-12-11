@@ -183,7 +183,8 @@ namespace FungusToast.Simulation.Analysis
                         moldIndexBySlot: setup?.MoldIndexBySlot,
                         enforceMinimumPlayableEdgeDistanceForPreferredPositions: setup?.EnforceMinimumPlayableEdgeDistanceForPreferredPositions ?? false,
                         ignoreMinimumPlayableEdgeDistancePlayerIds: setup?.IgnoreMinimumPlayableEdgeDistancePlayerIds,
-                        allowedNutrientPatchTypes: allowedNutrientPatchTypes
+                        allowedNutrientPatchTypes: allowedNutrientPatchTypes,
+                        startingSporeEdgeOffsetAdjustmentsBySlot: setup?.StartingSporeEdgeOffsetAdjustmentsBySlot
                     );
 
                     gameResults[i] = result;

@@ -78,6 +78,23 @@ public class StartingAdaptationTests
     }
 
     [Fact]
+    public void Ai_center_shift_follows_the_table_and_moves_only_ais_toward_the_center()
+    {
+        var table = FungusToast.Core.Config.CampaignAiBalance.StageAiStartingSporeCenterShiftByLevelIndex;
+
+        Assert.Equal(0, CampaignEncounterRules.GetStageAiStartingSporeCenterShift(-1));
+        for (int level = 0; level < table.Length; level++)
+            Assert.Equal(table[level], CampaignEncounterRules.GetStageAiStartingSporeCenterShift(level));
+        Assert.Equal(table[^1], CampaignEncounterRules.GetStageAiStartingSporeCenterShift(table.Length + 5));
+        Assert.True(table.Zip(table.Skip(1), (a, b) => b >= a).All(ok => ok), "The AI center shift must never drop from one stage to the next.");
+
+        // A negative edge offset moves toward the center; the human keeps its strategy offset.
+        Assert.Equal(3 - 12, CampaignEncounterRules.GetCampaignStartingSporeEdgeOffset(3, isAi: true, centerShift: 12));
+        Assert.Equal(3, CampaignEncounterRules.GetCampaignStartingSporeEdgeOffset(3, isAi: false, centerShift: 12));
+        Assert.Equal(3, CampaignEncounterRules.GetCampaignStartingSporeEdgeOffset(3, isAi: true, centerShift: -4));
+    }
+
+    [Fact]
     public void Ai_resolver_counts_authored_additions_toward_quota_and_preserves_excess_boss_loadout()
     {
         var authored = new[]

@@ -20,13 +20,13 @@ MonoBehaviour:
     startingAdaptationIds: []
   - strategyName: CMP_Growth_PutridTendrils_Medium
     startingAdaptationIds: []
-  - strategyName: CMP_Growth_Pressure_Medium
+  - strategyName: AI12
     startingAdaptationIds: []
   - strategyName: AI4
     startingAdaptationIds: []
   - strategyName: CMP_Bloom_CreepingNecro_Medium
     startingAdaptationIds: []
-  - strategyName: CMP_Bloom_CreepingRegression_Elite
+  - strategyName: CMP_Bloom_AnabolicRegression_Medium
     startingAdaptationIds: []
   pooledAiPlayerCount: 0
   aiStrategyPool: []
