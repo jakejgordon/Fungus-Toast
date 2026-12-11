@@ -27,6 +27,11 @@ namespace FungusToast.Core.Config
         public const int NutrientPatchMinimumCount = 1;
         public const float NutrientPatchTotalTileMultiplier = 1.15f;
         public const int MinimumStartingSporeDistanceFromPlayableEdge = 3;
+        /// <summary>
+        /// A relocated starting spore keeps at least this fraction of the shared layout's closest-pair
+        /// distance from spores already placed, so moving a spore off the rim cannot crowd a neighbour.
+        /// </summary>
+        public const float MinimumStartingSporeSpacingLayoutFraction = 0.5f;
         public const float NutrientPatchMinimumDistanceFromStartingSporeWidthFactor = 0.12f;
         public const int NutrientPatchMutationPointReward = 1;
         public const int NutrientPatchClusterMinimumSize = 4;

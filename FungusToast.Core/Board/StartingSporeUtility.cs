@@ -288,14 +288,22 @@ namespace FungusToast.Core.Board
             bool ignoreMinimumPlayableEdgeDistanceForBasePositions = overridePositions is { Count: > 0 };
             var playableEdgeDistances = BuildPlayableEdgeDistanceMap(board);
             var availablePositionIndices = Enumerable.Range(0, basePositions.Count).ToList();
+            double minimumSpacingSquared = ComputeMinimumStartingSporeSpacingSquared(basePositions);
 
+            // A preferred position takes the layout slot nearest to it, so the remaining players spread
+            // over the other slots instead of one landing beside a player who started off-layout.
             foreach (var preferredPosition in normalizedPreferredPositions.Values)
             {
-                int matchedIndex = availablePositionIndices.FindIndex(index => basePositions[index] == preferredPosition);
-                if (matchedIndex >= 0)
+                if (availablePositionIndices.Count == 0)
                 {
-                    availablePositionIndices.RemoveAt(matchedIndex);
+                    break;
                 }
+
+                int nearestIndex = availablePositionIndices
+                    .OrderBy(index => SquaredDistance(basePositions[index].x, basePositions[index].y, preferredPosition.x, preferredPosition.y))
+                    .ThenBy(index => index)
+                    .First();
+                availablePositionIndices.Remove(nearestIndex);
             }
 
             var playerIndices = Enumerable.Range(0, players.Count).ToList();
@@ -316,15 +324,35 @@ namespace FungusToast.Core.Board
                 bool ignoreMinimumPlayableEdgeDistance =
                     !enforceMinimumPlayableEdgeDistanceForPreferredPositions
                     || ignoreMinimumPlayableEdgeDistancePlayerIds?.Contains(kvp.Key) == true;
-                PlaceStartingSporeForPlayer(board, players, kvp.Key, kvp.Value, edgeOffsets, playableEdgeDistances, ignoreMinimumPlayableEdgeDistance);
+                PlaceStartingSporeForPlayer(board, players, kvp.Key, kvp.Value, edgeOffsets, playableEdgeDistances, ignoreMinimumPlayableEdgeDistance, minimumSpacingSquared);
             }
 
             int placements = Math.Min(playerIndices.Count, availablePositionIndices.Count);
             for (int i = 0; i < placements; i++)
             {
                 int pid = playerIndices[i];
-                PlaceStartingSporeForPlayer(board, players, pid, basePositions[availablePositionIndices[i]], edgeOffsets, playableEdgeDistances, ignoreMinimumPlayableEdgeDistanceForBasePositions);
+                PlaceStartingSporeForPlayer(board, players, pid, basePositions[availablePositionIndices[i]], edgeOffsets, playableEdgeDistances, ignoreMinimumPlayableEdgeDistanceForBasePositions, minimumSpacingSquared);
             }
+        }
+
+        private static double ComputeMinimumStartingSporeSpacingSquared(IReadOnlyList<(int x, int y)> layout)
+        {
+            if (layout.Count < 2)
+            {
+                return 0;
+            }
+
+            double closestPairSquared = double.PositiveInfinity;
+            for (int i = 0; i < layout.Count; i++)
+            {
+                for (int j = i + 1; j < layout.Count; j++)
+                {
+                    closestPairSquared = Math.Min(closestPairSquared, SquaredDistance(layout[i].x, layout[i].y, layout[j].x, layout[j].y));
+                }
+            }
+
+            double fraction = GameBalance.MinimumStartingSporeSpacingLayoutFraction;
+            return closestPairSquared * fraction * fraction;
         }
 
         private static IReadOnlyDictionary<int, (int x, int y)> NormalizePreferredPositions(
@@ -360,7 +388,8 @@ namespace FungusToast.Core.Board
             (int x, int y) preferredPosition,
             IReadOnlyList<int>? edgeOffsets,
             IReadOnlyDictionary<int, int> playableEdgeDistances,
-            bool ignoreMinimumPlayableEdgeDistance)
+            bool ignoreMinimumPlayableEdgeDistance,
+            double minimumSpacingSquared)
         {
             var player = players.FirstOrDefault(p => p.PlayerId == playerId);
             var (x, y) = preferredPosition;
@@ -380,7 +409,7 @@ namespace FungusToast.Core.Board
                 ? 0
                 : GameBalance.MinimumStartingSporeDistanceFromPlayableEdge;
 
-            if (TryResolvePlayableStartingPosition(board, x, y, playableEdgeDistances, minimumPlayableEdgeDistance, out var resolvedPosition))
+            if (TryResolvePlayableStartingPosition(board, x, y, playableEdgeDistances, minimumPlayableEdgeDistance, minimumSpacingSquared, out var resolvedPosition))
             {
                 board.PlaceInitialSpore(playerId, resolvedPosition.x, resolvedPosition.y);
             }
@@ -409,6 +438,7 @@ namespace FungusToast.Core.Board
             int preferredY,
             IReadOnlyDictionary<int, int> playableEdgeDistances,
             int minimumPlayableEdgeDistance,
+            double minimumSpacingSquared,
             out (int x, int y) resolvedPosition)
         {
             resolvedPosition = (preferredX, preferredY);
@@ -420,13 +450,17 @@ namespace FungusToast.Core.Board
                 return true;
             }
 
+            // The nearest tile to the preferred one that keeps clear of other spores and of the edge.
+            // Spacing outranks the edge rule so a cramped board never clusters players; neither
+            // ranks by raw distance, which would push the first spore to the center and the rest
+            // to the rim.
             var fallbackTile = board.AllTiles()
                 .Where(tile => IsTileEligibleForStartingSporePlacement(tile, board, playableEdgeDistances, minimumPlayableEdgeDistance: 0))
                 .Select(tile => BuildStartingPositionCandidate(tile, board, preferredX, preferredY, playableEdgeDistances, minimumPlayableEdgeDistance))
-                .OrderByDescending(candidate => candidate.MinimumDistanceToExistingStartingSporesSquared)
+                .OrderByDescending(candidate => candidate.MinimumDistanceToExistingStartingSporesSquared >= minimumSpacingSquared)
                 .ThenByDescending(candidate => candidate.MeetsMinimumPlayableEdgeDistance)
-                .ThenByDescending(candidate => candidate.PlayableEdgeDistance)
                 .ThenBy(candidate => candidate.DistanceToPreferredSquared)
+                .ThenByDescending(candidate => candidate.MinimumDistanceToExistingStartingSporesSquared)
                 .ThenBy(candidate => candidate.Tile.TileId)
                 .Select(candidate => candidate.Tile)
                 .FirstOrDefault();

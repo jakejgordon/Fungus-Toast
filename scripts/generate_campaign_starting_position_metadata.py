@@ -6,6 +6,7 @@ import csv
 import importlib.util
 import json
 import math
+import os
 import random
 import re
 import subprocess
@@ -17,6 +18,8 @@ from typing import Iterable
 
 CAMPAIGN_PROXY_STRATEGY = "TST_CampaignPlayer_SafeBaseline"
 MINIMUM_STARTING_SPORE_DISTANCE_FROM_PLAYABLE_EDGE = 3
+# Mirrors GameBalance.MinimumStartingSporeSpacingLayoutFraction.
+MINIMUM_STARTING_SPORE_SPACING_LAYOUT_FRACTION = 0.5
 CURATED_HOTDOG_VALIDATION_OPPONENTS = [
     "CMP_TierCap_GrowthResilience_Easy",
     "CMP_Reclaim_Scavenger_Easy",
@@ -359,7 +362,10 @@ def resolve_starting_positions(board_width: int, board_height: int, player_count
     playable = [(x, y) for y in range(board_height) for x in range(board_width) if (y * board_width) + x not in blocked]
     edge_distances = build_playable_edge_distance_map(playable)
     resolved: list[tuple[int, int]] = []
-    for preferred_x, preferred_y in scale_reference_positions(board_width, board_height, player_count):
+    reference_positions = scale_reference_positions(board_width, board_height, player_count)
+    minimum_spacing_squared = minimum_spacing_squared_for_layout(reference_positions)
+    # Mirrors StartingSporeUtility.TryResolvePlayableStartingPosition.
+    for preferred_x, preferred_y in reference_positions:
         if (
             ((preferred_y * board_width) + preferred_x) not in blocked
             and (preferred_x, preferred_y) not in resolved
@@ -388,10 +394,10 @@ def resolve_starting_positions(board_width: int, board_height: int, player_count
                 default=float("inf"),
             )
             candidate_key = (
-                minimum_distance_to_existing_starts,
+                int(minimum_distance_to_existing_starts >= minimum_spacing_squared),
                 meets_minimum_edge_distance,
-                playable_edge_distance,
                 -distance_to_preferred,
+                minimum_distance_to_existing_starts,
                 -tile_id,
             )
             if best is None or candidate_key > best_key:
@@ -403,6 +409,17 @@ def resolve_starting_positions(board_width: int, board_height: int, player_count
         resolved.append(best)
 
     return resolved
+
+
+def minimum_spacing_squared_for_layout(layout: list[tuple[int, int]]) -> float:
+    if len(layout) < 2:
+        return 0.0
+    closest_pair_squared = min(
+        ((ax - bx) ** 2) + ((ay - by) ** 2)
+        for index, (ax, ay) in enumerate(layout)
+        for bx, by in layout[index + 1:]
+    )
+    return closest_pair_squared * MINIMUM_STARTING_SPORE_SPACING_LAYOUT_FRACTION ** 2
 
 
 def build_playable_edge_distance_map(
@@ -441,7 +458,10 @@ def run_simulation(
     strategy_names: list[str],
     blocked_tile_file: Path,
     experiment_id: str,
+    starting_positions: list[tuple[int, int]],
 ) -> Path:
+    # Pin the starts to the resolved catalog positions. Slots are rotated and spores shuffled, so the
+    # proxy visits every position; results are grouped by where the proxy actually started.
     command = [
         "dotnet",
         "run",
@@ -461,6 +481,10 @@ def run_simulation(
         "--no-keyboard",
         "--blocked-tiles-file",
         str(blocked_tile_file),
+        "--starting-positions",
+        ",".join(f"{x}:{y}" for x, y in starting_positions),
+        "--parallel",
+        str(os.cpu_count() or 1),
         "--strategy-set",
         strategy_set,
         "--strategy-names",
@@ -473,19 +497,21 @@ def run_simulation(
 
 
 def summarize_proxy_slot_results(run_folder: Path, proxy_strategy_name: str, resolved_positions: list[tuple[int, int]]) -> list[dict[str, object]]:
-    slot_rows = load_proxy_slot_summary_from_parquet(run_folder, proxy_strategy_name)
+    rows_by_position = load_proxy_position_summary_from_parquet(run_folder, proxy_strategy_name)
+    missing = [position for position in resolved_positions if position not in rows_by_position]
+    if missing:
+        raise RuntimeError(f"{run_folder.name}: the proxy never started at {missing}; run more games.")
+
+    slot_rows = [dict(rows_by_position[position], slot_index=slot_index) for slot_index, position in enumerate(resolved_positions)]
     sorted_rows = sorted(
         slot_rows,
-        key=lambda row: (-float(row["win_pct"]), -float(row["avg_living_cells"]), int(row["AssignedSlot"])),
+        key=lambda row: (-float(row["win_pct"]), -float(row["avg_living_cells"]), int(row["slot_index"])),
     )
-    rank_by_slot = {
-        int(row["AssignedSlot"]): rank + 1
-        for rank, row in enumerate(sorted_rows)
-    }
+    rank_by_slot = {int(row["slot_index"]): rank + 1 for rank, row in enumerate(sorted_rows)}
 
     summary_rows: list[dict[str, object]] = []
-    for row in sorted(slot_rows, key=lambda row: int(row["AssignedSlot"])):
-        slot_index = int(row["AssignedSlot"])
+    for row in slot_rows:
+        slot_index = int(row["slot_index"])
         x, y = resolved_positions[slot_index]
         summary_rows.append({
             "slot_index": slot_index,
@@ -503,34 +529,23 @@ def summarize_proxy_slot_results(run_folder: Path, proxy_strategy_name: str, res
     return summary_rows
 
 
-def load_proxy_slot_summary_from_parquet(run_folder: Path, proxy_strategy_name: str) -> list[dict[str, object]]:
-    analytics_python = run_folder.parents[5] / "FungusToast.Analytics/.venv/bin/python"
-    snippet = f"""
-import json
-from pathlib import Path
-import pandas as pd
+def load_proxy_position_summary_from_parquet(run_folder: Path, proxy_strategy_name: str) -> dict[tuple[int, int], dict[str, object]]:
+    import pandas as pd  # Run this script with an interpreter that has pandas and pyarrow.
 
-run = Path({json.dumps(str(run_folder))})
-proxy = {json.dumps(proxy_strategy_name)}
-players = pd.read_parquet(run / "players.parquet")
-proxy_rows = players[players["StrategyName"] == proxy]
-grouped = proxy_rows.groupby("AssignedSlot", as_index=False).agg(
-    games=("GameIndex", "count"),
-    wins=("IsWinner", "sum"),
-    avg_living_cells=("LivingCells", "mean"),
-    avg_dead_cells=("DeadCells", "mean"),
-    avg_toxins=("EndGameToxinCells", "mean"),
-)
-grouped["win_pct"] = grouped["wins"] / grouped["games"] * 100.0
-print(grouped.to_json(orient="records"))
-"""
-    result = subprocess.run(
-        [str(analytics_python), "-c", snippet],
-        check=True,
-        capture_output=True,
-        text=True,
+    players = pd.read_parquet(run_folder / "players.parquet")
+    proxy_rows = players[players["StrategyName"] == proxy_strategy_name]
+    grouped = proxy_rows.groupby(["StartingX", "StartingY"], as_index=False).agg(
+        games=("GameIndex", "count"),
+        wins=("WinCredit", "sum"),
+        avg_living_cells=("LivingCells", "mean"),
+        avg_dead_cells=("DeadCells", "mean"),
+        avg_toxins=("EndGameToxinCells", "mean"),
     )
-    return json.loads(result.stdout)
+    grouped["win_pct"] = grouped["wins"] / grouped["games"] * 100.0
+    return {
+        (int(row["StartingX"]), int(row["StartingY"])): row
+        for row in grouped.to_dict(orient="records")
+    }
 
 
 def write_outputs(
@@ -656,7 +671,7 @@ def main() -> int:
         resolved_positions = resolve_starting_positions(115, 115, player_count, hotdog_shape.blocked_tile_ids)
         hotdog_work_items.append((player_count, hotdog_blocked_file, resolved_positions, experiment_id, strategy_names))
 
-    def run_work_item(board_width: int, board_height: int, blocked_tile_file: Path, experiment_id: str, strategy_names: list[str]) -> Path:
+    def run_work_item(board_width: int, board_height: int, blocked_tile_file: Path, experiment_id: str, strategy_names: list[str], starting_positions: list[tuple[int, int]]) -> Path:
         return run_simulation(
             repo_root,
             args.games,
@@ -666,6 +681,7 @@ def main() -> int:
             strategy_names,
             blocked_tile_file,
             experiment_id,
+            starting_positions,
         )
 
     max_workers = max(1, args.max_workers)
@@ -681,6 +697,7 @@ def main() -> int:
                 blocked_tile_file,
                 experiment_id,
                 strategy_names,
+                resolved_positions,
             )
             future_map[future] = ("metadata", (preset, shape_info, resolved_positions, experiment_id))
 
@@ -692,6 +709,7 @@ def main() -> int:
                 blocked_tile_file,
                 experiment_id,
                 strategy_names,
+                resolved_positions,
             )
             future_map[future] = ("hotdog", (player_count, resolved_positions, experiment_id))
 

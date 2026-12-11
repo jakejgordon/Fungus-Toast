@@ -299,6 +299,34 @@ public class StartingSporePlacementTests
             $"Expected the non-authored start to stay well separated from the authored exception, but got {playerOnePosition}.");
     }
 
+    [Fact]
+    public void PlaceStartingSpores_moves_a_too_close_to_edge_preference_inward_not_to_the_center()
+    {
+        // 20x20 with a 2-tile blocked rim, so x and y 2..17 are playable and 5..14 are 3+ from its edge.
+        var blockedTileIds = Enumerable.Range(0, 20 * 20)
+            .Where(tileId => tileId % 20 < 2 || tileId % 20 > 17 || tileId / 20 < 2 || tileId / 20 > 17)
+            .ToArray();
+        var board = CreateBoard(width: 20, height: 20, playerCount: 3, blockedTileIds);
+
+        StartingSporeUtility.PlaceStartingSpores(
+            board,
+            board.Players,
+            new Random(5),
+            preferredPositionsByPlayerId: new Dictionary<int, (int x, int y)> { [0] = (17, 10) },
+            enforceMinimumPlayableEdgeDistanceForPreferredPositions: true);
+
+        var starts = board.Players
+            .Select(player => (x: player.StartingTileId!.Value % 20, y: player.StartingTileId!.Value / 20))
+            .ToArray();
+
+        // The preferred start moves straight inward to the nearest legal tile, not to the center.
+        Assert.Equal((14, 10), starts[0]);
+        // The other spores keep the edge rule too instead of being pushed to the rim.
+        Assert.All(starts, start => Assert.InRange(start.x, 5, 14));
+        Assert.All(starts, start => Assert.InRange(start.y, 5, 14));
+        Assert.Equal(3, starts.Distinct().Count());
+    }
+
     private static GameBoard CreateBoard(int width, int height, int playerCount, IEnumerable<int>? blockedTileIds = null)
     {
         var board = new GameBoard(width, height, playerCount, blockedTileIds);
