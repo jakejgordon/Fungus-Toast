@@ -114,7 +114,7 @@ namespace FungusToast.Core.Board
         public List<Player> Players { get; }
 
         // Occupancy index (authoritative for all occupied tiles)
-        private readonly Dictionary<int, FungalCell> tileIdToCell = new();
+        private readonly TileCellIndex tileIdToCell;
         private readonly Dictionary<int, ChemobeaconMarker> chemobeaconsByPlayerId = new();
         private readonly Queue<int> pendingHypervariationDraftPlayerIds = new();
         private readonly HashSet<int> permanentlyBlockedTileIds = new();
@@ -271,6 +271,7 @@ namespace FungusToast.Core.Board
             Width = width;
             Height = height;
             Grid = new BoardTile[width, height];
+            tileIdToCell = new TileCellIndex(width * height);
             Players = new List<Player>(playerCount);
             for (int x = 0; x < width; x++)
                 for (int y = 0; y < height; y++)
@@ -759,7 +760,9 @@ namespace FungusToast.Core.Board
             }
             int ownerId = cell.OwnerPlayerId.GetValueOrDefault(-1);
             var source = cell.SourceOfGrowth ?? GrowthSource.Unknown;
-            if (cell.ReclaimCount > 0 && !isNew)
+            // A re-placed cell that was once reclaimed reports a reclaim only while it is alive: the
+            // same object turned into a toxin (ToxinHelper) is not a reclaim.
+            if (cell.IsAlive && cell.ReclaimCount > 0 && !isNew)
             {
                 OnCellReclaimed(ownerId, cell.TileId, source);
                 TryConsumeNutrientPatchOnEnteredTile(ownerId, cell);

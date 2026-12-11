@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using FungusToast.Core.Board;
+using FungusToast.Core.Config;
 using FungusToast.Core.Death;
 using FungusToast.Core.Events;
 using FungusToast.Core.Growth;
@@ -14,8 +15,9 @@ using FungusToast.Core.Tests.Mutations;
 namespace FungusToast.Core.Tests.Review;
 
 /// <summary>
-/// Repros for the December 2026 engine review. Each test states the intended behavior
-/// and currently fails on main; see TEMP/engine-review report for details.
+/// Regression tests for the December 2026 engine review. Each one failed on main before
+/// its fix (Putrefactive Mycotoxin roll, restore iteration order, toxin conversion raising
+/// CellReclaimed, and the event subscriber holding finished boards alive).
 /// </summary>
 public class EngineReviewRegressionTests
 {
@@ -41,13 +43,49 @@ public class EngineReviewRegressionTests
     }
 
     [Fact]
+    public void Putrefactive_mycotoxin_kill_inside_its_chance_names_the_attacker()
+    {
+        var board = new GameBoard(width: 3, height: 3, playerCount: 2);
+        var defender = new Player(0, "Defender", PlayerTypeEnum.AI);
+        var attacker = new Player(1, "Attacker", PlayerTypeEnum.AI);
+        board.Players.Add(defender);
+        board.Players.Add(attacker);
+        board.SpawnSporeForPlayer(defender, tileId: 4, GrowthSource.Manual);
+        board.PlaceInitialSpore(attacker.PlayerId, x: 1, y: 2);
+        attacker.SetMutationLevel(MutationIds.PutrefactiveMycotoxin, newLevel: 1, currentRound: 1);
+
+        // Decay roll 0.99 misses base decay; the toxin's own draw (0.001) lands inside 1.6%.
+        var result = MutationEffectCoordinator.CalculateDeathChance(
+            defender, board.GetCell(4)!, board, board.Players, roll: 0.99, rng: new FixedRandom(0.001), observer: new TestSimulationObserver());
+
+        Assert.True(result.ShouldDie);
+        Assert.Equal(DeathReason.PutrefactiveMycotoxin, result.Reason);
+        Assert.Equal(attacker.PlayerId, result.KillerPlayerId);
+        Assert.Equal(board.GetTile(1, 2)!.TileId, result.AttackerTileId);
+    }
+
+    [Fact]
+    public void Growth_phase_returns_failed_growths_summed_over_every_cycle()
+    {
+        var board = new GameBoard(width: 5, height: 5, playerCount: 1);
+        var player = new Player(0, "Solo", PlayerTypeEnum.AI);
+        board.Players.Add(player);
+        board.PlaceInitialSpore(0, 2, 2);
+
+        // Every growth roll misses, so the lone starting cell fails once per cycle.
+        var failed = TurnEngine.RunGrowthPhase(board, board.Players, new FixedRandom(0.999), new TestSimulationObserver());
+
+        Assert.Equal(GameBalance.TotalGrowthCycles, failed[player.PlayerId]);
+    }
+
+    [Fact]
     public void Restored_round_start_snapshot_grows_identically_to_the_original_board()
     {
         var original = BuildGrownBoard();
         var snapshot = RoundStartRuntimeSnapshotFactory.Export(original);
         var (restored, _) = RoundStartRuntimeSnapshotFactory.Restore(snapshot);
         Assert.Equal(Fingerprint(original), Fingerprint(restored));
-        Assert.NotEqual(string.Join(",", original.Players[0].ControlledTileIds), string.Join(",", restored.Players[0].ControlledTileIds));
+        Assert.Equal(original.Players[0].ControlledTileIds, restored.Players[0].ControlledTileIds);
 
         string before = Fingerprint(original);
         var originalRng = new Random(7);
@@ -107,6 +145,16 @@ public class EngineReviewRegressionTests
         board.Players.Add(player);
         if (subscribe) GameRulesEventSubscriber.SubscribeAll(board, board.Players, new Random(1), new TestSimulationObserver());
         return new WeakReference(board);
+    }
+
+    private sealed class FixedRandom : Random
+    {
+        private readonly double value;
+        public FixedRandom(double value) => this.value = value;
+        public override double NextDouble() => value;
+        protected override double Sample() => value;
+        public override int Next(int minValue, int maxValue) => minValue;
+        public override int Next(int maxValue) => 0;
     }
 
     private static GameBoard BuildGrownBoard()

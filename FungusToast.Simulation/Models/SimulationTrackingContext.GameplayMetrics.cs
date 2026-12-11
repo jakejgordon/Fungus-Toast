@@ -457,12 +457,6 @@ namespace FungusToast.Simulation.Models
         public int GetJettingMyceliumToxified(int playerId) => jettingMyceliumToxified.TryGetValue(playerId, out var val) ? val : 0;
         public int GetJettingMyceliumPoisoned(int playerId) => jettingMyceliumPoisoned.TryGetValue(playerId, out var val) ? val : 0;
 
-        // ────────────────
-        // Failed Growths
-        // ────────────────
-
-        public Dictionary<int, int> FailedGrowthsByPlayerId { get; private set; } = new();
-
         private readonly Dictionary<int, int> standardGrowthsByPlayer = new();
         public void RecordStandardGrowth(int playerId)
         {

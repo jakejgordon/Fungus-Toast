@@ -18,7 +18,6 @@ namespace FungusToast.Core.Players
 {
     public class Player
     {
-        private static readonly IRandomSource rng = new SystemRandomSource(new System.Random());
         private static readonly ICoreBalance balance = new DefaultCoreBalance();
 
         public int PlayerId { get; }
@@ -542,12 +541,13 @@ namespace FungusToast.Core.Players
 
         /* ---------------- Bonus MP & auto-upgrade ------------- */
 
-        public int GetBonusMutationPoints(IRandomSource? randomSource = null, ICoreBalance? balanceSource = null)
+        public int GetBonusMutationPoints(IRandomSource randomSource, ICoreBalance? balanceSource = null)
         {
             if (!PlayerMutations.TryGetValue(MutationIds.AdaptiveExpression, out var pm) || pm.CurrentLevel <= 0)
                 return 0;
 
-            randomSource ??= rng;
+            if (randomSource == null)
+                throw new ArgumentNullException(nameof(randomSource));
             balanceSource ??= balance;
 
             int level = pm.CurrentLevel;

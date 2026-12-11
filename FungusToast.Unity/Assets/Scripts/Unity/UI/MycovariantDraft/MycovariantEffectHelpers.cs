@@ -69,7 +69,7 @@ namespace FungusToast.Unity.UI.MycovariantDraft
                             board,
                             placement.sourceCell.TileId,
                             placement.direction,
-                            new System.Random(UnityEngine.Random.Range(0, int.MaxValue)),
+                            GameManager.Instance.GetRngInternal(),
                             gameLogRouter
                         );
 
@@ -165,7 +165,7 @@ namespace FungusToast.Unity.UI.MycovariantDraft
                             board,
                             tileId,
                             direction,
-                            new System.Random(UnityEngine.Random.Range(0, int.MaxValue)),
+                            GameManager.Instance.GetRngInternal(),
                             gameLogRouter
                         );
 
@@ -308,7 +308,7 @@ namespace FungusToast.Unity.UI.MycovariantDraft
             var resolution = MycovariantEffectProcessor.ResolveHyphalDraw(
                 playerMyco,
                 board,
-                new System.Random(UnityEngine.Random.Range(0, int.MaxValue)),
+                GameManager.Instance.GetRngInternal(),
                 gameLogRouter);
 
             if (resolution?.HasAnyMovement == true)
@@ -397,7 +397,7 @@ namespace FungusToast.Unity.UI.MycovariantDraft
                 var resolution = MycovariantEffectProcessor.ResolveSporalSnare(
                     playerMyco,
                     board,
-                    new System.Random(UnityEngine.Random.Range(0, int.MaxValue)),
+                    GameManager.Instance.GetRngInternal(),
                     gameLogRouter);
 
                 var animatedTileIds = resolution?.SampledPathTileIds
@@ -460,7 +460,7 @@ namespace FungusToast.Unity.UI.MycovariantDraft
             MycovariantEffectProcessor.ResolveSporalSnare(
                 playerMyco,
                 board,
-                new System.Random(UnityEngine.Random.Range(0, int.MaxValue)),
+                GameManager.Instance.GetRngInternal(),
                 gameLogRouter);
             gridVisualizer.RenderBoard(board);
 
@@ -500,7 +500,7 @@ namespace FungusToast.Unity.UI.MycovariantDraft
                 var resolution = MycovariantEffectProcessor.ResolvePerisporeCrown(
                     playerMyco,
                     board,
-                    new System.Random(UnityEngine.Random.Range(0, int.MaxValue)),
+                    GameManager.Instance.GetRngInternal(),
                     gameLogRouter);
 
                 var animatedTileIds = resolution?.ImpactedTileIds
@@ -550,7 +550,7 @@ namespace FungusToast.Unity.UI.MycovariantDraft
             MycovariantEffectProcessor.ResolvePerisporeCrown(
                 playerMyco,
                 board,
-                new System.Random(UnityEngine.Random.Range(0, int.MaxValue)),
+                GameManager.Instance.GetRngInternal(),
                 gameLogRouter);
             gridVisualizer.RenderBoard(board);
 
@@ -603,7 +603,7 @@ namespace FungusToast.Unity.UI.MycovariantDraft
                     MycovariantEffectProcessor.ResolveMycelialBastion(
                         playerMyco,
                         board,
-                        new System.Random(UnityEngine.Random.Range(0, int.MaxValue)),
+                        GameManager.Instance.GetRngInternal(),
                         gameLogRouter
                     );
 
@@ -687,7 +687,7 @@ namespace FungusToast.Unity.UI.MycovariantDraft
                             playerMyco,
                             board,
                             remainingSelections,
-                            new System.Random(UnityEngine.Random.Range(0, int.MaxValue)),
+                            GameManager.Instance.GetRngInternal(),
                             alreadySelectedTileIds);
                     },
                     AutoPlacementButtonLabel,
@@ -749,7 +749,7 @@ namespace FungusToast.Unity.UI.MycovariantDraft
                     MycovariantEffectProcessor.ResolveSurgicalInoculationAI(
                         playerMyco,
                         board,
-                        new System.Random(UnityEngine.Random.Range(0, int.MaxValue)),
+                        GameManager.Instance.GetRngInternal(),
                         gameLogRouter
                     );
                     gridVisualizer.RenderBoard(board);
@@ -890,7 +890,7 @@ namespace FungusToast.Unity.UI.MycovariantDraft
                         playerMyco,
                         board,
                         maxSporesAllowed,
-                        new System.Random(UnityEngine.Random.Range(0, int.MaxValue)),
+                        GameManager.Instance.GetRngInternal(),
                         gameLogRouter
                     );
                     gridVisualizer.RenderBoard(board);
@@ -958,7 +958,7 @@ namespace FungusToast.Unity.UI.MycovariantDraft
                             playerMyco,
                             board,
                             remainingSelections,
-                            new System.Random(UnityEngine.Random.Range(0, int.MaxValue)),
+                            GameManager.Instance.GetRngInternal(),
                             alreadySelectedTileIds);
                     },
                     autoButtonLabel: AutoPlacementButtonLabel,
@@ -1014,7 +1014,7 @@ namespace FungusToast.Unity.UI.MycovariantDraft
                             playerMyco,
                             board,
                             bestToxin.Value.tileId,
-                            new System.Random(UnityEngine.Random.Range(0, int.MaxValue)),
+                            GameManager.Instance.GetRngInternal(),
                             gameLogRouter
                         );
                         gridVisualizer.RenderBoard(board);
@@ -1073,7 +1073,7 @@ namespace FungusToast.Unity.UI.MycovariantDraft
                                 playerMyco,
                                 board,
                                 tile.TileId,
-                                new System.Random(UnityEngine.Random.Range(0, int.MaxValue)),
+                                GameManager.Instance.GetRngInternal(),
                                 gameLogRouter
                             );
                         }

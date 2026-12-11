@@ -174,15 +174,15 @@ namespace FungusToast.Unity
                 ui.GameLogRouter);
             yield return null;
         }
+        private Dictionary<int, int> silentFailedGrowthsByPlayerId = new();
         private IEnumerator RunSilentGrowthPhase(GameBoard board)
         {
-            TurnEngine.RunGrowthPhase(board, board.Players, gameManager.GetRng(), gameManager.GameUI.GameLogRouter);
+            silentFailedGrowthsByPlayerId = TurnEngine.RunGrowthPhase(board, board.Players, gameManager.GetRng(), gameManager.GameUI.GameLogRouter);
             yield return null;
         }
         private IEnumerator RunSilentDecayPhase(GameBoard board)
         {
-            var empty = new Dictionary<int, int>();
-            TurnEngine.RunDecayPhase(board, board.Players, empty, gameManager.GetRng(), gameManager.GameUI.GameLogRouter);
+            TurnEngine.RunDecayPhase(board, board.Players, silentFailedGrowthsByPlayerId, gameManager.GetRng(), gameManager.GameUI.GameLogRouter);
             yield return null;
         }
         public IEnumerator WaitForFadeInAnimationsToComplete(GridVisualizer gv) { if (gv == null) yield break; while (gv.HasActiveAnimations) yield return null; }

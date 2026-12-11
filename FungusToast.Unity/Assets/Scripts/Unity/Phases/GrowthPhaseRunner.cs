@@ -23,7 +23,7 @@ namespace FungusToast.Unity.Phases
         private GameBoard board;
         private GridVisualizer gridVisualizer;
         private bool isRunning = false;
-        private System.Random rng = new();
+        private System.Random rng;
         private RoundContext roundContext;
         private ISimulationObserver observer;
         private SpecialEventPresentationService specialEventPresentationService;
@@ -35,10 +35,12 @@ namespace FungusToast.Unity.Phases
 
         public int CurrentCycle => phaseCycle;
 
-        public void Initialize(GameBoard board, List<Player> players, GridVisualizer gridVisualizer)
+        /// <param name="rng">The game's seeded gameplay stream; growth must draw from it so a seed replays and a resume continues it.</param>
+        public void Initialize(GameBoard board, List<Player> players, GridVisualizer gridVisualizer, System.Random rng)
         {
             runVersion++;
             this.board = board;
+            this.rng = rng;
             this.gridVisualizer = gridVisualizer;
             EnsureSoundEffectAudioSource();
             this.observer = GameManager.Instance.GameUI.GameLogRouter;

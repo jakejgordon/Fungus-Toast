@@ -78,8 +78,10 @@ namespace FungusToast.Core.Phases
 
         /// <summary>
         /// Executes a full multi-cycle growth phase, including mutation-based pre-growth effects.
+        /// Returns each player's failed growth attempts summed over every cycle, which the decay
+        /// phase needs (Mycotoxin Tracer scales with them).
         /// </summary>
-        public static void RunGrowthPhase(
+        public static Dictionary<int, int> RunGrowthPhase(
             GameBoard board,
             List<Player> players,
             Random rng,
@@ -87,10 +89,16 @@ namespace FungusToast.Core.Phases
         {
             board.OnPreGrowthPhase();
             var processor = new GrowthPhaseProcessor(board, players, rng, observer);
+            var failedGrowthsByPlayerId = new Dictionary<int, int>();
 
             for (int cycle = 0; cycle < GameBalance.TotalGrowthCycles; cycle++)
             {
-                processor.ExecuteSingleCycle(board.CurrentRoundContext);
+                var failedThisCycle = processor.ExecuteSingleCycle(board.CurrentRoundContext);
+                foreach (var entry in failedThisCycle)
+                {
+                    failedGrowthsByPlayerId.TryGetValue(entry.Key, out int total);
+                    failedGrowthsByPlayerId[entry.Key] = total + entry.Value;
+                }
             }
 
             // Fire post-growth phase event (listeners may buffer animations / effects)
@@ -101,6 +109,8 @@ namespace FungusToast.Core.Phases
 
             // Signal that all logical post-growth effects (including HRT) are complete
             board.OnPostGrowthPhaseCompleted();
+
+            return failedGrowthsByPlayerId;
         }
 
         /// <summary>

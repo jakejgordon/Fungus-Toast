@@ -1034,7 +1034,7 @@ namespace FungusToast.Unity
             persistentPoolManager = new MycovariantPoolManager();
             persistentPoolManager.InitializePool(GetInitialMycovariantPool(), rng);
 
-            mutationManager.ResetMutationPoints(players);
+            mutationManager.ResetMutationPoints(players, rng);
             initialMutationPointsAssigned = true;
 
             gridVisualizer.Initialize(Board);
@@ -1370,7 +1370,7 @@ namespace FungusToast.Unity
             gameUIManager.MutationUIManager.SetSpendPointsButtonInteractable(false);
             gameUIManager.GameLogRouter?.OnPhaseStart("Growth");
             gameUIManager.GameLogManager?.OnLogSegmentStart("GrowthPhase");
-            growthPhaseRunner.Initialize(Board, Board.Players, gridVisualizer);
+            growthPhaseRunner.Initialize(Board, Board.Players, gridVisualizer, rng);
             gridVisualizer.ClearNewlyGrownFlagsForNextGrowthPhase();
             if (!suppressIntroFeedback)
             {
@@ -1578,7 +1578,7 @@ namespace FungusToast.Unity
                 && Board.Players.All(p => p.MutationPoints <= 0))
             {
                 Debug.LogWarning("[GameManager] Round 1 started with zero mutation points for all players. Reapplying starting mutation points.");
-                mutationManager.ResetMutationPoints(Board.Players);
+                mutationManager.ResetMutationPoints(Board.Players, rng);
             }
 
             var board = Board!;

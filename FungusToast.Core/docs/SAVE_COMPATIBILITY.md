@@ -274,6 +274,7 @@ When a change introduces a new compatibility hazard or a new migration pattern:
 - link any deeper design/migration detail from the most relevant helper doc
 - keep `CAMPAIGN_HELPER.md` and other feature docs focused on their systems, with this file as the canonical compatibility reference
 
+- Engine determinism fixes (2026-12-11): runtime snapshots now keep each player's `ControlledTileIds` in live order (older snapshots stored them sorted and still load), the board enumerates cells in tile id order, Unity's growth phase and Mycovariant effects draw from the saved gameplay stream, and Putrefactive Mycotoxin draws its own roll. A save made before this change resumes fine but does not replay the turns the old build would have played; strict replay of older simulation artifacts needs their matching binary.
 - Quarantine organic-layout revision (2026-10-08): only fresh encounters use the rounded patch/direct passage. Existing saves restore their stored rot and cell masks; they are not regenerated or silently reshaped. Variant IDs remain unchanged. Old simulation artifacts must use their matching historical binary for strict replay, not the new layout binary.
 
 ### Level-8 alternate encounter (2026-10-08)

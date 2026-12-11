@@ -211,8 +211,8 @@ namespace FungusToast.Simulation.GameSimulation
                         board.CurrentRound,
                         "mutation-spending"),
                     simTracking);
-                TurnEngine.RunGrowthPhase(board, players, rng, simTracking);
-                TurnEngine.RunDecayPhase(board, players, simTracking.FailedGrowthsByPlayerId, rng, simTracking);
+                var failedGrowthsByPlayerId = TurnEngine.RunGrowthPhase(board, players, rng, simTracking);
+                TurnEngine.RunDecayPhase(board, players, failedGrowthsByPlayerId, rng, simTracking);
                 SampleQuarantine(board.CurrentRound);
 
                 foreach (var player in players)

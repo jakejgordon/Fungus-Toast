@@ -1,5 +1,20 @@
 # Fungus-Toast Worklog
 
+## Engine review fixes — 2026-12-11
+
+From the December engine review ([report](https://claude.ai/artifact/AiMSmMCukesHPsdeWVqKmP)), approved by
+Jake. Putrefactive Mycotoxin killed every adjacent enemy on every decay roll since `3bd35eaf` (July 2025)
+and rarely named a killer; it now draws its own roll against 1.6% per level and assigns the killer from that
+roll. `TurnEngine.RunGrowthPhase` returns failed growths, so simulations (and Unity fast-forward) feed Mycotoxin
+Tracer its failure bonus, which was always zero there. Determinism: Unity growth and Mycovariant effects use
+the seeded gameplay stream, `Player` lost its static unseeded `Random`, the board enumerates cells in tile id
+order, and snapshots keep `ControlledTileIds` order. `GameRulesEventSubscriber` holds boards weakly (the
+simulator never unsubscribed), and toxin conversion no longer raises `CellReclaimed`. Regression tests in
+`FungusToast.Core.Tests/Review/EngineReviewRegressionTests.cs`. `dotnet test FungusToast.sln`: Core 801,
+Simulation 313, 0 failed; 5-game 8-player smoke sim ran; Unity 6000.6.8f1 recompile 0 errors 0 warnings, Play
+Mode smoke played round 1 into round 2 (only the Editor's own search-index error and the known font warnings).
+Fungicide and Mycotoxin Tracer strength changed, so their balance numbers from before this entry are stale.
+
 ## Stages 5-8 after the Anabolic payout cap — 2026-12-11
 
 On `efe9f883`, 100 games, seed 20260327, read with `analyze_balance.py`: Stages 5-8 69.5/43/44/31%, all

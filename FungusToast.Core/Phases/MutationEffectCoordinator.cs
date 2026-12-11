@@ -64,8 +64,9 @@ namespace FungusToast.Core.Phases
                 return DeathCalculationResult.Death(totalChance, DeathReason.Rot);
             }
 
-            // Putrefactive Mycotoxin kill check (resolved only if base death fails)
-            if (FungicideMutationProcessor.CheckPutrefactiveMycotoxin(cell, board, allPlayers, roll, out float pmChance, out int? killerPlayerId, out int? attackerTileId, rng, observer))
+            // Putrefactive Mycotoxin kill check (resolved only if base death fails). It draws its own
+            // roll: reusing the decay roll would make it conditional on that roll having missed.
+            if (FungicideMutationProcessor.CheckPutrefactiveMycotoxin(cell, board, allPlayers, roll: null, out float pmChance, out int? killerPlayerId, out int? attackerTileId, rng, observer))
             {
                 return DeathCalculationResult.Death(pmChance, DeathReason.PutrefactiveMycotoxin, killerPlayerId, attackerTileId);
             }

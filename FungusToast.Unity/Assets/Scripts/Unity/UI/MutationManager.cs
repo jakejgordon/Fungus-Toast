@@ -3,6 +3,7 @@ using UnityEngine;
 using FungusToast.Core.Mutations;
 using FungusToast.Core.Players;
 using FungusToast.Core.Config;
+using FungusToast.Core.Common;
 
 namespace FungusToast.Unity.UI
 {
@@ -24,11 +25,12 @@ namespace FungusToast.Unity.UI
 
         public IReadOnlyCollection<Mutation> GetAllMutations() => allMutations.Values;
 
-        public void ResetMutationPoints(List<Player> players)
+        public void ResetMutationPoints(List<Player> players, System.Random rng)
         {
+            var randomSource = new SystemRandomSource(rng);
             foreach (var player in players)
             {
-                int bonus = player.GetBonusMutationPoints();
+                int bonus = player.GetBonusMutationPoints(randomSource);
                 player.MutationPoints = GameBalance.StartingMutationPoints + bonus;
             }
         }

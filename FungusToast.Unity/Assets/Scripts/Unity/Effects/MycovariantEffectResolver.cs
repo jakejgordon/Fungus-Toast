@@ -209,7 +209,7 @@ namespace FungusToast.Unity.Effects
                     mycovariant.ApplyEffect?.Invoke(
                         playerMyco,
                         gameManager.Board,
-                        new System.Random(UnityEngine.Random.Range(0, int.MaxValue)),
+                        GameManager.Instance.GetRngInternal(),
                         gameManager.GameUI.GameLogRouter);
 
                     gridVisualizer?.RenderBoard(gameManager.Board);

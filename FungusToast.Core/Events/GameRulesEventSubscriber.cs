@@ -8,8 +8,8 @@ using FungusToast.Core.Mycovariants;
 using FungusToast.Core.Phases;
 using FungusToast.Core.Players;
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace FungusToast.Core.Events
 {
@@ -72,9 +72,11 @@ namespace FungusToast.Core.Events
         /// <summary>
         /// Process-wide because subscription bookkeeping outlives any single caller. A test host
         /// drives independent boards in parallel even though the game never does, so this must be
-        /// concurrent: a torn map here surfaces as an unrelated simulation test failing.
+        /// thread-safe: a torn map here surfaces as an unrelated simulation test failing. It holds
+        /// boards weakly, so a finished board that nobody unsubscribes (the simulation runner) is
+        /// still collected instead of living for the whole process.
         /// </summary>
-        private static readonly ConcurrentDictionary<GameBoard, SubscriptionSet> subscriptionsByBoard = new();
+        private static readonly ConditionalWeakTable<GameBoard, SubscriptionSet> subscriptionsByBoard = new();
 
         /// <summary>
         /// Subscribes all mutation-related rule handlers to board events.
@@ -220,7 +222,7 @@ namespace FungusToast.Core.Events
                 toxinPlacedHandler,
                 toxinExpiredHandler);
 
-            subscriptionsByBoard[board] = subscriptions;
+            subscriptionsByBoard.AddOrUpdate(board, subscriptions);
 
             // TODO: Add additional event-driven rule subscriptions here.
             // e.g., Necrosporulation, Sporocidal Bloom, Creeping Mold, etc.
@@ -228,7 +230,9 @@ namespace FungusToast.Core.Events
 
         public static void UnsubscribeAll(GameBoard board)
         {
-            if (board == null || !subscriptionsByBoard.TryRemove(board, out var subscriptions))
+            if (board == null
+                || !subscriptionsByBoard.TryGetValue(board, out var subscriptions)
+                || !subscriptionsByBoard.Remove(board))
             {
                 return;
             }

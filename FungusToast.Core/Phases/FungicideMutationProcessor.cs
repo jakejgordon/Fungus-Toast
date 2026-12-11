@@ -25,7 +25,7 @@ namespace FungusToast.Core.Phases
             FungalCell target,
             GameBoard board,
             List<Player> players,
-            double roll,
+            double? roll,
             out float chance,
             out int? killerPlayerId,
             out int? attackerTileId,
@@ -35,7 +35,6 @@ namespace FungusToast.Core.Phases
             chance = 0f;
             killerPlayerId = null;
             attackerTileId = null;
-            var playersById = players.ToDictionary(p => p.PlayerId);
 
             // Build list of (playerId, effect, tileId) tuples for each orthogonally adjacent enemy with effect > 0
             var effects = new List<(int playerId, float effect, int tileId)>();
@@ -47,7 +46,8 @@ namespace FungusToast.Core.Phases
                 if (neighbor.OwnerPlayerId == target.OwnerPlayerId) continue;
                 if (!neighbor.OwnerPlayerId.HasValue) continue;
 
-                if (!playersById.TryGetValue(neighbor.OwnerPlayerId.Value, out var enemy)) continue;
+                var enemy = FindPlayer(players, neighbor.OwnerPlayerId.Value);
+                if (enemy == null) continue;
 
                 float baseEffect = enemy.GetMutationEffect(MutationType.AdjacentFungicide);
                 
@@ -65,7 +65,8 @@ namespace FungusToast.Core.Phases
 
             foreach (var marker in board.GetActiveChemobeacons())
             {
-                if (!playersById.TryGetValue(marker.PlayerId, out var beaconOwner)) continue;
+                var beaconOwner = FindPlayer(players, marker.PlayerId);
+                if (beaconOwner == null) continue;
                 if (beaconOwner.PlayerId == target.OwnerPlayerId) continue;
                 if (!IsPutrefactiveBeaconAuraActive(beaconOwner, target, marker, board)) continue;
 
@@ -95,25 +96,49 @@ namespace FungusToast.Core.Phases
             if (chance <= 0f)
                 return false;
 
-            // Proportional interval assignment for fairness:
-            // Each player's effect contributes to a "slice" of the total chance.
+            // The toxin rolls on its own: a caller that has no roll lets this method draw one, and only
+            // when an attacker is in range, so cells with no toxin exposure consume no randomness.
+            double toxinRoll = roll ?? rng.NextDouble();
+            if (toxinRoll >= chance)
+                return false;
+
+            // Proportional interval assignment for fairness: each attacker owns a slice of the summed
+            // effects. Scale the roll onto the unreduced total so a resistance reduction keeps the split.
+            float summedEffects = 0f;
+            foreach (var effect in effects)
+                summedEffects += effect.effect;
+            double sliceRoll = toxinRoll * (summedEffects / chance);
             float runningTotal = 0f;
             foreach (var (playerId, effect, tileId) in effects)
             {
-                float start = runningTotal;
-                float end = runningTotal + effect;
-
-                // The roll is in [0, chance). If it falls within this player's slice, they get the kill.
-                if (roll < end)
+                runningTotal += effect;
+                if (sliceRoll < runningTotal)
                 {
                     killerPlayerId = playerId;
                     attackerTileId = tileId;
                     break;
                 }
-                runningTotal = end;
+            }
+
+            if (!killerPlayerId.HasValue && effects.Count > 0)
+            {
+                // Floating-point edge: the scaled roll can land on the very top of the last slice.
+                killerPlayerId = effects[effects.Count - 1].playerId;
+                attackerTileId = effects[effects.Count - 1].tileId;
             }
 
             return true;
+        }
+
+        private static Player? FindPlayer(List<Player> players, int playerId)
+        {
+            foreach (var player in players)
+            {
+                if (player.PlayerId == playerId)
+                    return player;
+            }
+
+            return null;
         }
 
         private static bool IsPutrefactiveBeaconAuraActive(

@@ -165,7 +165,9 @@ public static class RoundStartRuntimeSnapshotFactory
             BaseMutationPointIncome = player.GetBaseMutationPointIncome(),
             StartingTileId = player.StartingTileId,
             MutationStrategyName = player.MutationStrategy?.StrategyName,
-            ControlledTileIds = player.ControlledTileIds.OrderBy(id => id).ToList(),
+            // Keep the live order: growth shuffles each player's cells from this list, so a sorted
+            // copy would hand a resumed game's random draws to different cells.
+            ControlledTileIds = player.ControlledTileIds.ToList(),
             Mutations = player.PlayerMutations.Values
                 .OrderBy(mutation => mutation.MutationId)
                 .Select(mutation => new PlayerMutationSnapshot
@@ -280,7 +282,7 @@ public static class RoundStartRuntimeSnapshotFactory
             player.SetStartingTile(snapshot.StartingTileId.Value);
         }
 
-        foreach (var tileId in snapshot.ControlledTileIds.OrderBy(id => id))
+        foreach (var tileId in snapshot.ControlledTileIds)
         {
             player.AddControlledTile(tileId);
         }
