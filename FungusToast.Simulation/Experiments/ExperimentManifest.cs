@@ -1,4 +1,5 @@
 using FungusToast.Core.AI;
+using FungusToast.Core.Board;
 using FungusToast.Simulation.Models;
 using System.Text.Json.Serialization;
 
@@ -111,6 +112,13 @@ public sealed record ExperimentCondition
     public required ExperimentSystems Systems { get; init; }
     public required ExperimentPositioning Positioning { get; init; }
     public required SlotAssignmentPolicy SlotAssignmentPolicy { get; init; }
+
+    /// <summary>
+    /// A campaign stage whose lineup, seats, starts, molds and drafted Adaptations are drawn per
+    /// game. Serialized only when set, so earlier manifests keep their fingerprints.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CampaignEncounterSpec? CampaignEncounter { get; init; }
 }
 
 public sealed class ExperimentBoard
@@ -165,6 +173,9 @@ public sealed class ExperimentSystems
     public required bool NutrientPatchesEnabled { get; init; }
     public required bool MycovariantDraftEnabled { get; init; }
     public bool StartingAdaptationsEnabled { get; init; } = true;
+    /// <summary>Starting nutrient patch types allowed; null allows every type. Omitted when null.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<NutrientPatchType>? AllowedNutrientPatchTypes { get; init; }
     public IReadOnlyList<PlayerStartingAdaptations> StartingAdaptations { get; init; } = Array.Empty<PlayerStartingAdaptations>();
 }
 

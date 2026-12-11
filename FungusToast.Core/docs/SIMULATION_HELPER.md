@@ -389,32 +389,36 @@ silently claim coverage it lacks.
 
 Important reporting rule: the harness summary is still not the final source of truth. Use it to monitor the run, then read the exported artifacts before making a campaign tuning call.
 
-Important behavior: the harness now applies the campaign player's starting Adaptations automatically.
-For the safe proxy (`TST_CampaignPlayer_SafeBaseline`), slot 0 receives `X - 1` starting adaptations when simulating campaign level `X`, because the player would normally have earned one adaptation after each previous campaign win.
+Important behavior: since 2026-12-10 the harness simulates a fresh campaign run per game, the way
+Unity sets up a Training-start player. It writes a campaign encounter file
+(`TEMP/campaign-balance/<tag>.encounter.json`, schema `fungus-toast.campaign-encounter.v1`) and the
+board's blocked tiles, and passes them as `--campaign-encounter` and `--blocked-tiles-file`.
+`CampaignEncounterSetupProvider` then resolves each game from streams derived from its seed:
 
-The simulator also always grants every AI slot its mold-matched starting
-Adaptation (`MoldCatalog` index equals player slot), before starting-spore
-placement. Explicit `--starting-adaptations` values are additions, not
-replacements. This ensures starting effects such as Centripetal Germination are
-represented and matches Unity's default mold-icon assignment.
+- **Lineup:** a pooled stage draws its AIs with Unity's run-seed formula
+  (`CampaignController.BuildResolvedAiStrategyNames`), so every lineup the pool can field appears.
+  The proxy is always player 0 and keeps that seat; starting spores are placed in shuffled order.
+- **Start:** the human start comes from the stage's authored pool, or else from the Training window of
+  `CampaignBoardStartingPositionCatalog`, with the same minimum-edge-distance rule Unity applies.
+- **Mold:** the proxy's mold is drawn uniformly; the AIs take the remaining molds in ascending order
+  (`PlayerMoldAssignmentService`).
+- **Adaptations:** on stage index X the proxy has X drafted Adaptations (one per earlier win), each
+  picked uniformly from 3 offers drawn from `CampaignDraftEligibility` with no Moldiness unlocks.
+- **Board:** the baked mask, Stage 5's introductory rot, central rot variants and each stage's allowed
+  nutrient patch types (`--allowed-nutrient-patch-types`) are all applied.
+
+`--campaign-encounter` rejects options that would override what it resolves (explicit names, starting
+Adaptations, starts, per-game lineups). Numbers from runs before 2026-12-10 used one fixed lineup, start,
+mold and Adaptation set per stage and an unmasked board, and are not comparable.
+
+The simulator also always grants every player its mold-matched starting
+Adaptation before starting-spore placement. Explicit `--starting-adaptations` values are additions, not
+replacements.
 
 Use `--no-starting-adaptations` for controlled experiments that intentionally
 require empty starting loadouts. It suppresses both the mold-matched baselines
 and explicit `--starting-adaptations`; the resolved artifact records the toggle
 and each player's realized empty loadout.
-
-Implementation detail: this is currently deterministic, not random.
-The harness uses the canonical prefix `adaptation_1..adaptation_(X-1)` as a stand-in for an accumulated campaign run.
-So the current simulation rule is **not** "X-1 random adaptations"; it is "the first X-1 canonical campaign-player adaptations."
-
-Concrete examples:
-- Campaign0 gives the proxy its mold-matched starting Adaptation only
-- Campaign1 gives the proxy its mold-matched starting Adaptation only
-- Campaign2 adds `adaptation_1` to its mold-matched starting Adaptation
-- Campaign4 adds `adaptation_1,adaptation_2,adaptation_3`
-- Campaign5 adds `adaptation_1,adaptation_2,adaptation_3,adaptation_4`
-
-If you are comparing results against older notes, check whether those runs predate this change; old numbers may be harsher because the proxy was missing its intended starting adaptations.
 
 ## Running Simulations
 

@@ -18,7 +18,11 @@ public static class ResolvedExperimentReplayRunner
             .OrderBy(strategy => strategy.LineupOrder)
             .Select(strategy => strategy.StrategyName)
             .ToList();
-        var strategies = AIRoster.GetStrategiesByName(source.Condition.Strategies.StrategySet, strategyNames, out var missingNames);
+        var encounter = source.Condition.CampaignEncounter;
+        List<string> missingNames = new();
+        var strategies = encounter != null
+            ? FungusToast.Simulation.Campaign.CampaignEncounterSetupProvider.GetPanel(encounter, source.Condition.Strategies.StrategySet)
+            : AIRoster.GetStrategiesByName(source.Condition.Strategies.StrategySet, strategyNames, out missingNames);
         if (missingNames.Count > 0)
             throw new InvalidOperationException($"Replay strategies are unavailable: {string.Join(", ", missingNames)}.");
 
@@ -90,7 +94,11 @@ public static class ResolvedExperimentReplayRunner
                 preferredStartingPositionPoolsByPlayerId: preferredPools.Count > 0 ? preferredPools : null,
                 runtimeBudgetSeconds: source.RuntimeBudgetSeconds,
                 enableStartingAdaptations: source.Condition.Systems.StartingAdaptationsEnabled,
-                strategyStartingSporeEdgeOffsetOverrides: strategyEdgeOffsetOverrides);
+                strategyStartingSporeEdgeOffsetOverrides: strategyEdgeOffsetOverrides,
+                perGameSetupProvider: encounter != null
+                    ? FungusToast.Simulation.Campaign.CampaignEncounterSetupProvider.Create(encounter, source.Condition.Strategies.StrategySet)
+                    : null,
+                allowedNutrientPatchTypes: source.Condition.Systems.AllowedNutrientPatchTypes);
         }
         catch (Exception exception)
         {
@@ -122,7 +130,7 @@ public static class ResolvedExperimentReplayRunner
             throw new InvalidOperationException($"Replay game count must be between 1 and {ExperimentManifest.MaximumExploratoryGamesPerCondition}.");
         if (source.Randomness.GameSeedSchedule.Count != source.Sampling.GamesRequested)
             throw new InvalidOperationException("Resolved game seed schedule count does not match games requested.");
-        if (source.SelectedLineup.Count != source.Condition.PlayerCount)
+        if (source.Condition.CampaignEncounter == null && source.SelectedLineup.Count != source.Condition.PlayerCount)
             throw new InvalidOperationException("Resolved lineup count does not match player count.");
 
         ExperimentManifestValidator.ValidateAndThrow(new ExperimentManifest

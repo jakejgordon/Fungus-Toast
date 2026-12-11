@@ -1,4 +1,5 @@
 using FungusToast.Core.AI;
+using FungusToast.Core.Board;
 using FungusToast.Core.Config;
 using FungusToast.Core.Death;
 using FungusToast.Simulation.GameSimulation;
@@ -88,8 +89,12 @@ namespace FungusToast.Simulation.Analysis
             Func<int, int, List<IMutationSpendingStrategy>>? perGameLineupSelector = null,
             bool enableIntroductoryRot = false,
             bool enableQuarantineRot = false,
-            bool enableCentralRot = false)
+            bool enableCentralRot = false,
+            Func<int, int, PerGameSetup>? perGameSetupProvider = null,
+            IReadOnlyCollection<NutrientPatchType>? allowedNutrientPatchTypes = null)
         {
+            if (perGameSetupProvider != null && perGameLineupSelector != null)
+                throw new ArgumentException("A per-game setup provider already chooses the lineup; do not also pass a lineup selector.");
             if (gameSeedSchedule != null && gameSeedSchedule.Count != gamesToPlay)
                 throw new ArgumentException("Game seed schedule count must match gamesToPlay.", nameof(gameSeedSchedule));
 
@@ -128,9 +133,13 @@ namespace FungusToast.Simulation.Analysis
                 // Without a selector the lineup is the whole strategy list, which is the historical
                 // behaviour and is right when the panel is the table. A panel larger than the table
                 // needs a lineup drawn per game, or every game measures the same few strategies.
-                var lineup = perGameLineupSelector?.Invoke(i, gameSeed) ?? strategies;
-                var assigned = BuildAssignedStrategies(lineup, i, slotAssignmentPolicy);
-                var preferredPositionsByPlayerId = SelectPreferredStartingPositions(preferredStartingPositionPoolsByPlayerId, gameSeed);
+                var setup = perGameSetupProvider?.Invoke(i, gameSeed);
+                var lineup = setup?.Lineup ?? perGameLineupSelector?.Invoke(i, gameSeed) ?? strategies;
+                // A per-game setup has already placed every strategy in its seat.
+                var assigned = setup != null ? lineup : BuildAssignedStrategies(lineup, i, slotAssignmentPolicy);
+                var preferredPositionsByPlayerId = setup != null
+                    ? setup.PreferredPositionsByPlayerId
+                    : SelectPreferredStartingPositions(preferredStartingPositionPoolsByPlayerId, gameSeed);
 
                 var result = GameSimulator.RunSimulation(
                     assigned,
@@ -141,18 +150,22 @@ namespace FungusToast.Simulation.Analysis
                     context: context,
                     boardWidth: boardWidth,
                     boardHeight: boardHeight,
-                    shuffleStartingSpores: slotAssignmentPolicy != SlotAssignmentPolicy.Fixed,
+                    shuffleStartingSpores: setup?.ShuffleStartingSpores ?? slotAssignmentPolicy != SlotAssignmentPolicy.Fixed,
                     enableNutrientPatches: enableNutrientPatches,
                     enableMycovariantDraft: enableMycovariantDraft,
                     permanentlyBlockedTileIds: permanentlyBlockedTileIds,
                     startingPositionOverride: startingPositionOverride,
-                    startingAdaptationIds: startingAdaptationIds,
+                    startingAdaptationIds: setup?.StartingAdaptationIds ?? startingAdaptationIds,
                     preferredPositionsByPlayerId: preferredPositionsByPlayerId,
                     enableStartingAdaptations: enableStartingAdaptations,
                     strategyStartingSporeEdgeOffsetOverrides: strategyStartingSporeEdgeOffsetOverrides,
                     enableIntroductoryRot: enableIntroductoryRot,
                     enableCentralRot: enableCentralRot,
-                    enableQuarantineRot: enableQuarantineRot
+                    enableQuarantineRot: enableQuarantineRot,
+                    moldIndexBySlot: setup?.MoldIndexBySlot,
+                    enforceMinimumPlayableEdgeDistanceForPreferredPositions: setup?.EnforceMinimumPlayableEdgeDistanceForPreferredPositions ?? false,
+                    ignoreMinimumPlayableEdgeDistancePlayerIds: setup?.IgnoreMinimumPlayableEdgeDistancePlayerIds,
+                    allowedNutrientPatchTypes: allowedNutrientPatchTypes
                 );
 
                 results.Add(result);

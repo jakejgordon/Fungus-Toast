@@ -1,8 +1,10 @@
 ﻿using FungusToast.Core.AI;
+using FungusToast.Core.Board;
 using FungusToast.Core.Config;
 using FungusToast.Core.Mutations;
 using FungusToast.Simulation.Analysis;
 using FungusToast.Simulation.Calibration;
+using FungusToast.Simulation.Campaign;
 using FungusToast.Simulation.Candidates;
 using FungusToast.Simulation.Experiments;
 using FungusToast.Simulation.Export;
@@ -399,7 +401,9 @@ namespace FungusToast.Simulation
             var filteredStrategyPool = AIRoster.GetStrategiesByFilter(config.StrategySet, config.StrategyFilter);
             // A per-game-lineup run measures a panel, so the panel is kept whole rather than being
             // truncated to the table: the lineup is drawn per game from everything available.
-            var strategies = config.ExplicitStrategyNames is { Count: > 0 }
+            var strategies = config.CampaignEncounter != null
+                ? CampaignEncounterSetupProvider.GetPanel(config.CampaignEncounter, config.StrategySet)
+                : config.ExplicitStrategyNames is { Count: > 0 }
                 ? AIRoster.GetStrategiesByName(config.StrategySet, config.ExplicitStrategyNames, out _)
                 : config.UsePerGameLineups
                     ? filteredStrategyPool
@@ -415,7 +419,10 @@ namespace FungusToast.Simulation
             var perGameLineupSelector = config.UsePerGameLineups
                 ? PerGameLineupSelector.Create(strategies, config.NumberOfPlayers)
                 : null;
-            var playersPerGame = config.UsePerGameLineups ? config.NumberOfPlayers : strategies.Count;
+            var perGameSetupProvider = config.CampaignEncounter != null
+                ? CampaignEncounterSetupProvider.Create(config.CampaignEncounter, config.StrategySet)
+                : null;
+            var playersPerGame = config.UsePerGameLineups || perGameSetupProvider != null ? config.NumberOfPlayers : strategies.Count;
             var runMetadata = BuildRunMetadata(
                 config,
                 inputManifest,
@@ -451,7 +458,9 @@ namespace FungusToast.Simulation
                     runtimeBudgetSeconds: config.RuntimeBudgetSeconds,
                     enableStartingAdaptations: config.EnableStartingAdaptations,
                     strategyStartingSporeEdgeOffsetOverrides: config.StrategyStartingSporeEdgeOffsetOverrides,
-                    perGameLineupSelector: perGameLineupSelector));
+                    perGameLineupSelector: perGameLineupSelector,
+                    perGameSetupProvider: perGameSetupProvider,
+                    allowedNutrientPatchTypes: config.AllowedNutrientPatchTypes));
         }
 
         private static void RunStratifiedBatch(SimulationConfig config, ExperimentManifest inputManifest)
@@ -807,6 +816,7 @@ namespace FungusToast.Simulation
                         CentralRotEnabled = config.EnableCentralRot,
                         MycovariantDraftEnabled = config.EnableMycovariantDraft,
                         StartingAdaptationsEnabled = config.EnableStartingAdaptations,
+                        AllowedNutrientPatchTypes = config.AllowedNutrientPatchTypes,
                         StartingAdaptations = config.StartingAdaptationIds?
                             .Select((ids, slot) => new PlayerStartingAdaptations
                             {
@@ -841,7 +851,8 @@ namespace FungusToast.Simulation
                             })
                             .ToList() ?? new List<StrategyStartingSporeEdgeOffsetOverride>()
                     },
-                    SlotAssignmentPolicy = config.SlotAssignmentPolicy
+                    SlotAssignmentPolicy = config.SlotAssignmentPolicy,
+                    CampaignEncounter = config.CampaignEncounter
                 });
             }
 
@@ -1412,7 +1423,67 @@ namespace FungusToast.Simulation
                             i++;
                         }
                         break;
+                    case "--campaign-encounter":
+                        if (i + 1 < args.Length)
+                        {
+                            try
+                            {
+                                config.CampaignEncounter = CampaignEncounterSpec.Load(args[i + 1]);
+                            }
+                            catch (Exception exception) when (exception is IOException or InvalidOperationException or System.Text.Json.JsonException or UnauthorizedAccessException)
+                            {
+                                Console.WriteLine($"Invalid --campaign-encounter value: {args[i + 1]} ({exception.Message})");
+                                return null;
+                            }
+
+                            i++;
+                        }
+                        break;
+                    case "--allowed-nutrient-patch-types":
+                        if (i + 1 < args.Length)
+                        {
+                            var types = ParseCsvIntegers(args[i + 1]);
+                            if (types.Count == 0 || types.Any(type => !Enum.IsDefined(typeof(NutrientPatchType), type)))
+                            {
+                                Console.WriteLine($"Invalid --allowed-nutrient-patch-types value: {args[i + 1]} (expected numeric NutrientPatchType values, e.g. 1,2)");
+                                return null;
+                            }
+
+                            config.AllowedNutrientPatchTypes = types.Select(type => (NutrientPatchType)type).OrderBy(type => type).ToList();
+                            i++;
+                        }
+                        break;
                 }
+            }
+
+            if (config.CampaignEncounter != null)
+            {
+                var conflicts = new List<string>();
+                if (config.IsBatchMode) conflicts.Add("batch lists");
+                if (config.ExplicitStrategyNames is { Count: > 0 }) conflicts.Add("--strategy-names");
+                if (config.StartingAdaptationIds is { Count: > 0 }) conflicts.Add("--starting-adaptations");
+                if (config.StartingPositionOverride is { Count: > 0 }) conflicts.Add("--starting-positions");
+                if (config.PreferredStartingPositionPoolsByPlayerId is { Count: > 0 }) conflicts.Add("--preferred-starting-position-pools");
+                if (config.UsePerGameLineups) conflicts.Add("--per-game-lineups");
+                if (config.EnableQuarantineRot) conflicts.Add("--quarantine-rot");
+                if (config.StrategySet != StrategySetEnum.Campaign) conflicts.Add("a strategy set other than Campaign");
+                if (conflicts.Count > 0)
+                {
+                    Console.WriteLine($"--campaign-encounter sets the lineup, Adaptations and starts per game; it cannot be combined with {string.Join(", ", conflicts)}.");
+                    return null;
+                }
+
+                try
+                {
+                    CampaignEncounterSetupProvider.Validate(config.CampaignEncounter, config.StrategySet);
+                }
+                catch (ArgumentException exception)
+                {
+                    Console.WriteLine($"Invalid campaign encounter: {exception.Message}");
+                    return null;
+                }
+
+                config.NumberOfPlayers = CampaignEncounterSetupProvider.GetPlayerCount(config.CampaignEncounter);
             }
 
             if (config.NumberOfPlayers > MaxSupportedPlayers)
@@ -1575,6 +1646,8 @@ namespace FungusToast.Simulation
             Console.WriteLine("  --starting-adaptations   Per-slot adaptation IDs; pipe-delimited slots, comma-delimited IDs (e.g. \"|adaptation_3,adaptation_4||adaptation_1\")");
             Console.WriteLine("  --strategy-start-offset-overrides Override strategy-owned starting-spore edge offsets (e.g. \"StrategyA=0,StrategyB=-3\")");
             Console.WriteLine("  --blocked-tiles-file     Text file with permanently blocked tile ids for shaped boards");
+            Console.WriteLine("  --campaign-encounter     JSON stage spec; draws a fresh campaign run (lineup, seats, starts, mold, drafted Adaptations) per game");
+            Console.WriteLine("  --allowed-nutrient-patch-types <csv>  Starting nutrient patch types to allow (1=Adaptogen, 2=Sporemeal, 3=Hypervariation)");
             Console.WriteLine("  --rotate-slots           Rotate strategy-to-player slot assignment each game");
             Console.WriteLine("  --fixed-slots            Keep strategy-to-player slot assignment fixed (default)");
             Console.WriteLine("  --help                   Show this help message");
@@ -1651,6 +1724,10 @@ namespace FungusToast.Simulation
             public Dictionary<int, IReadOnlyList<(int x, int y)>>? PreferredStartingPositionPoolsByPlayerId { get; set; }
             public Dictionary<string, int>? StrategyStartingSporeEdgeOffsetOverrides { get; set; }
             public IReadOnlyCollection<int>? PermanentlyBlockedTileIds { get; set; }
+            /// <summary>Per-game campaign runs for one stage; see CampaignEncounterSetupProvider.</summary>
+            public CampaignEncounterSpec? CampaignEncounter { get; set; }
+            /// <summary>Starting nutrient patch types to allow; null allows every type.</summary>
+            public IReadOnlyList<NutrientPatchType>? AllowedNutrientPatchTypes { get; set; }
 
             public bool IsBatchMode =>
                 (PlayerCounts != null && PlayerCounts.Count > 0) ||

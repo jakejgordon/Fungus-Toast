@@ -1,5 +1,33 @@
 # Fungus-Toast Worklog
 
+## Campaign harness simulates real runs; extra draft fixed — 2026-12-10
+
+Branch `audit/simulation-engine`, from the simulation audit Jake approved. The campaign harness used
+one fixed lineup, seat, start, mold and Adaptation set per stage on an unmasked board, so its numbers
+measured one seat, not the stage. `scripts/run_campaign_balance.py` now writes a campaign encounter
+file and the baked mask, and `--campaign-encounter` (`CampaignEncounterSetupProvider`) resolves each
+game the way Unity does for a Training start: pooled lineup from the run seed, catalog or authored
+human start with the edge rule, random proxy mold with AIs on the rest, X drafted Adaptations on stage
+index X, introductory rot, central rot and allowed nutrient patch types. Details in
+[SIMULATION_HELPER.md](../FungusToast.Core/docs/SIMULATION_HELPER.md#campaign-balance-harness-note).
+
+`GameSimulator` also ran one Mycovariant draft too many in games that ended on a draft round (13% of
+a Stage 3 sample). It now checks the endgame countdown before the draft, as Unity's
+`OnRoundComplete` does. This affects every draft-enabled simulation.
+
+Honest baseline, 100 games per stage, seed 20260327, read from `players.parquet`: Stage 1 100%,
+Stage 2 100%, Stage 3 98%, Stage 4 80%, Stage 5 59% (all inside their bands), Stage 6 81% (band
+35-55%), Stage 7 79% (band 25-45%). The old harness had Stage 4 at 100% and Stage 5 at 86%; Stages 4-5
+are not too easy, Stages 6-7 are. Table in
+[CAMPAIGN_HELPER.md](../FungusToast.Core/docs/CAMPAIGN_HELPER.md#safe-proxy-validation-targets).
+
+Found, not fixed (waiting on Jake): the starting-position catalog predates the 3-tile edge rule, so on
+Stages 1-3 the real game moves the human to the board center and pushes the AIs to the rim.
+
+Verified 2026-12-10: `dotnet test FungusToast.sln` (Core 784, Simulation 310, 0 failed); the new
+draft-timing test fails against the old order; `tools/validate_campaign_variants.py` passes; a
+4-game Rotten Heart run completes with central rot.
+
 ## Stages 2-3 retuned; deferred reward text fixed — 2026-12-10
 
 Jake approved slight tuning. The Medium Beacon AIs were the Stage 3 wall: 50-game screens put the

@@ -1,4 +1,5 @@
 using FungusToast.Core.AI;
+using FungusToast.Core.Board;
 using FungusToast.Core.Config;
 using FungusToast.Core.Mycovariants;
 using FungusToast.Simulation.Export;
@@ -33,14 +34,16 @@ namespace FungusToast.Simulation
             Func<int, int, List<IMutationSpendingStrategy>>? perGameLineupSelector = null,
             bool enableIntroductoryRot = false,
             bool enableQuarantineRot = false,
-            bool enableCentralRot = false)
+            bool enableCentralRot = false,
+            Func<int, int, PerGameSetup>? perGameSetupProvider = null,
+            IReadOnlyCollection<NutrientPatchType>? allowedNutrientPatchTypes = null)
         {
             // Use TestingStrategies as default if none provided
             strategies ??= AIRoster.TestingStrategies;
 
             var effectiveSeed = baseSeed ?? 0;
 
-            Console.WriteLine(perGameLineupSelector == null
+            Console.WriteLine(perGameLineupSelector == null && perGameSetupProvider == null
                 ? $"Running simulation with {strategies.Count} players for {numberOfGames} games each...\n"
                 : $"Running simulation with {numberOfPlayers} players drawn per game from a panel of {strategies.Count}, for {numberOfGames} games...\n");
             Console.WriteLine($"Strategy Set: {strategySet} | Base Seed: {effectiveSeed} | Slot Policy: {slotAssignmentPolicy} | Introductory Rot: {(enableIntroductoryRot ? "On" : "Off")} | Nutrients: {(enableNutrientPatches ? "On" : "Off")} | Mycovariants: {(enableMycovariantDraft ? "On" : "Off")} | Starting Adaptations: {(enableStartingAdaptations ? "On" : "Off")} | StartOverride: {(startingPositionOverride is { Count: > 0 } ? "On" : "Off")}\n");
@@ -67,7 +70,9 @@ namespace FungusToast.Simulation
                 perGameLineupSelector: perGameLineupSelector,
                 enableIntroductoryRot: enableIntroductoryRot,
                 enableCentralRot: enableCentralRot,
-                    enableQuarantineRot: enableQuarantineRot);
+                enableQuarantineRot: enableQuarantineRot,
+                perGameSetupProvider: perGameSetupProvider,
+                allowedNutrientPatchTypes: allowedNutrientPatchTypes);
 
             PrintParityInvariantSummary(results.GameResults);
 

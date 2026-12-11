@@ -117,6 +117,43 @@ public static partial class ExperimentManifestValidator
         ValidateStrategies(condition, path, errors);
         ValidateSystems(condition, path, errors);
         ValidatePositioning(condition, blocked, path, errors);
+        ValidateCampaignEncounter(condition, path, errors);
+    }
+
+    private static void ValidateCampaignEncounter(ExperimentCondition condition, string path, ICollection<string> errors)
+    {
+        var encounter = condition.CampaignEncounter;
+        var allowedTypes = condition.Systems?.AllowedNutrientPatchTypes;
+        if (allowedTypes != null)
+        {
+            if (allowedTypes.Count == 0) errors.Add($"{path}.systems.allowedNutrientPatchTypes must be omitted rather than empty.");
+            if (allowedTypes.Any(type => !Enum.IsDefined(typeof(FungusToast.Core.Board.NutrientPatchType), type)))
+                errors.Add($"{path}.systems.allowedNutrientPatchTypes contains an unknown type.");
+            ValidateUniqueValues(allowedTypes, $"{path}.systems.allowedNutrientPatchTypes", errors);
+        }
+
+        if (encounter == null) return;
+        if (!string.Equals(encounter.SchemaVersion, CampaignEncounterSpec.CurrentSchemaVersion, StringComparison.Ordinal))
+            errors.Add($"{path}.campaignEncounter.schemaVersion must be '{CampaignEncounterSpec.CurrentSchemaVersion}'.");
+        if (condition.Strategies?.StrategySet != StrategySetEnum.Campaign)
+            errors.Add($"{path}.campaignEncounter requires the Campaign strategy set.");
+        if (condition.Strategies?.ExplicitStrategyNames is { Count: > 0 })
+            errors.Add($"{path}.campaignEncounter resolves the lineup per game; explicitStrategyNames must be empty.");
+        if (condition.Systems?.StartingAdaptations is { Count: > 0 })
+            errors.Add($"{path}.campaignEncounter resolves Adaptations per game; systems.startingAdaptations must be empty.");
+        if (condition.Positioning?.ExactStartingPositions is { Count: > 0 } || condition.Positioning?.PreferredPositionPools is { Count: > 0 })
+            errors.Add($"{path}.campaignEncounter resolves starts per game; positioning must not set starts.");
+        try
+        {
+            FungusToast.Simulation.Campaign.CampaignEncounterSetupProvider.Validate(encounter, StrategySetEnum.Campaign);
+            int expectedPlayers = FungusToast.Simulation.Campaign.CampaignEncounterSetupProvider.GetPlayerCount(encounter);
+            if (condition.PlayerCount != expectedPlayers)
+                errors.Add($"{path}.playerCount must be {expectedPlayers} for this campaign encounter.");
+        }
+        catch (ArgumentException exception)
+        {
+            errors.Add($"{path}.campaignEncounter is invalid: {exception.Message}");
+        }
     }
 
     private static void ValidateStrategies(ExperimentCondition condition, string path, ICollection<string> errors)

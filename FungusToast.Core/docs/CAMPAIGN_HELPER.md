@@ -274,6 +274,26 @@ Current scope / unresolved edge:
 - `Campaign11+` and any later elite or boss progression are not fully settled yet; those levels may continue this decline or adopt a separate acceptance rule once late-campaign expectations are finalized.
 - Treat these as artifact-backed validation targets, not a guarantee that every single pooled seed lands exactly inside band.
 
+Baseline measured with the per-game campaign harness (2026-12-10, 100 games per stage, seed
+`20260327`, `campaign_balance_lvl0*_g100_seed20260327` artifacts). The proxy's win rate is a difficulty
+index for a conservative, non-reactive player, not a human win rate; compare stages with it, and only
+against runs made with the same harness.
+
+| Stage | Preset | Proxy win rate (Wilson 95%) | Target | Verdict |
+| --- | --- | --- | --- | --- |
+| 1 | `Campaign0` | 100% (96-100) | 90-100% | inside |
+| 2 | `Campaign1` | 100% (96-100) | 90-100% | inside |
+| 3 | `Campaign2` | 98% (93-99) | 90-100% | inside |
+| 4 | `Campaign3` | 80% (71-87) | 70-90% | inside |
+| 5 | `Campaign4` | 59% (49-68) | 50-70% | inside |
+| 6 | `Campaign5` | 81% (72-87) | 35-55% | above |
+| 7 | `Campaign6` | 79% (70-86) | 25-45% | above |
+
+Known bias in Stages 1-3: `CampaignBoardStartingPositionCatalog.g.cs` was generated before the
+3-tile minimum edge distance existed, so every catalog start on `Campaign0-2` fails that rule and
+`StartingSporeUtility`'s fallback moves the human to the board center and the AIs toward the rim. The
+real game does the same, so these numbers describe the game as it plays today, not as designed.
+
 ## Campaign strategy naming direction
 
 Legacy campaign strategies currently use simple IDs like `AI1..AI13`.

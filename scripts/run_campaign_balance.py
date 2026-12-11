@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import argparse
 import re
+import json
 import subprocess
+import sys
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -14,6 +16,7 @@ SIM_PROJECT = ROOT / "FungusToast.Simulation/FungusToast.Simulation.csproj"
 PLAYER_PROXY = "TST_CampaignPlayer_SafeBaseline"
 DEFAULT_CONFIRMATION_GAMES = 100
 DEFAULT_CONFIRMATION_RUNTIME_BUDGET_SECONDS = 1800
+ENCOUNTER_SCHEMA_VERSION = "fungus-toast.campaign-encounter.v1"
 
 
 def parse_progression(path: Path) -> List[dict]:
@@ -166,72 +169,87 @@ def parse_board_preset(path: Path) -> dict:
     return preset
 
 
-def stable_string_hash(value: str) -> int:
-    if not value:
-        return 0
+def build_encounter_spec(level: dict, preset: dict, catalog_preset_id: str) -> dict:
+    """Authored stage inputs for the simulator's --campaign-encounter mode.
 
-    h = 23
-    for c in value:
-        h = ((h * 31) + ord(c)) & 0xFFFFFFFF
-    if h >= 0x80000000:
-        h -= 0x100000000
-    return h
-
-
-def resolve_campaign_ai_names(level_index: int, preset: dict, seed: int) -> List[str]:
-    if preset["aiPlayers"]:
-        return list(preset["aiPlayers"])
-
-    pool = []
-    seen = set()
-    for name in preset.get("aiStrategyPool", []):
-        if name and name not in seen:
-            seen.add(name)
-            pool.append(name)
-
-    desired_count = min(preset.get("pooledAiPlayerCount", 0), len(pool))
-    if desired_count <= 0:
-        return []
-
-    preset_hash = stable_string_hash(preset.get("presetId", ""))
-    campaign_seed = ((seed * 397) ^ level_index ^ preset_hash) & 0xFFFFFFFF
-    import random
-    rng = random.Random(campaign_seed)
-    shuffled = list(pool)
-    shuffled.sort(key=lambda _: rng.random())
-    return shuffled[:desired_count]
+    The simulator draws a fresh campaign run per game from this spec, the way the Unity campaign
+    does for a Training-start player: pooled lineup from the run seed, shuffled AI seats, the
+    human's start from the authored pool or the catalog's Training window, a random mold, and one
+    drafted Adaptation per level already won (levelIndex of them).
+    """
+    fixed = [
+        {"strategyName": name, "adaptationIds": list(ids)}
+        for name, ids in zip(preset["aiPlayers"], preset["aiPlayerAdaptations"])
+    ]
+    return {
+        "schemaVersion": ENCOUNTER_SCHEMA_VERSION,
+        "levelIndex": level["levelIndex"],
+        "presetId": preset["presetId"],
+        "startingPositionCatalogPresetId": catalog_preset_id,
+        "proxyStrategyName": PLAYER_PROXY,
+        "proxyDraftedAdaptationCount": level["levelIndex"],
+        "fixedAiPlayers": fixed,
+        "aiStrategyPool": [] if fixed else list(preset["aiStrategyPool"]),
+        "pooledAiPlayerCount": 0 if fixed else preset["pooledAiPlayerCount"],
+        "poolAdaptationOverrides": [] if fixed else [
+            {"strategyName": name, "adaptationIds": list(ids)}
+            for name, ids in sorted(preset["poolAdaptationOverrides"].items())
+        ],
+        "humanStartingCoordinatePool": [{"x": x, "y": y} for x, y in preset.get("humanStartingCoordinatePool", [])],
+    }
 
 
-def resolve_ai_adaptations(level_index: int, preset: dict, resolved_ai_names: List[str]) -> List[List[str]]:
-    """Return per-AI adaptation lists aligned with resolved_ai_names."""
-    if preset["aiPlayers"]:
-        # Fixed lineup: aiPlayerAdaptations is already slot-aligned
-        ai_adaptations = preset.get("aiPlayerAdaptations", [])
-        return [list(ai_adaptations[i]) if i < len(ai_adaptations) else [] for i in range(len(resolved_ai_names))]
-    else:
-        # Pool: look up each resolved name in poolAdaptationOverrides
-        overrides = preset.get("poolAdaptationOverrides", {})
-        return [list(overrides.get(name, [])) for name in resolved_ai_names]
+def compute_board_mask(width: int, height: int) -> tuple[list[int], str]:
+    """Blocked tiles of the board silhouette Unity uses at this size, and its shape key."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import generate_campaign_starting_position_metadata as g
+    spec = g.PresetSpec("harness", 0, width, height, 2, [])
+    info = g.resolve_shape_info(ROOT, [spec])[(width, height)]
+    return sorted(info.blocked_tile_ids), info.shape_key
 
 
-def proxy_adaptations_for_level(level_index: int) -> List[str]:
-    """Return the N-1 adaptations the proxy player should have when entering level N.
-    Uses the first N-1 adaptation IDs in canonical numeric order as a deterministic
-    stand-in for the adaptations a human player accumulates by winning levels 0..N-1."""
-    count = max(0, level_index - 1)  # N-1 adaptations when entering level N
-    return [f"adaptation_{i}" for i in range(1, count + 1)]
+def compute_kaiser_mask() -> list[int]:
+    """Rotten Heart's real Kaiser outline at 90x90 (it overrides the size-based background)."""
+    import validate_board_backgrounds as v
+    asset = v.load_unity_yaml(ROOT / "FungusToast.Unity/Assets/Configs/Toast Configs/ToastBoardMedium.asset")["MonoBehaviour"]
+    sprites = v.build_sprite_guid_map(ROOT / "FungusToast.Unity/Assets/Sprites/UI/Bread Backgrounds")
+    metadata = v.build_metadata_map(asset, sprites)
+    override = next(o for o in asset["boardBackgroundOverrides"] if o.get("minBoardWidth") == 90)
+    settings = v.build_settings(override, metadata, sprites, "Kaiser", "level8", 90, 90, 90, 90)
+    blocked = v.build_outline_blocked_tile_ids(v.get_playable_outline_tester(settings),
+        v.get_effective_safe_area(settings, 90, 90), 90, 90, settings.min_tile_coverage,
+        v.build_clip_budget_sample_offsets(v.PLAYABLE_SURFACE_TILE_SCALE, settings.max_tile_clip_fraction, settings.tile_clip_sample_resolution))
+    return sorted(blocked)
+
+
+def expected_shape_key(preset_id: str) -> Optional[str]:
+    catalog = json.loads((ROOT / "FungusToast.Core/Board/Generated/campaign_board_starting_positions.json").read_text())
+    return next((m["shape_key"] for m in catalog if m["preset_id"] == preset_id), None)
 
 
 def run_level(level: dict, preset: dict, games: int, seed: int, runtime_budget_seconds: int, dry_run: bool) -> int:
-    resolved_ai = resolve_campaign_ai_names(level["levelIndex"], preset, seed)
-    lineup = [PLAYER_PROXY] + resolved_ai
+    rot_layout = level.get("rotLayout", 0)
+    catalog_preset_id = "Campaign7" if rot_layout == 3 else preset["presetId"]
+    encounter = build_encounter_spec(level, preset, catalog_preset_id)
 
-    # Slot 0 = proxy: give them N-1 adaptations where N is the level index.
-    # Slots 1+ = AI players: adaptations from the board preset.
-    proxy_adaptations = proxy_adaptations_for_level(level["levelIndex"])
-    ai_adaptations = resolve_ai_adaptations(level["levelIndex"], preset, resolved_ai)
-    full_adaptations = [proxy_adaptations] + ai_adaptations
-    human_start_pool = preset.get("humanStartingCoordinatePool", [])
+    width, height = preset["boardWidth"], preset["boardHeight"]
+    if rot_layout == 3:
+        blocked = compute_kaiser_mask()
+    else:
+        blocked, shape_key = compute_board_mask(width, height)
+        catalog_key = expected_shape_key(preset["presetId"])
+        if catalog_key is not None and catalog_key != shape_key:
+            raise SystemExit(
+                f"Board mask for {preset['presetId']} ({width}x{height}) does not match the starting-position "
+                "catalog's shape key; regenerate the catalog before trusting this run.")
+
+    scratch = ROOT / "TEMP" / "campaign-balance"
+    scratch.mkdir(parents=True, exist_ok=True)
+    tag = f"lvl{level['levelIndex']:02d}_{preset['presetId']}" + (f"_{level['variantId']}" if level.get("variantId") else "")
+    encounter_path = scratch / f"{tag}.encounter.json"
+    encounter_path.write_text(json.dumps(encounter, indent=2) + "\n", encoding="utf-8")
+    mask_path = scratch / f"{tag}.blocked.txt"
+    mask_path.write_text(",".join(map(str, blocked)), encoding="utf-8")
 
     experiment_id = f"campaign_balance_lvl{level['levelIndex']:02d}_{preset['presetId']}_g{games}_seed{seed}"
     cmd = [
@@ -243,62 +261,43 @@ def run_level(level: dict, preset: dict, games: int, seed: int, runtime_budget_s
         "--games",
         str(games),
         "--evidence-stage",
-        "Holdout" if games == DEFAULT_CONFIRMATION_GAMES else "Exploratory",
+        "Exploratory",
         "--width",
-        str(preset["boardWidth"]),
+        str(width),
         "--height",
-        str(preset["boardHeight"]),
+        str(height),
         "--strategy-set",
         "Campaign",
-        "--strategy-names",
-        ",".join(lineup),
+        "--campaign-encounter",
+        str(encounter_path),
+        "--blocked-tiles-file",
+        str(mask_path),
+        # Each game's seed is hashed into its own campaign run, so adjacent levels can share a base.
         "--seed",
-        str(seed + level["levelIndex"]),
+        str(seed),
         "--experiment-id",
         experiment_id,
         "--runtime-budget-seconds",
         str(runtime_budget_seconds),
         "--no-keyboard",
     ]
-    if level.get("rotLayout") == 3:
-        import validate_board_backgrounds as v
-        import json, math
-        asset = v.load_unity_yaml(ROOT / "FungusToast.Unity/Assets/Configs/Toast Configs/ToastBoardMedium.asset")["MonoBehaviour"]
-        sprites = v.build_sprite_guid_map(ROOT / "FungusToast.Unity/Assets/Sprites/UI/Bread Backgrounds")
-        metadata = v.build_metadata_map(asset, sprites)
-        override = next(o for o in asset["boardBackgroundOverrides"] if o.get("minBoardWidth") == 90)
-        settings = v.build_settings(override, metadata, sprites, "Kaiser", "level8", 90,90,90,90)
-        blocked = v.build_outline_blocked_tile_ids(v.get_playable_outline_tester(settings),
-            v.get_effective_safe_area(settings,90,90),90,90,settings.min_tile_coverage,
-            v.build_clip_budget_sample_offsets(v.PLAYABLE_SURFACE_TILE_SCALE,settings.max_tile_clip_fraction,settings.tile_clip_sample_resolution))
-        mask = ROOT / "TEMP" / "campaign8-kaiser-blocked.txt"; mask.parent.mkdir(exist_ok=True)
-        mask.write_text(",".join(map(str,sorted(blocked))))
-        cmd.extend(["--central-rot","--blocked-tiles-file",str(mask)])
-        catalog = json.loads((ROOT / "FungusToast.Core/Board/Generated/campaign_board_starting_positions.json").read_text())
-        entries = next(m["entries"] for m in catalog if m["preset_id"]=="Campaign7" and m["player_count"]==7)
-        entries = sorted(entries,key=lambda e:(e["favor_rank"],-e["win_percentage"],e["slot_index"]))
-        # Normal Training-start campaign uses the best half of authored human positions.
-        human_start_pool = [(e["x"],e["y"]) for e in entries[:math.ceil(len(entries)/2)]]
-    if len(lineup) != 8:
-        cmd.extend(["--players", str(len(lineup))])
+    if rot_layout == 3:
+        cmd.append("--central-rot")
+    if level.get("enableRotPatch"):
+        cmd.append("--introductory-rot")
     if not level.get("enableNutrientPatches", True):
         cmd.append("--no-nutrient-patches")
+    allowed_types = [int(t) for t in (level.get("allowedNutrientPatchTypes") or [])]
+    if allowed_types and level.get("enableNutrientPatches", True):
+        cmd.extend(["--allowed-nutrient-patch-types", ",".join(map(str, sorted(set(allowed_types))))])
 
-    # Add --starting-adaptations if any slot has at least one adaptation
-    if any(ids for ids in full_adaptations):
-        adaptation_arg = "|".join(",".join(ids) for ids in full_adaptations)
-        cmd.extend(["--starting-adaptations", adaptation_arg])
-    if human_start_pool:
-        pool_arg = ";".join(f"{x}:{y}" for x, y in human_start_pool)
-        cmd.extend(["--preferred-starting-position-pools", f"0={pool_arg}"])
-
+    opponents = (", ".join(preset["aiPlayers"]) if preset["aiPlayers"]
+                 else f"{preset['pooledAiPlayerCount']} drawn per game from {', '.join(preset['aiStrategyPool'])}")
     print(f"\n=== Campaign level {level['levelIndex']} :: {preset['presetId']} ===")
-    print(f"Board: {preset['boardWidth']}x{preset['boardHeight']} | Players: {len(lineup)} | Nutrients: {'On' if level.get('enableNutrientPatches', True) else 'Off'}")
-    print(f"Lineup: {', '.join(lineup)}")
-    if any(ids for ids in full_adaptations):
-        for i, (name, ids) in enumerate(zip(lineup, full_adaptations)):
-            if ids:
-                print(f"  Adaptations slot {i} ({name}): {', '.join(ids)}")
+    print(f"Board: {width}x{height} ({len(blocked)} blocked tiles) | Nutrients: {'On' if level.get('enableNutrientPatches', True) else 'Off'}"
+          f"{' (types ' + ','.join(map(str, allowed_types)) + ')' if allowed_types else ''}"
+          f" | Rot: {'central' if rot_layout == 3 else 'introductory' if level.get('enableRotPatch') else 'none'}")
+    print(f"Proxy: {PLAYER_PROXY}, random mold, {level['levelIndex']} drafted Adaptation(s) | Opponents: {opponents}")
     print("Command:")
     print(" ".join(cmd))
     if dry_run:
@@ -308,7 +307,7 @@ def run_level(level: dict, preset: dict, games: int, seed: int, runtime_budget_s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run campaign-balance simulations using the safe player proxy against exact campaign level AI lineups.")
+    parser = argparse.ArgumentParser(description="Run campaign-balance simulations: the safe player proxy plays one freshly drawn campaign run per game against each stage's authored lineup or pool.")
     parser.add_argument("--level", type=int, help="Run only a single campaign level index.")
     parser.add_argument(
         "--games",

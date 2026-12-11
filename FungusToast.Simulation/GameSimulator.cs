@@ -41,7 +41,11 @@ namespace FungusToast.Simulation.GameSimulation
             IReadOnlyDictionary<string, int>? strategyStartingSporeEdgeOffsetOverrides = null,
             bool enableIntroductoryRot = false,
             bool enableQuarantineRot = false,
-            bool enableCentralRot = false
+            bool enableCentralRot = false,
+            IReadOnlyList<int>? moldIndexBySlot = null,
+            bool enforceMinimumPlayableEdgeDistanceForPreferredPositions = false,
+            ISet<int>? ignoreMinimumPlayableEdgeDistancePlayerIds = null,
+            IReadOnlyCollection<NutrientPatchType>? allowedNutrientPatchTypes = null
         )
         {
             var gameStopwatch = Stopwatch.StartNew();
@@ -61,7 +65,11 @@ namespace FungusToast.Simulation.GameSimulation
                 preferredPositionsByPlayerId,
                 enableStartingAdaptations,
                 strategyStartingSporeEdgeOffsetOverrides,
-                enableIntroductoryRot, enableQuarantineRot, enableCentralRot);
+                enableIntroductoryRot, enableQuarantineRot, enableCentralRot,
+                moldIndexBySlot,
+                enforceMinimumPlayableEdgeDistanceForPreferredPositions,
+                ignoreMinimumPlayableEdgeDistancePlayerIds,
+                allowedNutrientPatchTypes);
             var quarantinePlan = enableQuarantineRot ? QuarantineRotLayout.Build(board, players.Count) : null;
             QuarantinePopulationEvidence? quarantineEvidence = quarantinePlan == null ? null : new()
             {
@@ -133,6 +141,25 @@ namespace FungusToast.Simulation.GameSimulation
 
             while (board.CurrentRound < GameBalance.MaxNumberOfRoundsBeforeGameEndTrigger && !gameEnded)
             {
+                // Unity checks the endgame countdown at the end of a round, before the next
+                // round's draft (GameManager.OnRoundComplete). Checking here, at the top of the
+                // loop and before any draft, keeps a finished game from drafting once more.
+                if (!isCountdownActive && board.ShouldTriggerEndgame())
+                {
+                    isCountdownActive = true;
+                    roundsRemainingUntilGameEnd = GameBalance.TurnsAfterEndGameTileOccupancyThresholdMet;
+                }
+                else if (isCountdownActive)
+                {
+                    roundsRemainingUntilGameEnd--;
+                    if (roundsRemainingUntilGameEnd <= 0)
+                    {
+                        gameEnded = true;
+                        terminationReason = "board-occupancy-countdown";
+                        break;
+                    }
+                }
+
                 // Mycovariant Draft Phase
                 if (enableMycovariantDraft)
                 {
@@ -171,22 +198,6 @@ namespace FungusToast.Simulation.GameSimulation
                             "mycovariant-draft",
                             player.PlayerMycovariants.Count),
                         simTracking);
-                }
-
-                if (!isCountdownActive && board.ShouldTriggerEndgame())
-                {
-                    isCountdownActive = true;
-                    roundsRemainingUntilGameEnd = GameBalance.TurnsAfterEndGameTileOccupancyThresholdMet;
-                }
-                else if (isCountdownActive)
-                {
-                    roundsRemainingUntilGameEnd--;
-                    if (roundsRemainingUntilGameEnd <= 0)
-                    {
-                        gameEnded = true;
-                        terminationReason = "board-occupancy-countdown";
-                        break;
-                    }
                 }
 
                 RoundContext roundContext = new RoundContext();
@@ -341,7 +352,11 @@ namespace FungusToast.Simulation.GameSimulation
             IReadOnlyDictionary<string, int>? strategyStartingSporeEdgeOffsetOverrides = null,
             bool enableIntroductoryRot = false,
             bool enableQuarantineRot = false,
-            bool enableCentralRot = false)
+            bool enableCentralRot = false,
+            IReadOnlyList<int>? moldIndexBySlot = null,
+            bool enforceMinimumPlayableEdgeDistanceForPreferredPositions = false,
+            ISet<int>? ignoreMinimumPlayableEdgeDistancePlayerIds = null,
+            IReadOnlyCollection<NutrientPatchType>? allowedNutrientPatchTypes = null)
         {
             var rng = randomStreams.Gameplay;
             int playerCount = strategies.Count;
@@ -385,7 +400,7 @@ namespace FungusToast.Simulation.GameSimulation
                     }
 
                     var loadout = AIStartingAdaptationResolver.Resolve(
-                        moldIndex: i,
+                        moldIndex: moldIndexBySlot != null && i < moldIndexBySlot.Count ? moldIndexBySlot[i] : i,
                         campaignDifficulty: null,
                         authoredAdditionalIds: authoredAdditionalIds,
                         suggestedAdaptationSets: null,
@@ -435,8 +450,8 @@ namespace FungusToast.Simulation.GameSimulation
                 startingPositionOverride,
                 edgeOffsets,
                 preferredPositionsByPlayerId,
-                enforceMinimumPlayableEdgeDistanceForPreferredPositions: enableCentralRot,
-                ignoreMinimumPlayableEdgeDistancePlayerIds: null);
+                enforceMinimumPlayableEdgeDistanceForPreferredPositions: enableCentralRot || enforceMinimumPlayableEdgeDistanceForPreferredPositions,
+                ignoreMinimumPlayableEdgeDistancePlayerIds: ignoreMinimumPlayableEdgeDistancePlayerIds);
             if (plan != null) QuarantineRotLayout.ValidateEffectiveStartingPositions(board, plan);
             if (enableIntroductoryRot)
             {
@@ -445,6 +460,7 @@ namespace FungusToast.Simulation.GameSimulation
             if (enableNutrientPatches)
             {
                 NutrientPatchPlacementUtility.PlaceStartingNutrientPatches(board, players, rng, observer,
+                    allowedPatchTypes: allowedNutrientPatchTypes,
                     excludedTileIds: plan != null ? new HashSet<int>(plan.CorridorTileIds) : null);
             }
             AdaptationEffectProcessor.OnStartingSporesEstablished(board, players, rng);
