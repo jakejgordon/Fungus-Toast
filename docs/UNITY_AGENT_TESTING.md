@@ -18,7 +18,7 @@ unity open FungusToast.Unity        # from the repository root; first open of a 
 .\scripts\unity_smoke.ps1
 ```
 
-[`scripts/unity_smoke.ps1`](../scripts/unity_smoke.ps1) backs up the development saves, mutes the Editor until Play Mode ends, enters Play Mode, captures the main menu, presses **Custom Game**, **Start Game**, **Start Game** (setup, then mold choice), captures after each press and once the board has settled, writes `console.json`, exits Play Mode, and restores the saves. Output goes to `TEMP/unity-smoke/<timestamp>/`. It exits 1 on any console error or a missing button. Pass `-Clicks` to walk a different path, for example `-Clicks 'Campaign'`.
+[`scripts/unity_smoke.ps1`](../scripts/unity_smoke.ps1) backs up the development saves, mutes the Editor until Play Mode ends, enters Play Mode, captures the main menu, presses **Custom Game**, **Next** (setup) and **Start Game** (mold choice), captures after each press and once the board has settled, writes `console.json`, exits Play Mode, and restores the saves. Output goes to `TEMP/unity-smoke/<timestamp>/`. It exits 1 on any console error or a missing button. Pass `-Clicks` to walk a different path, for example `-Clicks 'Campaign'`.
 
 Read the captures; a passing exit code only proves nothing threw.
 

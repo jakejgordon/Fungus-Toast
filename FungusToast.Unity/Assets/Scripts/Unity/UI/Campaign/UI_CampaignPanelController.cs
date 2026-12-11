@@ -45,6 +45,12 @@ namespace FungusToast.Unity.UI.Campaign
         private const float ActionButtonHorizontalPadding = 12f;
         private const float CampaignSetupWidth = 620f;
         private const float CampaignSetupInnerWidth = 584f;
+        private const float MoldSelectionStatusMinHeight = 56f;
+        private const int MoldAdaptationDetailFontSize = 16;
+        private const int DifficultyCardDetailFontSize = 14;
+        private const float CampaignIntroFontSize = 18f;
+        private const float CampaignIntroWidth = 520f;
+        private const string CampaignIntroText = "A campaign is a series of stages against tougher and tougher molds. Win a stage to pick an Adaptation that stays with you for the rest of the run. Clearing stages also earns Moldiness, which unlocks permanent rewards for every future run.";
         private const string CampaignStartDifficultyTitleText = "1. Choose Starting Difficulty";
         private const string MoldSelectionTitleText = "2. Choose Your Mold";
 
@@ -82,6 +88,7 @@ namespace FungusToast.Unity.UI.Campaign
         private MoldinessUnlockedRewardsStripController moldinessUnlockedRewardsStrip;
         private RectTransform moldSelectionSectionRoot;
         private TextMeshProUGUI moldSelectionTitleLabel;
+        private TextMeshProUGUI campaignIntroLabel;
         private TextMeshProUGUI moldSelectionStatusLabel;
         private TextMeshProUGUI campaignStartDifficultyTitleLabel;
         private TextMeshProUGUI campaignStartDifficultyStatusLabel;
@@ -1402,7 +1409,7 @@ namespace FungusToast.Unity.UI.Campaign
             var label = labelObject.GetComponent<TextMeshProUGUI>();
             label.fontSize = 16f;
             label.enableAutoSizing = true;
-            label.fontSizeMin = 11f;
+            label.fontSizeMin = 14f;
             label.fontSizeMax = 17f;
             label.alignment = TextAlignmentOptions.Center;
             label.textWrappingMode = TextWrappingModes.Normal;
@@ -1448,6 +1455,30 @@ namespace FungusToast.Unity.UI.Campaign
             ReparentActionButton(resumeButton, 0);
             ReparentActionButton(newButton, 1);
             ReparentActionButton(backButton, 2);
+            EnsureCampaignIntroLabel();
+        }
+
+        // With no save the hub was two floating buttons; this says what a campaign is before the first run.
+        private void EnsureCampaignIntroLabel()
+        {
+            if (campaignIntroLabel != null || actionStack == null)
+            {
+                return;
+            }
+
+            var labelObject = new GameObject("UI_CampaignIntroText", typeof(RectTransform), typeof(LayoutElement), typeof(TextMeshProUGUI));
+            labelObject.transform.SetParent(actionStack.transform, false);
+            labelObject.transform.SetSiblingIndex(0);
+            campaignIntroLabel = labelObject.GetComponent<TextMeshProUGUI>();
+            campaignIntroLabel.text = CampaignIntroText;
+            campaignIntroLabel.fontSize = CampaignIntroFontSize;
+            campaignIntroLabel.color = UIStyleTokens.Text.Secondary;
+            campaignIntroLabel.alignment = TextAlignmentOptions.Center;
+            campaignIntroLabel.textWrappingMode = TextWrappingModes.Normal;
+            campaignIntroLabel.raycastTarget = false;
+            var element = labelObject.GetComponent<LayoutElement>();
+            element.minWidth = CampaignIntroWidth;
+            element.preferredWidth = CampaignIntroWidth;
         }
 
         private void ReparentActionButton(Button button, int index)
@@ -1531,6 +1562,11 @@ namespace FungusToast.Unity.UI.Campaign
             if (resumeButton != null)
             {
                 resumeButton.gameObject.SetActive(!selectingMold && hasResumableCampaignSave);
+            }
+
+            if (campaignIntroLabel != null)
+            {
+                campaignIntroLabel.gameObject.SetActive(!selectingMold && !hasCampaignSave);
             }
 
             if (moldinessSummarySectionRoot != null)
@@ -1642,12 +1678,33 @@ namespace FungusToast.Unity.UI.Campaign
             if (moldSelectionStatusLabel != null)
             {
                 moldSelectionStatusLabel.text = selectedCampaignMoldIndex.HasValue
-                    ? $"Selected: {GetMoldDisplayName(selectedCampaignMoldIndex.Value)} • Used for this entire run"
-                    : "Select one mold for this campaign run.";
+                    ? BuildSelectedMoldStatusText(selectedCampaignMoldIndex.Value)
+                    : "Select one mold for this campaign run. Each starts with a different adaptation.";
+                FitLabelHeightToText(moldSelectionStatusLabel, MoldSelectionStatusMinHeight);
             }
 
             RefreshCampaignStartDifficultyUi();
             RebuildMoldSelectionButtons();
+        }
+
+        // The starting adaptation is what the mold choice changes, so it is shown, not only hovered.
+        private static string BuildSelectedMoldStatusText(int moldIndex)
+        {
+            string selectedLine = $"Selected: {GetMoldDisplayName(moldIndex)} • Used for this entire run";
+            string adaptationId = MoldCatalog.GetStartingAdaptationId(moldIndex);
+            if (!AdaptationRepository.TryGetById(adaptationId, out var adaptation))
+            {
+                return selectedLine;
+            }
+
+            return $"{selectedLine}\n<size={MoldAdaptationDetailFontSize}>Starts with <b>{adaptation.Name}</b>: {adaptation.Description}</size>";
+        }
+
+        private static void FitLabelHeightToText(TextMeshProUGUI label, float minHeight)
+        {
+            float width = label.rectTransform.rect.width > 0f ? label.rectTransform.rect.width : CampaignSetupInnerWidth;
+            float preferredHeight = label.GetPreferredValues(label.text, width, 0f).y;
+            label.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Max(minHeight, preferredHeight));
         }
 
         private void RefreshCampaignStartDifficultyUi()
@@ -1720,6 +1777,10 @@ namespace FungusToast.Unity.UI.Campaign
                     optionIndex,
                     isUnlocked,
                     isSelected);
+                if (!isUnlocked)
+                {
+                    ApplyLockedDifficultyStyle(button, campaignStartDifficultyLabels[optionIndex]);
+                }
 
                 var tooltipTrigger = button.GetComponent<TooltipTrigger>();
                 if (tooltipTrigger != null)
@@ -1728,6 +1789,21 @@ namespace FungusToast.Unity.UI.Campaign
                 }
 
             }
+        }
+
+        // Locked tiers sink into the panel (dark fill, muted label) so they never read as
+        // available choices. Text.Muted on PanelSecondary is about 5.8:1.
+        private static void ApplyLockedDifficultyStyle(Button button, TextMeshProUGUI label)
+        {
+            var colors = button.colors;
+            colors.disabledColor = UIStyleTokens.Surface.PanelSecondary;
+            button.colors = colors;
+            if (button.targetGraphic != null)
+            {
+                button.targetGraphic.color = Color.white;
+            }
+
+            label.color = UIStyleTokens.Text.Muted;
         }
 
         private static string BuildCampaignStartDifficultyCardText(
@@ -1740,7 +1816,7 @@ namespace FungusToast.Unity.UI.Campaign
             if (!isUnlocked)
             {
                 string prerequisite = optionIndex > 0 ? options[optionIndex - 1].Label : "the prior difficulty";
-                return $"LOCKED • {option.Label}\n<size=68%>Clear {prerequisite} to unlock</size>";
+                return $"LOCKED • {option.Label}\n<size={DifficultyCardDetailFontSize}>Clear {prerequisite} to unlock</size>";
             }
 
             bool usesRandomDrafting = option.Difficulty == CampaignDifficulty.Training
@@ -1750,7 +1826,7 @@ namespace FungusToast.Unity.UI.Campaign
                 ? "Full campaign"
                 : $"Starts at Stage {option.StartLevelDisplay}";
             string selectedMarker = isSelected ? "SELECTED • " : string.Empty;
-            return $"{selectedMarker}{option.Label}\n<size=68%>{start}\n{drafting}</size>";
+            return $"{selectedMarker}{option.Label}\n<size={DifficultyCardDetailFontSize}>{start}\n{drafting}</size>";
         }
 
         private static string BuildCampaignStartDifficultyTooltipText(
@@ -2350,6 +2426,10 @@ namespace FungusToast.Unity.UI.Campaign
                 moldinessSummarySectionRoot.gameObject.SetActive(hasSave && currentStep == CampaignPanelStep.MainActions);
             }
 
+            if (campaignIntroLabel != null)
+            {
+                campaignIntroLabel.gameObject.SetActive(!hasSave && currentStep == CampaignPanelStep.MainActions);
+            }
         }
 
         private void ApplyTestingModeToGameManager()

@@ -2493,6 +2493,8 @@ namespace FungusToast.Unity.UI.Campaign
             if (settingsResetButton != null)
             {
                 settingsResetButton.interactable = hasCampaignSave;
+                // Dim the label too: a disabled fill alone left this looking clickable.
+                UIStyleTokens.Button.SetButtonLabelColor(settingsResetButton, hasCampaignSave ? UIStyleTokens.Text.Primary : UIStyleTokens.Text.Muted);
                 SetButtonLabel(
                     settingsResetButton,
                     isConfirmingCampaignReset

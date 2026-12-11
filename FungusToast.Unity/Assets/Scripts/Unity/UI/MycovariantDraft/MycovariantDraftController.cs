@@ -54,6 +54,7 @@ namespace FungusToast.Unity.UI.MycovariantDraft
 
     public class MycovariantDraftController : MonoBehaviour
     {
+        private bool scrollToBottomWhenEnabled;
         private const string DefaultDraftTitle = "Choose a Mycovariant";
         private const string DefaultDraftBlurb = "Select a unique mycovariant mutation.";
         private const string DefaultHumanTurnBannerText = "Your Turn to Draft a Mycovariant!";
@@ -2170,6 +2171,28 @@ namespace FungusToast.Unity.UI.MycovariantDraft
             RebuildDraftHistoryOverlay();
         }
 
+        // Feed rows can be added while the draft panel is still inactive (before ShowDraftUI), and
+        // an inactive object cannot start a coroutine; scroll once it is shown instead.
+        private void RequestScrollToBottom()
+        {
+            if (isActiveAndEnabled)
+            {
+                StartCoroutine(ScrollToBottomNextFrame());
+                return;
+            }
+
+            scrollToBottomWhenEnabled = true;
+        }
+
+        private void OnEnable()
+        {
+            if (scrollToBottomWhenEnabled)
+            {
+                scrollToBottomWhenEnabled = false;
+                StartCoroutine(ScrollToBottomNextFrame());
+            }
+        }
+
         private void AddDraftMessage(string message)
         {
             AddGenericFeedEntry(message);
@@ -2182,7 +2205,7 @@ namespace FungusToast.Unity.UI.MycovariantDraft
 
             currentPlayerEntryText = null;
             CreateFeedRow(null, message);
-            StartCoroutine(ScrollToBottomNextFrame());
+            RequestScrollToBottom();
         }
 
         private void AddPlayerFeedEntry(Player player, string message)
@@ -2196,7 +2219,7 @@ namespace FungusToast.Unity.UI.MycovariantDraft
 
             var row = CreateFeedRow(sprite, message);
             currentPlayerEntryText = row.GetComponentInChildren<TextMeshProUGUI>();
-            StartCoroutine(ScrollToBottomNextFrame());
+            RequestScrollToBottom();
         }
 
         private void AppendToCurrentPlayerEntry(string appendText)
@@ -2207,7 +2230,7 @@ namespace FungusToast.Unity.UI.MycovariantDraft
             if (currentPlayerEntryText != null)
             {
                 currentPlayerEntryText.text += "\n" + appendText;
-                StartCoroutine(ScrollToBottomNextFrame());
+                RequestScrollToBottom();
             }
             else
             {
@@ -2223,7 +2246,7 @@ namespace FungusToast.Unity.UI.MycovariantDraft
             }
 
             currentPlayerEntryText.text = message;
-            StartCoroutine(ScrollToBottomNextFrame());
+            RequestScrollToBottom();
         }
 
         private GameObject CreateFeedRow(Sprite icon, string message)

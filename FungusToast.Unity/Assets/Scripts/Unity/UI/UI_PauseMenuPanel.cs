@@ -39,7 +39,7 @@ namespace FungusToast.Unity.UI
         private const float CardWidth = 420f;
         private const float CardPadding = 24f;
         private const float ContentSpacing = 14f;
-        private const float CardMinimumHeight = 520f;
+        private const float CardMinimumHeight = 280f;
         private const float CardViewportMargin = 64f;
         private const float PauseMenuPrimaryButtonWidth = CardWidth - (CardPadding * 2f);
         private const float PauseMenuConfirmationButtonWidth = 180f;
@@ -49,6 +49,8 @@ namespace FungusToast.Unity.UI
         private Action onResumeRequested;
         private Action onReturnToMainMenuRequested;
         private Action onRestartLevelRequested;
+        private Button restartButton;
+        private Button confirmButton;
         private Action onExitRequested;
         private Action onNextTrackRequested;
         private Action onReplayTutorialTipsRequested;
@@ -620,15 +622,15 @@ namespace FungusToast.Unity.UI
             EnsureTooltip(resumeButton, "Close the pause menu and return to the current game.");
 
             string runUnit = GetCurrentRunUnitName();
-            Button restartButton = CreateActionButton(primaryActionsRoot.transform, $"Restart {runUnit}", width: PauseMenuPrimaryButtonWidth);
+            restartButton = CreateActionButton(primaryActionsRoot.transform, $"Restart {runUnit}", width: PauseMenuPrimaryButtonWidth);
             restartButton.onClick.AddListener(RequestRestartConfirmation);
-            EnsureTooltip(restartButton, $"Restart the current {runUnit.ToLowerInvariant()} from its original seed after confirmation.");
+            EnsureTooltip(restartButton, () => $"Restart the current {GetCurrentRunUnitName().ToLowerInvariant()} from its original seed after confirmation.");
 
             Button mainMenuButton = CreateActionButton(primaryActionsRoot.transform, "Main Menu", gameUI != null ? gameUI.PauseMenuButtonIcon : null, PauseMenuPrimaryButtonWidth);
             mainMenuButton.onClick.AddListener(RequestMainMenuConfirmation);
             EnsureTooltip(mainMenuButton, "Return to the main menu after saving the current run.");
 
-            Button exitButton = CreateActionButton(primaryActionsRoot.transform, "Exit Game", width: PauseMenuPrimaryButtonWidth);
+            Button exitButton = CreateActionButton(primaryActionsRoot.transform, "Quit to Desktop", width: PauseMenuPrimaryButtonWidth);
             exitButton.onClick.AddListener(RequestExitConfirmation);
             EnsureTooltip(exitButton, "Exit the game after saving the current run.");
 
@@ -693,7 +695,7 @@ namespace FungusToast.Unity.UI
             buttonRow.childForceExpandWidth = true;
             buttonRow.childForceExpandHeight = false;
 
-            Button confirmButton = CreateActionButton(confirmationButtons.transform, "Confirm", width: PauseMenuConfirmationButtonWidth, useSelectedAsNormal: true);
+            confirmButton = CreateActionButton(confirmationButtons.transform, "Confirm", width: PauseMenuConfirmationButtonWidth, useSelectedAsNormal: true);
             confirmButton.onClick.AddListener(ConfirmPendingAction);
             EnsureTooltip(confirmButton, GetConfirmTooltipText);
 
@@ -719,6 +721,9 @@ namespace FungusToast.Unity.UI
             soundSettingsRoot.SetActive(!showConfirmation);
             confirmationRoot.SetActive(showConfirmation);
 
+            // The menu is built once, so the run unit (Stage or Game) is refreshed each time it opens.
+            SetButtonLabel(restartButton, $"Restart {GetCurrentRunUnitName()}");
+
             if (!showConfirmation)
             {
                 subtitleLabel.text = string.Empty;
@@ -732,14 +737,17 @@ namespace FungusToast.Unity.UI
                     string runUnit = GetCurrentRunUnitName().ToLowerInvariant();
                     subtitleLabel.text = $"Restart this {runUnit}?";
                     confirmationLabel.text = $"Restart the current {runUnit} from its original seed and setup? Progress since the {runUnit} began will be discarded.";
+                    SetButtonLabel(confirmButton, $"Restart {GetCurrentRunUnitName()}");
                     break;
                 case PendingAction.ReturnToMainMenu:
                     subtitleLabel.text = "Leave the current run?";
                     confirmationLabel.text = "Return to the main menu? Your current game will be saved and can be resumed later.";
+                    SetButtonLabel(confirmButton, "Save & Leave");
                     break;
                 case PendingAction.ExitGame:
                     subtitleLabel.text = "Close Fungus Toast?";
                     confirmationLabel.text = "Exit the game now? Your current game will be saved and can be resumed later.";
+                    SetButtonLabel(confirmButton, "Save & Quit");
                     break;
             }
 

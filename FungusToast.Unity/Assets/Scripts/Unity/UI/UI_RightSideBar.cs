@@ -811,9 +811,15 @@ namespace FungusToast.Unity.UI
             endgameCountdownCoachmark?.HideImmediate();
         }
 
+        private const float MinOccupancyGainForDraftProjection = 0.5f;
+        private int lastTrackedOccupancyRound = -1;
+        private float lastTrackedOccupancyPercent;
+        private float recentOccupancyGainPerRound;
+
         public void SetRoundAndOccupancy(int round, float occupancy)
         {
-            string mycovariantDraftTiming = BuildMycovariantDraftTimingText(round);
+            TrackOccupancyGain(round, occupancy);
+            string mycovariantDraftTiming = BuildMycovariantDraftTimingText(round, ProjectLastRound(round, occupancy));
             roundAndOccupancyText.text = $"<b>Round:</b> {round}\n<b>Occupancy:</b> {occupancy:F2}%\n<b>Mycovariant Draft:</b> {mycovariantDraftTiming}";
             ApplyRoundAndOccupancyLayout();
             RefreshDraftHistoryAvailability();
@@ -854,7 +860,37 @@ namespace FungusToast.Unity.UI
                 $"The Round number increases after each Decay Phase. Occupancy % represents the percentage of the board that is occupied. Once the board reaches {threshold:P0} occupancy, a {GameBalance.TurnsAfterEndGameTileOccupancyThresholdMet}-round end-of-game countdown starts.");
         }
 
-        private static string BuildMycovariantDraftTimingText(int currentRound)
+        // Occupancy gained over the last round, used to warn when the next draft is likely to
+        // fall after the game ends (small boards often finish before the first draft round).
+        private void TrackOccupancyGain(int round, float occupancyPercent)
+        {
+            if (round == lastTrackedOccupancyRound + 1)
+            {
+                recentOccupancyGainPerRound = occupancyPercent - lastTrackedOccupancyPercent;
+            }
+            else if (round != lastTrackedOccupancyRound)
+            {
+                recentOccupancyGainPerRound = 0f;
+            }
+
+            lastTrackedOccupancyRound = round;
+            lastTrackedOccupancyPercent = occupancyPercent;
+        }
+
+        private int? ProjectLastRound(int round, float occupancyPercent)
+        {
+            if (recentOccupancyGainPerRound < MinOccupancyGainForDraftProjection)
+            {
+                return null;
+            }
+
+            int boardArea = board?.PlayableTileCount ?? (GameBalance.BoardWidth * GameBalance.BoardHeight);
+            float thresholdPercent = GameBalance.GetGameEndTileOccupancyThreshold(boardArea) * 100f;
+            int roundsToThreshold = Mathf.Max(0, Mathf.CeilToInt((thresholdPercent - occupancyPercent) / recentOccupancyGainPerRound));
+            return round + roundsToThreshold + GameBalance.TurnsAfterEndGameTileOccupancyThresholdMet;
+        }
+
+        private static string BuildMycovariantDraftTimingText(int currentRound, int? projectedLastRound)
         {
             var gameManager = GameManager.Instance;
             bool isDraftPhaseActive = gameManager != null && gameManager.IsDraftPhaseActive;
@@ -881,6 +917,11 @@ namespace FungusToast.Unity.UI
             if (countdownRoundsRemaining.HasValue && nextDraftRound.Value > currentRound + countdownRoundsRemaining.Value - 1)
             {
                 return "No more drafts";
+            }
+
+            if (projectedLastRound.HasValue && nextDraftRound.Value > projectedLastRound.Value)
+            {
+                return $"Round {nextDraftRound.Value}, if the game lasts";
             }
 
             int roundsRemaining = nextDraftRound.Value - currentRound;

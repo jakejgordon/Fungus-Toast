@@ -2565,3 +2565,11 @@ independently shippable commit.
 - Manual Unity gate: blocked target vs clear corridor, reachable marker/blocked spiral, move off board/UI, Cancel/Esc, confirm, menu/restart cleanup, banner readability and no compile errors/new warnings. Portable source contracts are not Unity verification.
 - Warning replaces (rather than appends to) the ordinary instruction so it fits the existing compact banner; moving to a clear target or clearing hover restores normal instructions. Placement remains allowed for useful growth before the barrier.
 - Validated: focused Beacon35, full Core772 + Simulation290 pass; build0errors/warnings; warning lifecycle source-contract script passes. One-game artifact beacon_rot_warning_g1_seed20261008 has identical outcome to pre-warning beacon_rot_barrier_g1_seed20261008 with all hashes verified. DLL/plugin refreshed and equal. Unity banner interaction/compile remains manual.
+
+
+## 2026-12-10 — Remaining 2026-12-09 UX audit findings
+
+- Branch `fix/ux-audit-remaining` fixes A04, B01–B07 (B07 in part), B09, B11, C03–C05 and the draft-feed coroutine error; details and evidence are in `UX-Playtest-2026-09-17/observations.md` under "2026-12-10 audit: remaining-findings remediation". Unity-only, no Core, scene or save changes.
+- Validation: worktree Editor recompile 0 errors / 0 warnings; Play Mode captures of Settings, Custom Game setup, board sizes, mold step, Welcome, the mutation tree intro, targeting banner, pause confirmations, campaign hub and setup, Stage 1 results, the adaptation picker and Stage 2 start. Captures are in the worktree's `TEMP/ux-fix/`.
+- The smoke script now presses **Next** then **Start Game** in Custom Game.
+- Open: B08, B10, B12, C01, C02, C06–C10.

@@ -474,6 +474,7 @@ namespace FungusToast.Unity
         private const float PromptButtonGap = 12f;
         private const float AutoPlacementCoachmarkWidth = 340f;
         private const float AutoPlacementCoachmarkHeight = 148f;
+        private const float PromptTextMinFontSize = 16f;
 
         private readonly GameObject selectionPromptPanel;
         private readonly TextMeshProUGUI selectionPromptText;
@@ -485,6 +486,7 @@ namespace FungusToast.Unity
         private MoldButtonTooltipProvider selectionPromptActionTooltipProvider;
         private TooltipTrigger selectionPromptActionTooltipTrigger;
         private CoachmarkLayoutUtility.CoachmarkCard autoPlacementCoachmark;
+        private bool selectionPromptTextAutoSizeConfigured;
 
         public SelectionPromptService(
             GameObject selectionPromptPanel,
@@ -602,6 +604,16 @@ namespace FungusToast.Unity
             if (selectionPromptText != null)
             {
                 selectionPromptText.alignment = TextAlignmentOptions.Center;
+            // Long prompts (for example targeting instructions) must shrink to fit the one-line
+            // banner instead of wrapping out of it onto the board.
+            if (!selectionPromptTextAutoSizeConfigured)
+            {
+                selectionPromptText.fontSizeMax = selectionPromptText.fontSize;
+                selectionPromptText.fontSizeMin = Mathf.Min(PromptTextMinFontSize, selectionPromptText.fontSize);
+                selectionPromptText.enableAutoSizing = true;
+                selectionPromptTextAutoSizeConfigured = true;
+            }
+
             }
 
             ConfigureSelectionPromptRaycasts(selectionPromptCancelButton != null
