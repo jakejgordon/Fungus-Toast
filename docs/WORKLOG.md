@@ -1,5 +1,17 @@
 # Fungus-Toast Worklog
 
+## Anabolic Inversion nerfed to a true catch-up mutation — 2026-12-11
+
+A 3,000-game mutation sweep (Testing + Proven, 4/6/8 players, 25 seeds; scripts in `TEMP/mutbal/`) put
+every Anabolic-first AI at the top (53-73% win rate vs a 17% fair share). Jake approved a nerf.
+`Player.RollAnabolicInversionBonus` now returns 0 at or above the average colony size (the description
+already said "when you trail"), and `AnabolicInversionGapBonusPerLevel` drops from 0.30 to 0.15.
+Fixed 8-player Testing lineup, seed 777, 100 games: `TST_BalancedControl_AnabolicFirst` 63% on main;
+rule only 56%; rule + 0.15 36% (Autolytic Reclaimer 36%); rule + 0.10 39%; rule + 0.05 42%; mutation
+zeroed 13%, which confirms the payout was the driver. Proven lineup, seed 4242: VerdantReclaimer 59%
+-> 48% (share 1.79 -> 1.63), AnabolicFirst 28% -> 23%. `dotnet test FungusToast.sln`: Core 795,
+Simulation 313, 0 failed. Campaign stages fielding Anabolic AIs need re-measuring by the campaign retune.
+
 ## Agent Play Mode is silent by default — 2026-12-11
 
 Jake asked for agent development without sound. `FungusToast.Unity/Assets/Editor/AgentPlayModeAudio.cs`
