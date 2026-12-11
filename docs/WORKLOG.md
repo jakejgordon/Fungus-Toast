@@ -1,5 +1,13 @@
 # Fungus-Toast Worklog
 
+## Tougher Stage 9-10 opponents after the engine fixes — 2026-12-11
+
+Jake approved tougher Stage 9-10 opponents. On `cee3670c` the 100-game baseline was Stages 5-11
+72/54/58/49/56/43/46%. Changes: AI bonus table 0,0,0,0,0,3,5,6,6; Stage 8 pool, Stage 9 and Stage 10
+lineups strengthened (details in CAMPAIGN_HELPER.md). 100-game confirmation (seed 20260327, read with
+`analyze_balance.py`): Stages 5-11 72.5/54/44/31.5/30.5/21/37%. Stages 6-8 inside band, Stage 5 2.5 points
+over, Stage 9 5.5 over, Stage 10 11 over; Stage 11 now easier than Stage 10. Tests: Core 801, Simulation 313.
+
 ## Engine review fixes — 2026-12-11
 
 From the December engine review ([report](https://claude.ai/artifact/AiMSmMCukesHPsdeWVqKmP)), approved by

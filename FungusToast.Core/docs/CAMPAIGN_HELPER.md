@@ -345,6 +345,29 @@ Stage 6 moved from +2 to +3. Current numbers (100 games, seed `20260327`):
 After the Anabolic Inversion payout cap (`efe9f883`), Stages 5-8 measured 69.5/43/44/31% (100 games, seed
 `20260327`), all inside their bands, so the bonus table was left as is.
 
+### After the engine review fixes and the Stage 9-10 lineup pass (2026-12-11)
+
+The engine fixes (`cee3670c`) moved Stages 7-8 back up to 58/49%. The bonus table is now 0,0,0,0,0,3,5,6,6,
+and Stages 8-10 field stronger opponents: Stage 8's pool swaps WildfireBloom and ReclaimShell for AI4 and AI6;
+Stage 9 replaces Scavenger, TempoReclaim, Thanatophyte and NecrotoxinGauntlet with AI4, CreepingNecro,
+KillReclaim and PutridTendrils; Stage 10 replaces Scavenger, TempoReclaim, CreepingRegression and LateSpike
+with CreepingNecro, KillReclaim, PutridTendrils and `TST_Campaign7_KillReclaim_Offset8`. Raising Stage 10's
+bonus to +8 did not move it, and HoardsporeRegent plus BeaconRegression made it easier (40% in a 50-game
+screen). Current numbers (100 games, seed `20260327`):
+
+| Stage | Preset | AI bonus | Proxy win rate (Wilson 95%) | Target | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| 5 | `Campaign4` | +0 | 72.5% (63-80) | 50-70% | above |
+| 6 | `Campaign5` | +3 | 54% (44-63) | 35-55% | inside |
+| 7 | `Campaign6` | +5 | 44% (35-54) | 25-45% | inside |
+| 8 | `Campaign7` | +6 | 31.5% (23-41) | 15-35% | inside |
+| 9 | `Campaign8` | +6 | 30.5% (22-40) | 10-25% | above |
+| 10 | `Campaign9` | +6 | 21% (14-30) | 0-10% | above |
+| 11 | `Campaign10` | +6 | 37% (28-47) | not set | - |
+
+Stages 5-10 now get harder in order, though Stage 9 is only about as hard as Stage 8, and Stages 9-10 sit
+above their bands. Stage 11 is easier than Stage 10.
+
 Stages 9-11 do not get steadily harder with more Adaptations (Stage 9 measured 38% at +5 and 56% at +6 in
 50-game screens), so they need lineup work, and they are currently easier than Stage 8.
 

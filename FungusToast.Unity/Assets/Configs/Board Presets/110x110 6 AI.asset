@@ -16,13 +16,13 @@ MonoBehaviour:
   boardWidth: 110
   boardHeight: 110
   aiPlayers:
-  - strategyName: CMP_Reclaim_Scavenger_Easy
+  - strategyName: CMP_Bloom_CreepingNecro_Medium
     startingAdaptationIds: []
-  - strategyName: CMP_Economy_TempoReclaim_Medium
+  - strategyName: CMP_Economy_KillReclaim_Medium
     startingAdaptationIds: []
-  - strategyName: CMP_Bloom_CreepingRegression_Elite
+  - strategyName: CMP_Growth_PutridTendrils_Medium
     startingAdaptationIds: []
-  - strategyName: CMP_Economy_LateSpike_Hard
+  - strategyName: TST_Campaign7_KillReclaim_Offset8
     startingAdaptationIds: []
   - strategyName: AI5
     startingAdaptationIds: []

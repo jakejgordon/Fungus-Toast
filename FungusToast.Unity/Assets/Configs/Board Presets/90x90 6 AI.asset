@@ -20,10 +20,10 @@ MonoBehaviour:
   aiStrategyPool:
   - CMP_TierCap_GrowthResilience_Easy
   - CMP_Bloom_FortifyMimic_Medium
-  - CMP_Growth_WildfireBloom_Medium
+  - AI4
   - CMP_Bloom_NecrotoxinGauntlet_Elite
   - CMP_Bloom_Thanatophyte_Elite
-  - CMP_Defense_ReclaimShell_Easy
+  - AI6
   - CMP_Growth_Pressure_Medium
   - CMP_Reclaim_Scavenger_Easy
   poolAdaptationOverrides: []

@@ -13,7 +13,7 @@ namespace FungusToast.Core.Config
         /// </summary>
         public static readonly int[] StageBonusStartingAdaptationsByLevelIndex =
         {
-            0, 0, 0, 0, 0, 3, 3, 4, 5
+            0, 0, 0, 0, 0, 3, 5, 6, 6
         };
     }
 }
