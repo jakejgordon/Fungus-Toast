@@ -283,20 +283,14 @@ namespace FungusToast.Unity.UI.Icons
             IconGlyphs.KillMark(canvas, 76f, 80f, 9f, 3.5f, IconGlyphs.Palette.Enemy);
         }
 
-        /// <summary>Cells along the line between two starting spores caught in snare loops.</summary>
+        /// <summary>A snare: a rope from your spore drawn tight in a noose around the rival's spore.</summary>
         private static void DrawSporalSnare(IconCanvas canvas, Color accent, Color highlight)
         {
-            const float x0 = 20f, y0 = 80f, x1 = 80f, y1 = 20f;
-            canvas.DashedLine(x0, y0, x1, y1, 2.5f, 4f, 3f, IconGlyphs.Palette.Faint);
-            IconGlyphs.Spore(canvas, x0, y0, 7f, accent, highlight);
-            IconGlyphs.EnemySpore(canvas, x1, y1, 7f, IconGlyphs.Palette.Enemy);
-            foreach (float t in new[] { 0.32f, 0.5f, 0.68f })
-            {
-                float x = x0 + (x1 - x0) * t;
-                float y = y0 + (y1 - y0) * t;
-                IconGlyphs.LivingCell(canvas, x, y, 8f, accent);
-                canvas.Ring(x, y, 7.5f, 2.5f, highlight);
-            }
+            IconGlyphs.Spore(canvas, 20f, 78f, 10f, accent, highlight);
+            canvas.Bezier(28f, 70f, 40f, 30f, 56f, 42f, 4.5f, highlight);
+            canvas.Ring(68f, 36f, 15f, 4.5f, highlight);
+            canvas.Line(54f, 42f, 60f, 48f, 4.5f, highlight);
+            IconGlyphs.EnemySpore(canvas, 68f, 36f, 8f, IconGlyphs.Palette.Enemy);
         }
 
         /// <summary>A ring of toxins erupting around a rival's starting spore.</summary>
@@ -378,59 +372,49 @@ namespace FungusToast.Unity.UI.Icons
             }
         }
 
-        /// <summary>Cells appearing in a board corner, drawn there from the colony.</summary>
+        /// <summary>A straight run of cells from your spore into the crusted board corner.</summary>
         private static void DrawCornerConduit(IconCanvas canvas, Color accent, Color highlight)
         {
             Color crust = Color.Lerp(UIStyleTokens.Accent.Putrefaction, UIStyleTokens.Text.Primary, 0.2f);
-            IconGlyphs.CrustBlock(canvas, 10f, 10f, 56f, 8f, crust);
-            IconGlyphs.CrustBlock(canvas, 10f, 10f, 8f, 56f, crust);
-            IconGlyphs.LivingCell(canvas, 26f, 26f, 12f, accent);
-            IconGlyphs.LivingCell(canvas, 40f, 26f, 12f, accent);
-            IconGlyphs.LivingCell(canvas, 26f, 40f, 12f, accent);
-            IconGlyphs.LivingCell(canvas, 74f, 76f, 14f, accent);
-            canvas.DashedLine(66f, 68f, 50f, 52f, 3f, 5f, 3.5f, highlight);
-            canvas.ArrowHead(45f, 47f, -0.707f, -0.707f, 9f, highlight);
+            IconGlyphs.CrustBlock(canvas, 10f, 10f, 58f, 10f, crust);
+            IconGlyphs.CrustBlock(canvas, 10f, 10f, 10f, 80f, crust);
+            IconGlyphs.Spore(canvas, 76f, 76f, 10f, accent, highlight);
+            foreach (float t in new[] { 0f, 1f, 2f })
+            {
+                IconGlyphs.LivingCell(canvas, 32f + t * 13f, 32f + t * 13f, 15f, accent);
+            }
         }
 
-        /// <summary>Cells lifted off the path to the enemy and set back down from their side.</summary>
+        /// <summary>Your cells lifted off the near end of the path and set down against the rival's spore.</summary>
         private static void DrawHyphalDraw(IconCanvas canvas, Color accent, Color highlight)
         {
-            const float x0 = 20f, y0 = 80f, x1 = 80f, y1 = 20f;
-            canvas.DashedLine(x0, y0, x1, y1, 2.5f, 4f, 3f, IconGlyphs.Palette.Faint);
-            IconGlyphs.Spore(canvas, x0, y0, 7f, accent, highlight);
-            IconGlyphs.EnemySpore(canvas, x1, y1, 7f, IconGlyphs.Palette.Enemy);
-            foreach (float t in new[] { 0.26f, 0.4f })
-            {
-                IconGlyphs.DissolvingCell(canvas, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 10f, accent);
-            }
-
-            foreach (float t in new[] { 0.6f, 0.74f })
-            {
-                IconGlyphs.LivingCell(canvas, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 10f, accent);
-            }
-
-            IconGlyphs.FlightArc(canvas, 38f, 56f, 62f, 40f, 12f, 2.5f, highlight);
+            IconGlyphs.Spore(canvas, 14f, 66f, 8f, accent, highlight);
+            IconGlyphs.DissolvingCell(canvas, 30f, 66f, 12f, accent);
+            IconGlyphs.DissolvingCell(canvas, 44f, 66f, 12f, accent);
+            IconGlyphs.LivingCell(canvas, 62f, 66f, 13f, accent);
+            IconGlyphs.LivingCell(canvas, 76f, 66f, 13f, accent);
+            IconGlyphs.EnemySpore(canvas, 90f, 66f, 7f, IconGlyphs.Palette.Enemy);
+            canvas.Bezier(36f, 54f, 52f, 14f, 68f, 50f, 4.5f, highlight);
+            canvas.ArrowHead(70f, 56f, 0.35f, 0.94f, 11f, highlight);
         }
 
-        /// <summary>A cell dying while the dead tile beside it is reclaimed.</summary>
+        /// <summary>A cell dies and, in passing, its dead neighbour springs back to life.</summary>
         private static void DrawNecrophoricAdaptation(IconCanvas canvas, Color accent, Color highlight)
         {
-            IconGlyphs.LivingCell(canvas, 30f, 52f, 18f, accent);
-            IconGlyphs.KillMark(canvas, 30f, 52f, 6f, 3f, IconGlyphs.Palette.Enemy);
-            canvas.Arrow(42f, 52f, 57f, 52f, 3f, 8f, highlight);
-            IconGlyphs.DeadCell(canvas, 70f, 52f, 20f, IconGlyphs.Palette.Dead);
-            IconGlyphs.LivingCell(canvas, 70f, 52f, 11f, accent);
+            IconGlyphs.DeadCell(canvas, 30f, 52f, 26f, IconGlyphs.Palette.Dead);
+            canvas.Arrow(46f, 52f, 58f, 52f, 4f, 10f, highlight);
+            IconGlyphs.LivingCell(canvas, 74f, 52f, 26f, accent);
+            IconGlyphs.Sparkle(canvas, 84f, 30f, 7f, 2.5f, highlight);
         }
 
-        /// <summary>A failed reclaim struck out, and the second root-like attempt landing.</summary>
+        /// <summary>Root-like rhizomorphs reaching from your cell into a dead tile, with a second try after a miss.</summary>
         private static void DrawReclamationRhizomorphs(IconCanvas canvas, Color accent, Color highlight)
         {
-            IconGlyphs.LivingCell(canvas, 26f, 52f, 16f, accent);
-            IconGlyphs.DeadCell(canvas, 72f, 52f, 18f, IconGlyphs.Palette.Dead);
-            canvas.Arrow(37f, 40f, 60f, 40f, 2.5f, 7f, IconGlyphs.Palette.Faint);
-            IconGlyphs.KillMark(canvas, 48f, 40f, 4f, 2.5f, IconGlyphs.Palette.Enemy);
-            canvas.Bezier(37f, 62f, 48f, 72f, 56f, 62f, 3f, highlight);
-            canvas.ArrowHead(62f, 60f, 0.94f, -0.34f, 8f, highlight);
+            IconGlyphs.LivingCell(canvas, 22f, 56f, 22f, accent);
+            IconGlyphs.DeadCell(canvas, 76f, 56f, 24f, IconGlyphs.Palette.Dead);
+            IconGlyphs.Rhizomorph(canvas, 32f, 48f, 62f, 30f, -4f, 4f, IconGlyphs.Darken(highlight, 0.35f));
+            IconGlyphs.KillMark(canvas, 64f, 28f, 5f, 3.4f, IconGlyphs.Palette.Enemy);
+            IconGlyphs.Rhizomorph(canvas, 32f, 62f, 66f, 58f, 6f, 5f, highlight);
         }
 
         /// <summary>A bastion: a wall of three shielded cells standing in front of the colony.</summary>
@@ -445,14 +429,17 @@ namespace FungusToast.Unity.UI.Icons
             IconGlyphs.LivingCell(canvas, 28f, 52f, 18f, Color.Lerp(accent, background, 0.35f));
         }
 
-        /// <summary>One resistant cell placed anywhere on the board along a flight arc.</summary>
+        /// <summary>A syringe inoculating one resistant cell exactly where you choose.</summary>
         private static void DrawSurgicalInoculation(IconCanvas canvas, Color accent, Color highlight, Color background)
         {
-            IconGlyphs.LivingCell(canvas, 24f, 74f, 16f, accent);
-            IconGlyphs.EmptyTile(canvas, 74f, 52f, 12f, IconGlyphs.Palette.Faint);
-            IconGlyphs.EmptyTile(canvas, 56f, 30f, 12f, IconGlyphs.Palette.Faint);
-            IconGlyphs.FlightArc(canvas, 32f, 66f, 70f, 34f, 12f, 2.5f, highlight);
-            IconGlyphs.ResistantCell(canvas, 74f, 30f, 14f, accent, IconGlyphs.MarkFor(accent));
+            Color glass = IconGlyphs.Lighten(highlight, 0.2f);
+            canvas.Line(16f, 16f, 22f, 22f, 6f, glass);
+            canvas.Line(10f, 28f, 28f, 10f, 4f, glass);
+            canvas.Line(22f, 22f, 50f, 50f, 14f, glass);
+            canvas.Line(28f, 28f, 46f, 46f, 7f, accent);
+            canvas.Line(40f, 60f, 60f, 40f, 4f, glass);
+            canvas.Line(50f, 50f, 62f, 62f, 3f, glass);
+            IconGlyphs.ResistantCell(canvas, 74f, 74f, 24f, accent, IconGlyphs.MarkFor(accent));
         }
 
         /// <summary>Resistance spreading from a shielded cell to a neighbour, diagonals included.</summary>
@@ -492,20 +479,13 @@ namespace FungusToast.Unity.UI.Icons
             IconGlyphs.ResistantCell(canvas, 52f, 54f, 24f, accent, mark);
         }
 
-        /// <summary>A conduit of cells reaching from your spore straight at a rival's.</summary>
+        /// <summary>A root-like conduit growing from your spore straight at the strongest rival, its tip hardened.</summary>
         private static void DrawAggressotropicConduit(IconCanvas canvas, Color accent, Color highlight)
         {
-            const float x0 = 20f, y0 = 80f, x1 = 74f, y1 = 30f;
-            IconGlyphs.Spore(canvas, x0, y0, 7f, accent, highlight);
-            IconGlyphs.EnemySpore(canvas, x1, y1, 7f, IconGlyphs.Palette.Enemy);
-            foreach (float t in new[] { 0.25f, 0.4f, 0.55f })
-            {
-                IconGlyphs.LivingCell(canvas, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 10f, accent);
-            }
-
-            float dx = x1 - x0, dy = y1 - y0;
-            float length = (float)Math.Sqrt(dx * dx + dy * dy);
-            canvas.ArrowHead(x0 + dx * 0.76f, y0 + dy * 0.76f, dx / length, dy / length, 9f, highlight);
+            IconGlyphs.Spore(canvas, 18f, 80f, 10f, accent, highlight);
+            IconGlyphs.Rhizomorph(canvas, 26f, 72f, 52f, 54f, 8f, 7f, accent);
+            IconGlyphs.ResistantCell(canvas, 58f, 50f, 20f, accent, IconGlyphs.MarkFor(accent));
+            IconGlyphs.EnemySpore(canvas, 80f, 34f, 9f, IconGlyphs.Palette.Enemy);
         }
 
         private static void DrawFallback(IconCanvas canvas, Color accent, Color highlight)
