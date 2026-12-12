@@ -560,13 +560,25 @@ namespace FungusToast.Unity.UI.MutationTree
                         : RequirementStatusBadgeSize + RequirementStatusBadgeToLabelGap + RequirementStatusBadgeLeftInset,
                     ChipLabelVerticalInset);
                 SetRequirementStatusBadge(button.GetComponentInChildren<RequirementStatusBadge>(true), chip.Status);
-                Image image = button.GetComponent<Image>();
-                image.color = Color.Lerp(UIStyleTokens.Surface.PanelSecondary, chip.Accent, 0.16f);
+                // The tint lives in the colour block, not the image: a ColorTint
+                // transition multiplies the two, and tint x panel-secondary block
+                // rendered these chips near black.
                 UIStyleTokens.Button.ApplyPanelSecondaryStyle(button);
-                image.color = Color.Lerp(UIStyleTokens.Surface.PanelSecondary, chip.Accent, 0.16f);
+                Color chipFill = Color.Lerp(UIStyleTokens.Surface.PanelSecondary, chip.Accent, ChipAccentBlend);
+                button.GetComponent<Image>().color = Color.white;
+                ColorBlock chipColors = button.colors;
+                chipColors.normalColor = chipFill;
+                chipColors.highlightedColor = Color.Lerp(chipFill, UIStyleTokens.Text.Primary, ChipHoverLift);
+                chipColors.selectedColor = chipColors.highlightedColor;
+                chipColors.pressedColor = UIStyleTokens.Surface.PanelPrimary;
+                chipColors.colorMultiplier = 1f;
+                button.colors = chipColors;
                 button.onClick.AddListener(() => focusMutation?.Invoke(chip.MutationId));
             }
         }
+
+        private const float ChipAccentBlend = 0.16f;
+        private const float ChipHoverLift = 0.12f;
 
         private Button CreateChipButton(RectTransform parent)
         {

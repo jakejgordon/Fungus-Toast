@@ -11,6 +11,12 @@ namespace FungusToast.Unity.UI
     [RequireComponent(typeof(RectTransform))]
     public class SidebarResizer : MonoBehaviour
     {
+        // Canvas units (the canvas matches height at 1080). 20% of a 16:9 canvas is
+        // 384 and of a 21:9 canvas 516; past this the sidebar content stops gaining
+        // anything and the board's surroundings should take the width instead
+        // (32:9 would otherwise give each sidebar 768).
+        private const float MaximumSidebarWidth = 520f;
+
         [Tooltip("Fraction of the total screen width to use for the sidebar (e.g., 0.2 = 20%)")]
         [Range(0.1f, 0.5f)]
         public float sidebarWidthFraction = 0.2f; // 20% of the screen width
@@ -23,7 +29,20 @@ namespace FungusToast.Unity.UI
         {
             rectTransform = GetComponent<RectTransform>();
             rootCanvas = GetComponentInParent<Canvas>()?.rootCanvas;
+            UseFlatSurface();
             ResizeSidebar();
+        }
+
+        // The scene gives the sidebars a framed placeholder sprite: its grey fill
+        // darkens the PanelPrimary tint and its transparent 1px rim let the board
+        // backdrop show as a tan hairline along the screen edge. A sidebar meets
+        // the screen edge, so it needs no frame; draw the flat token fill.
+        private void UseFlatSurface()
+        {
+            if (TryGetComponent<Image>(out var surface))
+            {
+                surface.sprite = null;
+            }
         }
 
         /// <summary>
@@ -43,7 +62,7 @@ namespace FungusToast.Unity.UI
             // Use CanvasScaler-aware width when possible so the calculation
             // is correct under UI scaling; fall back to raw Screen.width.
             float referenceWidth = GetCanvasWidth();
-            float newWidth = referenceWidth * sidebarWidthFraction;
+            float newWidth = Mathf.Min(referenceWidth * sidebarWidthFraction, MaximumSidebarWidth);
 
             // Avoid redundant layout rebuilds when the width hasn't meaningfully changed
             if (Mathf.Approximately(newWidth, lastAppliedWidth)) return;

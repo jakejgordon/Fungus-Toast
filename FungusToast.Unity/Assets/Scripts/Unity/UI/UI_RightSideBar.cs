@@ -23,13 +23,12 @@ namespace FungusToast.Unity.UI
         private const float RoundAndOccupancyBottomTrim = 10f;
         private const float PlayerSummaryRowSpacing = 5f;
         private const float TopStatsScale = 1.18f;
-        private const float SummaryHeaderScale = 1.10f;
-        private const float SummaryIconColumnWidth = 84f;
-        private const float SummaryStatColumnWidth = 66f;
-        // Use the spare right-side space for the final statistic rather than
-        // leaving a conspicuous gutter after the toxin count.
-        private const float SummaryToxinColumnWidth = 96f;
-        private const float SummaryColumnSpacing = 6f;
+        private const float SummaryHeaderFontSize = 18f;
+        private const float SummaryStatColumnWidth = 50f;
+        // Stat columns are just wide enough for their 18px headers; the spare
+        // row width goes to the flexible player-name column instead.
+        private const float SummaryToxinColumnWidth = 62f;
+        private const float SummaryColumnSpacing = 4f;
         private const int SummaryHorizontalInset = 12;
         private const string TopControlsRowName = "UI_RightSidebarTopControlsRow";
         private const float TopControlsRowBottomPadding = 6f;
@@ -88,7 +87,9 @@ namespace FungusToast.Unity.UI
             {
                 roundAndOccupancyText.color = UIStyleTokens.Text.Primary;
                 ApplyTextScale(roundAndOccupancyText, TopStatsScale);
-                roundAndOccupancyText.fontStyle = FontStyles.Bold;
+                // Labels regular in Text.Secondary, values bold in Text.Primary:
+                // three all-bold lines read as one block with no entry point.
+                roundAndOccupancyText.fontStyle = FontStyles.Normal;
                 ConfigureSingleLineAutosize(roundAndOccupancyText);
                 ApplyRoundAndOccupancyLayout();
             }
@@ -236,15 +237,13 @@ namespace FungusToast.Unity.UI
                 if (label == null) continue;
                 label.color = UIStyleTokens.Text.Primary;
                 label.fontStyle = FontStyles.Bold;
-                ApplyTextScale(label, SummaryHeaderScale);
                 ConfigureSingleLineAutosize(label);
+                // One fixed size for the whole header row; per-label auto-sizing
+                // left "Player" visibly smaller than its neighbours.
+                label.enableAutoSizing = false;
+                label.fontSize = SummaryHeaderFontSize;
 
                 string normalized = label.text?.Trim().ToLowerInvariant() ?? string.Empty;
-                if (normalized.StartsWith("player"))
-                {
-                    label.fontSizeMax = Mathf.Min(label.fontSizeMax, 20f);
-                    label.fontSizeMin = 12f;
-                }
                 if (normalized.StartsWith("alive") || normalized.StartsWith("dead") || normalized.StartsWith("toxin"))
                 {
                     label.alignment = TextAlignmentOptions.Midline;
@@ -270,7 +269,9 @@ namespace FungusToast.Unity.UI
                 headerLayout.childForceExpandHeight = false;
             }
 
-            ApplyColumnWidth(headerRow.Find("UI_BlankPlayerMoldIconHeaderText"), SummaryIconColumnWidth);
+            // Rows put the icon and a flexible name column under "Player", so the
+            // header cell takes the same flexible share and the stat columns line up.
+            ApplyFlexibleColumn(headerRow.Find("UI_BlankPlayerMoldIconHeaderText"));
             ApplyColumnWidth(headerRow.Find("UI_AliveHeaderText"), SummaryStatColumnWidth);
             ApplyColumnWidth(headerRow.Find("UI_DeadHeaderText"), SummaryStatColumnWidth);
             ApplyColumnWidth(headerRow.Find("UI_ToxinHeaderText"), SummaryToxinColumnWidth);
@@ -279,8 +280,26 @@ namespace FungusToast.Unity.UI
             if (identityHeader != null)
             {
                 identityHeader.text = "Player";
-                identityHeader.alignment = TextAlignmentOptions.Midline;
+                identityHeader.alignment = TextAlignmentOptions.MidlineLeft;
             }
+        }
+
+        private static void ApplyFlexibleColumn(Transform cell)
+        {
+            if (cell == null)
+            {
+                return;
+            }
+
+            var layout = cell.GetComponent<LayoutElement>();
+            if (layout == null)
+            {
+                layout = cell.gameObject.AddComponent<LayoutElement>();
+            }
+
+            layout.minWidth = 0f;
+            layout.preferredWidth = -1f;
+            layout.flexibleWidth = 1f;
         }
 
         private static void ApplyColumnWidth(Transform cell, float width)
@@ -811,6 +830,10 @@ namespace FungusToast.Unity.UI
             endgameCountdownCoachmark?.HideImmediate();
         }
 
+        private static readonly string StatLabelColorHex = ColorUtility.ToHtmlStringRGB(UIStyleTokens.Text.Secondary);
+
+        private static string StatLabel(string label) => $"<color=#{StatLabelColorHex}>{label}:</color>";
+
         private const float MinOccupancyGainForDraftProjection = 0.5f;
         private int lastTrackedOccupancyRound = -1;
         private float lastTrackedOccupancyPercent;
@@ -820,7 +843,10 @@ namespace FungusToast.Unity.UI
         {
             TrackOccupancyGain(round, occupancy);
             string mycovariantDraftTiming = BuildMycovariantDraftTimingText(round, ProjectLastRound(round, occupancy));
-            roundAndOccupancyText.text = $"<b>Round:</b> {round}\n<b>Occupancy:</b> {occupancy:F2}%\n<b>Mycovariant Draft:</b> {mycovariantDraftTiming}";
+            roundAndOccupancyText.text =
+                $"{StatLabel("Round")} <b>{round}</b>\n" +
+                $"{StatLabel("Occupancy")} <b>{occupancy:F2}%</b>\n" +
+                $"{StatLabel("Mycovariant Draft")} <b>{mycovariantDraftTiming}</b>";
             ApplyRoundAndOccupancyLayout();
             RefreshDraftHistoryAvailability();
         }

@@ -10,7 +10,9 @@ namespace FungusToast.Unity.UI
     {
         private const float PhaseLabelScale = 1.10f;
         private const float CycleLabelScale = 1.12f;
-        private const float InactiveAlpha = 0.52f;
+        // Full Text.Muted: at 0.52 alpha the upcoming steps measured about 2.8:1 on the
+        // sidebar, under WCAG 4.5:1. Muted (5.0:1) still sits clearly below the lit step.
+        private const float InactiveAlpha = 1f;
         private const float CompletedAlpha = 0.90f;
         private const float SecondaryScaleMultiplier = 1.04f;
         private const float PrimaryScaleMultiplier = 1.12f;

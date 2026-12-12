@@ -1555,6 +1555,17 @@ namespace FungusToast.Unity.UI.MutationTree
 
             CacheMutationPanelLayoutReferences();
 
+            // The panel's own fill shows behind the header row and any canvas the
+            // workspace leaves uncovered. Give it the sidebar surface so it reads
+            // as chrome around the workspace rather than as a black void.
+            if (mutationTreeRect.TryGetComponent<Image>(out var panelImage))
+            {
+                // The scene's grey placeholder sprite multiplies the tint down to near
+                // black, so draw a flat token fill instead.
+                panelImage.sprite = null;
+                panelImage.color = UIStyleTokens.Surface.PanelPrimary;
+            }
+
             float targetWidth = GetTargetPanelWidth();
             if (targetWidth > 0f)
             {
@@ -1769,7 +1780,18 @@ namespace FungusToast.Unity.UI.MutationTree
             mutationScrollViewRect.anchorMax = Vector2.one;
             mutationScrollViewRect.pivot = new Vector2(0f, 1f);
             mutationScrollViewRect.anchoredPosition = new Vector2(0f, -topInset);
-            mutationScrollViewRect.sizeDelta = new Vector2(-(inspectorWidth + (MutationInspectorPanel.OuterGap * 2f)), -topInset);
+
+            // On a wide canvas the inspector fits beside the tree on either side,
+            // so the workspace spans the whole panel and the tree sits in its
+            // centre. Reserving the inspector's width on the right only made sense
+            // when the inspector has to overlap the workspace; on ultrawide it left
+            // the tree off-centre with a dead strip of canvas on the right.
+            float inspectorReserve = inspectorWidth + (MutationInspectorPanel.OuterGap * 2f);
+            float contentWidth = mutationScrollViewContentRect != null ? mutationScrollViewContentRect.rect.width : 0f;
+            bool inspectorFitsBesideTree = contentWidth > 0f
+                && mutationTreeRect != null
+                && mutationTreeRect.rect.width >= contentWidth + (inspectorReserve * 2f);
+            mutationScrollViewRect.sizeDelta = new Vector2(inspectorFitsBesideTree ? 0f : -inspectorReserve, -topInset);
 
             ScrollRect scrollRect = mutationScrollViewRect.GetComponent<ScrollRect>();
             if (scrollRect != null)
@@ -1952,6 +1974,10 @@ namespace FungusToast.Unity.UI.MutationTree
             float topInset = GetMutationPanelTopInset();
             cachedMutationPanelTopInset = topInset;
             ApplyResponsiveMutationPanelLayout(topInset);
+            if (mutationTreeBuilder != null)
+            {
+                mutationTreeBuilder.RefreshHeaderLabelSizes();
+            }
             ForceMutationPanelLayoutRebuild();
             PositionMutationInspector(topInset);
 

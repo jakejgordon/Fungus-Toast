@@ -13,6 +13,12 @@ namespace FungusToast.Unity.UI.MutationTree
     {
         private const float HeaderTitleHeight = 40f;
         private const float HeaderLabelPadding = 10f;
+        // Every category header shares one label size: the largest that fits the
+        // longest name in its column, within these bounds. Per-header auto-sizing
+        // gave three different sizes across one row.
+        private const float HeaderLabelMinFontSize = 16f;
+        private const float HeaderLabelMaxFontSize = 26f;
+        private const float HeaderLabelMeasureFontSize = 100f;
         private const float MutationNodeWidth = 132f;
         private const float MutationNodeHeight = 120f;
 
@@ -44,6 +50,7 @@ namespace FungusToast.Unity.UI.MutationTree
         [SerializeField] private RectTransform driftColumn;
         [SerializeField] private RectTransform mycelialSurgesColumn;
         private RectTransform plannedSubstrateEcologyColumn;
+        private readonly List<(TextMeshProUGUI label, float width)> headerLabels = new List<(TextMeshProUGUI label, float width)>();
 
 
         public List<MutationNodeUI> BuildTree(
@@ -78,6 +85,8 @@ namespace FungusToast.Unity.UI.MutationTree
             ClearColumn(driftColumn);
             ClearColumn(mycelialSurgesColumn);
             ClearColumn(plannedSubstrateEcologyColumn);
+
+            headerLabels.Clear();
 
             // Instantiate headers at index 0 in each column
             foreach (MutationCategoryPresentation presentation in MutationCategoryPresentationCatalog.Ordered)
@@ -167,6 +176,7 @@ namespace FungusToast.Unity.UI.MutationTree
                     // Auto-sizing fits the label to the rect exactly, so without a margin long
                     // names sit flush against the header edges.
                     headerText.margin = new Vector4(HeaderLabelPadding, 0f, HeaderLabelPadding, 0f);
+                    headerLabels.Add((headerText, columnWidth));
                 }
 
                 var headerLayout = headerGO.GetComponent<LayoutElement>();
@@ -198,6 +208,8 @@ namespace FungusToast.Unity.UI.MutationTree
                     CreatePlannedLaneCard(parentColumn, presentation);
                 }
             }
+
+            RefreshHeaderLabelSizes();
 
             List<MutationNodeUI> createdNodes = new List<MutationNodeUI>();
 
@@ -315,10 +327,13 @@ namespace FungusToast.Unity.UI.MutationTree
             titleRect.anchoredPosition = Vector2.zero;
             titleRect.sizeDelta = new Vector2(0f, 38f);
             TextMeshProUGUI title = titleObject.GetComponent<TextMeshProUGUI>();
-            title.text = "Mycelial Bloom > 4 Tendrils > Mycotropic Induction";
-            title.fontSize = 14f;
-            title.fontSizeMax = 14f;
-            title.fontSizeMin = 10f;
+            // The old breadcrumb ("Mycelial Bloom > 4 Tendrils > Mycotropic Induction")
+            // auto-shrank to 10px and still truncated; the dependency lines already
+            // show the path, so the card only needs a name at a readable size.
+            title.text = "Directional Tendrils";
+            title.fontSize = UIStyleTokens.Typography.CaptionMinimum;
+            title.fontSizeMax = UIStyleTokens.Typography.CaptionMinimum;
+            title.fontSizeMin = UIStyleTokens.Typography.MicroMinimum;
             title.enableAutoSizing = true;
             title.textWrappingMode = TextWrappingModes.NoWrap;
             title.overflowMode = TextOverflowModes.Truncate;
@@ -394,6 +409,39 @@ namespace FungusToast.Unity.UI.MutationTree
 
             tooltipTrigger.SetStaticText(tooltipText);
             tooltipTrigger.SetAutoPlacementOffsetX(12f);
+        }
+
+        /// <summary>
+        /// Sizes every category header label to the largest size at which the
+        /// longest name still fits its column. TMP only measures while the labels
+        /// are active, so the mutation panel calls this again once it is open.
+        /// </summary>
+        public void RefreshHeaderLabelSizes()
+        {
+            if (headerLabels.Count == 0 || headerLabels.Exists(entry => entry.label == null || !entry.label.isActiveAndEnabled))
+            {
+                return;
+            }
+
+            float size = HeaderLabelMaxFontSize;
+            foreach (var (label, width) in headerLabels)
+            {
+                label.enableAutoSizing = false;
+                label.fontSize = HeaderLabelMeasureFontSize;
+                float measured = label.GetPreferredValues(label.text, float.PositiveInfinity, float.PositiveInfinity).x;
+                float available = width - (HeaderLabelPadding * 2f);
+                if (measured > 0f && available > 0f)
+                {
+                    size = Mathf.Min(size, HeaderLabelMeasureFontSize * available / measured);
+                }
+            }
+
+            size = Mathf.Max(HeaderLabelMinFontSize, Mathf.Floor(size));
+            foreach (var (label, _) in headerLabels)
+            {
+                label.fontSize = size;
+                label.textWrappingMode = TextWrappingModes.NoWrap;
+            }
         }
 
         private static void ApplyColumnWidth(MutationCategoryPresentation presentation, RectTransform column)

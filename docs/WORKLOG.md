@@ -1,5 +1,20 @@
 # Fungus-Toast Worklog
 
+## Large-monitor UI polish: docked logs, player table, mutation tree — 2026-12-12
+
+Audit at 3440x1440 (Jake's 34" ultrawide), 1920x1080 and 3840x2160. Changes (Unity UI only, code-first):
+the activity and global logs dock into the empty bottom of each sidebar when it has at least 240 units free
+(open by default, Show/Hide in place) and fall back to the pop-out otherwise (1080p with 8 players); sidebar
+width capped at 520 units; player names sit beside the icon in a flexible column at 16px (were 10px under it,
+truncated); stat columns narrowed and centred under their headers; YOU chip uses the Badge tokens and sits
+under the rank chip; round/occupancy/draft labels in Text.Secondary with bold values; inactive phase steps at
+full alpha (0.52 measured about 2.8:1); mutation tree centred with no dead strip when the panel is wide enough,
+category headers one shared size (16-26px), Directional Tendrils title readable, flat PanelPrimary fills where
+a grey placeholder sprite darkened panels to near black (tree panel, sidebars, inspector Leads-to chips).
+Verified: `unity recompile` 0 errors / 0 warnings; Play Mode captures at all three resolutions in
+`TEMP/ux-ultrawide/after/` of the worktree (before set in `before/`). The 14 LiberationSans ellipsis warnings
+predate this change. Not verified in a standalone full-screen build; the Game view rendered at native 3440x1440.
+
 ## Mutation balance sweep after the Anabolic nerfs and engine fixes — 2026-12-11
 
 10,080 games on main cee3670c (84 seeds x 4/6/8 players x Testing + Proven x 20 games; `TEMP/mutbal/run10k.sh`,
