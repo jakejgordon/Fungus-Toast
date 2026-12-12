@@ -22,7 +22,7 @@ public class ChitinFortificationMutationTests
         var prereq = Assert.Single(mutation.Prerequisites);
         Assert.Equal(MutationIds.HomeostaticHarmony, prereq.MutationId);
         Assert.Equal(5, prereq.RequiredLevel);
-        Assert.Contains("permanently makes part of your colony Resistant", mutation.Description);
+        Assert.Contains("Makes part of your colony permanently Resistant", mutation.Description);
         Assert.Contains("random non-Resistant living cells per level become Resistant", mutation.Description);
         Assert.Contains("Resistant cells cannot be killed, infested, or poisoned", mutation.Description);
     }

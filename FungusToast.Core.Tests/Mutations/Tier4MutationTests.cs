@@ -24,7 +24,7 @@ public class Tier4MutationTests
         Assert.Equal(2, mutation.Prerequisites.Count);
         Assert.Contains(mutation.Prerequisites, p => p.MutationId == MutationIds.RegenerativeHyphae && p.RequiredLevel == 2);
         Assert.Contains(mutation.Prerequisites, p => p.MutationId == MutationIds.MycotoxinTracer && p.RequiredLevel == 7);
-        Assert.Contains("colonize an empty tile somewhere else on the toast", mutation.Description);
+        Assert.Contains("colonize an empty tile elsewhere on the board", mutation.Description);
         Assert.Contains(mutation, RequireMutation(MutationIds.RegenerativeHyphae).Children);
         Assert.Contains(mutation, RequireMutation(MutationIds.MycotoxinTracer).Children);
     }
@@ -40,7 +40,7 @@ public class Tier4MutationTests
         Assert.Equal(2, mutation.Prerequisites.Count);
         Assert.Contains(mutation.Prerequisites, p => p.MutationId == MutationIds.RegenerativeHyphae && p.RequiredLevel == 3);
         Assert.Contains(mutation.Prerequisites, p => p.MutationId == MutationIds.MycotropicInduction && p.RequiredLevel == 1);
-        Assert.Contains("Regenerative Hyphae can also reclaim diagonally adjacent cells", mutation.Description);
+        Assert.Contains("Regenerative Hyphae can also reclaim diagonally adjacent dead cells", mutation.Description);
     }
 
     [Fact]
@@ -161,7 +161,7 @@ public class Tier4MutationTests
         Assert.Equal(MutationIds.MycotropicInduction, prereq.MutationId);
         Assert.Equal(3, prereq.RequiredLevel);
         Assert.Contains("Max Level Bonus", mutation.Description);
-        Assert.Contains("jump over one blocking toxin", mutation.Description);
+        Assert.Contains("jump over one toxin", mutation.Description);
     }
 
     [Fact]

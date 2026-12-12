@@ -116,7 +116,7 @@ namespace FungusToast.Core.Mycovariants
             {
                 Id = MycovariantIds.AscusBaitId,
                 Name = "Ascus Bait",
-                Description = $"One-time on draft: if Human, gain {MycovariantGameBalance.AscusBaitMutationPointAward} mutation points. If AI, {MycovariantGameBalance.AscusBaitSelfCullPercentage * 100f:0}% of your non-Resistant living cells die at random (rounded up).",
+                Description = $"One-time on draft: if Human, gain {MycovariantGameBalance.AscusBaitMutationPointAward} mutation points. If AI, {MycovariantGameBalance.AscusBaitSelfCullPercentage * 100f:0}% of your non-Resistant living cells (rounded up) die at random.",
                 FlavorText = "A swollen ascus promises easy advantage, luring rash colonies into rupturing their own hyphae.",
                 IconId = "myco_ascus_bait",
                 Type = MycovariantType.Economy,
@@ -191,7 +191,7 @@ namespace FungusToast.Core.Mycovariants
             {
                 Id = MycovariantIds.PerisporeCrownId,
                 Name = "Perispore Crown",
-                Description = $"One-time on draft: if Human, gain {MycovariantGameBalance.PerisporeCrownMutationPointAward} mutation points. If AI, Human toxins erupt in a circle around your starting spore, poisoning every non-Human, non-Resistant living cell and toxifying every empty tile, dead cell, and non-Human toxin in range.",
+                Description = $"One-time on draft: if Human, gain {MycovariantGameBalance.PerisporeCrownMutationPointAward} mutation points. If AI, Human toxins erupt around your starting spore, poisoning non-Human, non-Resistant living cells and toxifying empty tiles, dead cells, and non-Human toxins in range.",
                 FlavorText = "A hardened perispore flowers into a toxin crown, baiting rivals into wreathing their own foothold in decay.",
                 IconId = "myco_perispore_crown",
                 Type = MycovariantType.Economy,

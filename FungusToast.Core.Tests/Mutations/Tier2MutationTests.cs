@@ -81,7 +81,7 @@ public class Tier2MutationTests
         var prereq = Assert.Single(mutation.Prerequisites);
         Assert.Equal(MutationIds.MycelialBloom, prereq.MutationId);
         Assert.Equal(10, prereq.RequiredLevel);
-        Assert.Contains("diagonal growth chance to the northwest", mutation.Description);
+        Assert.Contains("growth chance toward the northwest", mutation.Description);
         Assert.Contains("orthogonal growth chance", mutation.Description);
     }
 

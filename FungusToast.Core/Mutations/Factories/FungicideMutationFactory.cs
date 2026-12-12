@@ -21,7 +21,7 @@ namespace FungusToast.Core.Mutations.Factories
                 id: MutationIds.MycotoxinTracer,
                 name: "Mycotoxin Tracer",
                 description: "Toxifies empty tiles along enemy borders to slow expansion.\n\n" +
-                             "<b>Technical:</b> At the start of each Decay Phase, toxify random empty tiles next to living enemies. Higher levels increase expected toxin output through stronger base rolls, more spillover from failed Growth Phases, and an extra boost when your colony has few living cells. Output is capped by board size, and toxin tiles block normal growth until an effect overgrows them.",
+                             "<b>Technical:</b> At the start of each Decay Phase, toxify random empty tiles next to living enemies. Each level raises the toxin count, with extra toxins from your failed growth attempts and when your colony is small. Toxins block growth until overgrown.",
                 flavorText: "Microscopic chemical trails seep outward, clouding enemy borders in dormant inhibition fields.",
                 type: MutationType.FungicideToxinSpores,
                 effectPerLevel: GameBalance.MycotoxinTracerFailedGrowthWeightPerLevel,
@@ -36,8 +36,8 @@ namespace FungusToast.Core.Mutations.Factories
             helper.MakeChild(new Mutation(
                 id: MutationIds.MycotoxinPotentiation,
                 name: "Mycotoxin Potentiation",
-                description: $"Makes each toxin last longer and gives it a chance to kill nearby enemies.\n\n" +
-                             $"<b>Technical:</b> Each level extends the lifespan of new toxin tiles by {helper.FormatFloat(GameBalance.MycotoxinPotentiationGrowthCycleExtensionPerLevel)} Growth Cycle{(GameBalance.MycotoxinPotentiationGrowthCycleExtensionPerLevel == 1 ? string.Empty : "s")} and adds a {helper.FormatPercent(GameBalance.MycotoxinPotentiationKillChancePerLevel)} chance for each toxin tile to kill an enemy fungal cell orthogonally adjacent (up / down / left / right) during the Decay Phase.",
+                description: $"Toxins last longer and can kill adjacent enemy cells.\n\n" +
+                             $"<b>Technical:</b> Each level adds {helper.FormatFloat(GameBalance.MycotoxinPotentiationGrowthCycleExtensionPerLevel)} Growth Cycle{(GameBalance.MycotoxinPotentiationGrowthCycleExtensionPerLevel == 1 ? string.Empty : "s")} to new toxins' lifespan and gives each toxin a {helper.FormatPercent(GameBalance.MycotoxinPotentiationKillChancePerLevel)} chance to kill an orthogonally adjacent (up / down / left / right) enemy cell each Decay Phase.",
                 flavorText: "Toxins thicken with stabilizing glycoproteins, lingering longer and lashing out at encroaching invaders.",
                 type: MutationType.ToxinKillAura,
                 effectPerLevel: GameBalance.MycotoxinPotentiationKillChancePerLevel,
@@ -53,9 +53,9 @@ namespace FungusToast.Core.Mutations.Factories
             helper.MakeChild(new Mutation(
                 id: MutationIds.PutrefactiveMycotoxin,
                 name: "Putrefactive Mycotoxin",
-                description: $"Lets living cells kill adjacent enemies just by touching them.\n\n" +
-                             $"<b>Technical:</b> Each level adds a {helper.FormatPercent(GameBalance.PutrefactiveMycotoxinEffectPerLevel)} death chance to enemy cells adjacent to your living fungal cells orthogonally (up / down / left / right).\n" +
-                             $"<b>Max Level Bonus:</b> Your active Chemotactic Beacon also applies this kill chance within 2 tiles of its marker, including diagonals.",
+                description: $"Your living cells can kill adjacent enemy cells.\n\n" +
+                             $"<b>Technical:</b> Each level adds a {helper.FormatPercent(GameBalance.PutrefactiveMycotoxinEffectPerLevel)} death chance to each enemy cell orthogonally adjacent (up / down / left / right) to your living cells. Chances from several of your cells add up.\n" +
+                             $"<b>Max Level Bonus:</b> While your Chemotactic Beacon is active, it applies this chance within 2 tiles of its marker, including diagonals.",
                 flavorText: "Secretes lipid-bound mycotoxins through adjacent cell walls, disrupting membrane integrity.",
                 type: MutationType.AdjacentFungicide,
                 effectPerLevel: GameBalance.PutrefactiveMycotoxinEffectPerLevel,
@@ -71,11 +71,11 @@ namespace FungusToast.Core.Mutations.Factories
                 id: MutationIds.SporicidalBloom,
                 name: "Sporicidal Bloom",
                 description:
-                    "Turns a large colony into a wave of toxic spore drops.\n\n" +
-                    "<b>Technical:</b> During the Decay Phase, drop toxic spores scaling with colony size and level at approximately " + helper.FormatPercent(GameBalance.SporicialBloomEffectPerLevel) + " of living cells per level. Spores target tiles outside your territory: hits on enemy living cells poison them, while empty tiles and dead cells are toxified.\n" +
-                    "<b>Max Level Bonus:</b> Removes 25% of empty tiles from the target pool, greatly increasing enemy hit chance.",
+                    "Drops toxic spores outside your territory, scaling with colony size.\n\n" +
+                    "<b>Technical:</b> Each Decay Phase, drop spores on about " + helper.FormatPercent(GameBalance.SporicialBloomEffectPerLevel) + " of your living cell count per level, onto tiles outside your territory. Spores poison enemy living cells and toxify empty tiles and dead cells.\n" +
+                    "<b>Max Level Bonus:</b> Removes 25% of empty tiles from the target pool, so more spores hit enemies.",
                 flavorText:
-                    "Once mature, the colony vents cytotoxic spores that settle everywhere except its own territory. At peak expression, the spores stop wasting themselves on bare crumb.",
+                    "Once mature, the colony vents cytotoxic spores that settle everywhere except its own territory. At peak expression, the spores stop wasting themselves on empty ground.",
                 type: MutationType.FungicideSporeDrop,
                 effectPerLevel: GameBalance.SporicialBloomEffectPerLevel,
                 pointsPerUpgrade: GameBalance.MutationCosts.GetUpgradeCostByTier(MutationTier.Tier4),
@@ -92,8 +92,8 @@ namespace FungusToast.Core.Mutations.Factories
             helper.MakeChild(new Mutation(
                 id: MutationIds.NecrotoxicConversion,
                 name: "Necrotoxic Conversion",
-                description: $"Your toxin kills can turn straight into reclaimed living cells.\n\n" +
-                             $"<b>Technical:</b> Each level grants a {helper.FormatPercent(GameBalance.NecrotoxicConversionReclaimChancePerLevel)} chance to instantly reclaim any cell killed by your toxin effects (Putrefactive Mycotoxin, Mycotoxin Potentiation, Sporicidal Bloom, or Putrefactive Cascade) as a living cell under your control.",
+                description: $"Cells your toxins kill can be reclaimed as your own.\n\n" +
+                             $"<b>Technical:</b> Each level gives a {helper.FormatPercent(GameBalance.NecrotoxicConversionReclaimChancePerLevel)} chance to reclaim any cell killed by your toxins (Putrefactive Mycotoxin, Mycotoxin Potentiation, Sporicidal Bloom, or Putrefactive Cascade) as your own living cell.",
                 flavorText: "Necrotoxin does not wait for the corpse to cool; the colony grows into the tissue it just killed.",
                 type: MutationType.NecrotoxicConversion,
                 effectPerLevel: GameBalance.NecrotoxicConversionReclaimChancePerLevel,
@@ -109,9 +109,9 @@ namespace FungusToast.Core.Mutations.Factories
             helper.MakeChild(new Mutation(
                 id: MutationIds.PutrefactiveRejuvenation,
                 name: "Putrefactive Rejuvenation",
-                description: $"Putrefactive kills can rejuvenate your nearby living cells.\n\n" +
-                             $"<b>Technical:</b> When Putrefactive Mycotoxin kills an adjacent enemy cell, your living cells within {GameBalance.PutrefactiveRejuvenationEffectRadius} tiles (including diagonals) lose {GameBalance.PutrefactiveRejuvenationAgeReductionPerLevel} Growth Cycles of age per level. Each level also boosts Putrefactive Mycotoxin effectiveness by {helper.FormatPercent(GameBalance.PutrefactiveRejuvenationMycotoxinBonusPerLevel)}.\n" +
-                             $"<b>Max Level Bonus:</b> Rejuvenation radius is doubled.",
+                description: $"Putrefactive kills make your nearby living cells younger.\n\n" +
+                             $"<b>Technical:</b> When Putrefactive Mycotoxin kills an enemy cell, your living cells within {GameBalance.PutrefactiveRejuvenationEffectRadius} tiles (including diagonals) lose {GameBalance.PutrefactiveRejuvenationAgeReductionPerLevel} Growth Cycles of age per level. Each level also adds {helper.FormatPercent(GameBalance.PutrefactiveRejuvenationMycotoxinBonusPerLevel)} to Putrefactive Mycotoxin's chance.\n" +
+                             $"<b>Max Level Bonus:</b> The radius becomes {GameBalance.PutrefactiveRejuvenationEffectRadius * GameBalance.PutrefactiveRejuvenationMaxLevelRangeRadiusMultiplier} tiles.",
                 flavorText: "The colony's most advanced toxins not only destroy rivals, but catalyze a surge of rejuvenation, siphoning the essence of the fallen to extend its own life.",
                 type: MutationType.PutrefactiveRejuvenation,
                 effectPerLevel: GameBalance.PutrefactiveRejuvenationAgeReductionPerLevel,
@@ -128,9 +128,9 @@ namespace FungusToast.Core.Mutations.Factories
             helper.MakeChild(new Mutation(
                 id: MutationIds.PutrefactiveCascade,
                 name: "Putrefactive Cascade",
-                description: $"A putrefactive kill can keep traveling in the same direction through more enemies.\n\n" +
-                             $"<b>Technical:</b> Each level boosts Putrefactive Mycotoxin by {helper.FormatPercent(GameBalance.PutrefactiveCascadeEffectivenessBonus)} and grants a {helper.FormatPercent(GameBalance.PutrefactiveCascadeCascadeChance)} chance for each putrefactive kill to chain to the next living enemy cell in the same direction. Chains continue until they miss, hit an empty tile, reach a dead or toxin tile, hit one of your own cells, or run off the board.\n" +
-                             $"<b>Max Level Bonus:</b> Cascaded kills poison their targets instead of leaving dead cells.",
+                description: $"A putrefactive kill can chain onward through enemy cells in a line.\n\n" +
+                             $"<b>Technical:</b> Each level adds {helper.FormatPercent(GameBalance.PutrefactiveCascadeEffectivenessBonus)} to Putrefactive Mycotoxin's chance and gives each of its kills a {helper.FormatPercent(GameBalance.PutrefactiveCascadeCascadeChance)} chance to chain to the next living enemy cell in the same direction, until a chain misses or reaches anything else.\n" +
+                             $"<b>Max Level Bonus:</b> Chained kills poison their targets instead of leaving dead cells.",
                 flavorText: "Putrefaction learns direction: each ruptured membrane primes the next one along the line.",
                 type: MutationType.PutrefactiveCascade,
                 effectPerLevel: GameBalance.PutrefactiveCascadeCascadeChance,

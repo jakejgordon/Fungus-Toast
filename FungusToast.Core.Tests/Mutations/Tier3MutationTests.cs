@@ -300,8 +300,8 @@ public class Tier3MutationTests
         var prereq = Assert.Single(mutation.Prerequisites);
         Assert.Equal(MutationIds.AdaptiveExpression, prereq.MutationId);
         Assert.Equal(3, prereq.RequiredLevel);
-        Assert.Contains("Falling behind can turn into a burst of mutation points", mutation.Description);
-        Assert.Contains("when you trail in living cells", mutation.Description);
+        Assert.Contains("Falling behind can pay out bonus mutation points", mutation.Description);
+        Assert.Contains("fewer living cells than the enemy average", mutation.Description);
         Assert.Contains($"gain 1-{GameBalance.AnabolicInversionMaxMutationPointsPerRound} bonus mutation points", mutation.Description);
     }
 
@@ -320,7 +320,7 @@ public class Tier3MutationTests
         Assert.Contains("20.0%+ more living cells", mutation.Description);
         Assert.Contains("1.0%+ board control", mutation.Description);
         Assert.DoesNotContain(" %", mutation.Description);
-        Assert.Contains("preferring to infest enemy living cells, then overgrow enemy toxins, colonize empty tiles, or reclaim dead cells", mutation.Description);
+        Assert.Contains("infest enemy living cells first, then overgrow enemy toxins, colonize empty tiles, or reclaim dead cells", mutation.Description);
     }
 
     [Fact]

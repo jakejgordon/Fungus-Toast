@@ -101,8 +101,8 @@ public class MycelialBloomTradeoffTests
         Assert.Equal(GameBalance.HyphalSurgeDurationRounds, mutation.SurgeDuration);
         Assert.Equal(GameBalance.HyphalSurgeEffectPerLevel, mutation.EffectPerLevel);
         Assert.Contains("random decay chance", mutation.Description);
-        Assert.Contains("Growth Cycle", mutation.Description);
-        Assert.Contains("Decay Phase", mutation.Description);
+        Assert.Contains($"({GameBalance.HyphalSurgeDurationRounds} rounds)", mutation.Description);
+        Assert.Contains("orthogonal growth chance", mutation.Description);
     }
 
     private static DeathCalculationResult CalculateDeathChance(Player owner)

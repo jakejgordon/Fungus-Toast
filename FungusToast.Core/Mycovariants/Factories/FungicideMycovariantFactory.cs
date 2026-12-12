@@ -29,7 +29,7 @@ namespace FungusToast.Core.Mycovariants
         {
             Id = MycovariantIds.NeutralizingMantleId,
             Name = "Neutralizing Mantle",
-            Description = $"For the rest of the game, whenever an enemy toxin appears orthogonally adjacent (up / down / left / right) to one of your living cells, clear it immediately with {MycovariantGameBalance.NeutralizingMantleNeutralizeChance * 100f:0}% chance.",
+            Description = $"For the rest of the game, enemy toxins that appear orthogonally adjacent (up / down / left / right) to one of your living cells are cleared with {MycovariantGameBalance.NeutralizingMantleNeutralizeChance * 100f:0}% chance.",
             FlavorText = "A protective sheath of hyphae, secreting enzymes to break down hostile compounds.",
             Type = MycovariantType.Passive,
             Category = MycovariantCategory.Defense,
@@ -112,7 +112,7 @@ namespace FungusToast.Core.Mycovariants
             Id = MycovariantIds.BallistosporeDischargeIIId,
             Name = "Ballistospore Discharge II",
             Description = $"One-time on draft: launch toxin spores to toxify up to {MycovariantGameBalance.BallistosporeDischargeIISpores} empty tiles.",
-            FlavorText = "A second, heavier burst follows, blanketing the crumb in a toxic haze.",
+            FlavorText = "A second, heavier burst follows, blanketing the surface in a toxic haze.",
             Type = MycovariantType.Active,
             Category = MycovariantCategory.Fungicide,
             Profile = BallistosporeDischargeProfile,

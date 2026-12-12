@@ -23,9 +23,9 @@ public class Tier5MutationTests
         Assert.Equal(2, mutation.Prerequisites.Count);
         Assert.Contains(mutation.Prerequisites, p => p.MutationId == MutationIds.Necrosporulation && p.RequiredLevel == 1);
         Assert.Contains(mutation.Prerequisites, p => p.MutationId == MutationIds.DetritalEnzymes && p.RequiredLevel == 1);
-        Assert.Contains("fails to expand normally", mutation.Description);
-        Assert.Contains("dead for at least 5 completed Growth Cycles", mutation.Description);
-        Assert.Contains("reclaim another eligible adjacent dead enemy cell", mutation.Description);
+        Assert.Contains("fails to grow", mutation.Description);
+        Assert.Contains("dead for 5+ Growth Cycles", mutation.Description);
+        Assert.Contains("reclaim another", mutation.Description);
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public class Tier5MutationTests
         Assert.Equal(2, mutation.Prerequisites.Count);
         Assert.Contains(mutation.Prerequisites, p => p.MutationId == MutationIds.PutrefactiveMycotoxin && p.RequiredLevel == 5);
         Assert.Contains(mutation.Prerequisites, p => p.MutationId == MutationIds.RegenerativeHyphae && p.RequiredLevel == 1);
-        Assert.Contains("instantly reclaim any cell killed by your toxin effects", mutation.Description);
+        Assert.Contains("reclaim any cell killed by your toxins", mutation.Description);
     }
 
     [Fact]
@@ -53,7 +53,7 @@ public class Tier5MutationTests
         Assert.Equal(2, mutation.Prerequisites.Count);
         Assert.Contains(mutation.Prerequisites, p => p.MutationId == MutationIds.PutrefactiveMycotoxin && p.RequiredLevel == 2);
         Assert.Contains(mutation.Prerequisites, p => p.MutationId == MutationIds.ChronoresilientCytoplasm && p.RequiredLevel == 1);
-        Assert.Contains("Rejuvenation radius is doubled", mutation.Description);
+        Assert.Contains($"The radius becomes {GameBalance.PutrefactiveRejuvenationEffectRadius * GameBalance.PutrefactiveRejuvenationMaxLevelRangeRadiusMultiplier} tiles", mutation.Description);
     }
 
     [Fact]
@@ -69,8 +69,8 @@ public class Tier5MutationTests
         Assert.Contains(mutation.Prerequisites, p => p.MutationId == MutationIds.AnabolicInversion && p.RequiredLevel == GameBalance.AnabolicInversionMaxLevel);
         Assert.Contains(mutation.Prerequisites, p => p.MutationId == MutationIds.ChitinFortification && p.RequiredLevel == 1);
         Assert.Contains(mutation, RequireMutation(MutationIds.ChitinFortification).Children);
-        Assert.Contains("target a Tier 2-4 non-surge mutation", mutation.Description);
-        Assert.Contains("one extra Tier 1 upgrade attempt on a second mutation", mutation.Description);
+        Assert.Contains("upgrade a Tier 2-4 non-surge mutation", mutation.Description);
+        Assert.Contains("Also upgrades a second Tier 1 mutation", mutation.Description);
     }
 
     [Fact]
