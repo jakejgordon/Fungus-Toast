@@ -13,8 +13,9 @@ namespace FungusToast.Unity.UI.GameLog
     /// Show/Hide toggle with an unread count, and the optional top action row);
     /// it takes whatever height the sidebar has left and hugs the bottom edge,
     /// so gameplay controls above keep their footprint. The entries live in a
-    /// pop-out panel anchored to the sidebar that overlays half of the playable
-    /// board area; it is closed by default.
+    /// panel that docks into that slack, open by default, when the strip is
+    /// tall enough (wide and tall screens, few players). Otherwise it pops out
+    /// over half of the playable board area and is closed by default.
     /// </summary>
     public class UI_GameLogPanel : MonoBehaviour
     {
@@ -46,6 +47,11 @@ namespace FungusToast.Unity.UI.GameLog
         private const float PopoutPlayableWidthFraction = 0.5f;
         private const float PopoutMinimumWidth = 320f;
         private const float BottomFollowThreshold = 0.025f;
+        // When the sidebar strip has at least this much slack (header band
+        // included), the feed docks into it instead of popping out over the
+        // board, and opens by default. Below it, a few entries would not fit
+        // and the pop-out stays the better reading surface.
+        private const float DockedMinimumStripHeight = 240f;
 
         [Header("UI References")]
         [SerializeField] private ScrollRect scrollRect;
@@ -88,6 +94,8 @@ namespace FungusToast.Unity.UI.GameLog
         private RectTransform sidebarRect;
         private RectTransform oppositeSidebarRect;
         private bool isCollapsed = true;
+        private bool isDocked;
+        private bool hasUserToggledVisibility;
         private int unseenEntryCount;
         private bool topActionRequestedVisible;
 
@@ -314,8 +322,9 @@ namespace FungusToast.Unity.UI.GameLog
         private void LateUpdate()
         {
             UpdateTopActionAttentionState();
+            UpdateDockMode();
 
-            if (!isCollapsed)
+            if (!isCollapsed && !isDocked)
             {
                 // Sidebar widths follow the window size, so keep the pop-out glued
                 // to its sidebar rather than caching a rect at open time.
@@ -803,7 +812,11 @@ namespace FungusToast.Unity.UI.GameLog
                 out popoutCloseButtonLabel);
             ConfigureHeaderActionLayout(popoutCloseButton, PopoutActionButtonWidth);
             popoutCloseButton.transform.SetAsLastSibling();
-            popoutCloseButton.onClick.AddListener(() => SetCollapsed(true));
+            popoutCloseButton.onClick.AddListener(() =>
+            {
+                hasUserToggledVisibility = true;
+                SetCollapsed(true);
+            });
 
             // The scroll view lives in the pop-out for good; the sidebar strip
             // only ever shows the header band.
@@ -903,7 +916,7 @@ namespace FungusToast.Unity.UI.GameLog
 
         private void UpdatePopoutRect()
         {
-            if (popoutRoot == null || !ResolvePopoutContext())
+            if (popoutRoot == null || isDocked || !ResolvePopoutContext())
             {
                 return;
             }
@@ -993,7 +1006,97 @@ namespace FungusToast.Unity.UI.GameLog
             return button;
         }
 
-        private void ToggleCollapsed() => SetCollapsed(!isCollapsed);
+        private void ToggleCollapsed()
+        {
+            hasUserToggledVisibility = true;
+            SetCollapsed(!isCollapsed);
+        }
+
+        // Docked: the feed fills the empty part of its own sidebar (the strip
+        // is the sidebar's flexible child, so its height is exactly the slack).
+        // Pop-out: the feed overlays half of the board, as on short screens.
+        private void UpdateDockMode()
+        {
+            if (popoutRoot == null || !(transform is RectTransform stripRect))
+            {
+                return;
+            }
+
+            float stripHeight = stripRect.rect.height;
+            if (stripHeight <= 0f)
+            {
+                return;
+            }
+
+            bool shouldDock = stripHeight >= DockedMinimumStripHeight;
+            if (shouldDock != isDocked)
+            {
+                isDocked = shouldDock;
+                ApplyDockMode();
+                if (isDocked && !hasUserToggledVisibility)
+                {
+                    SetCollapsed(false);
+                }
+
+                UpdateUnseenIndicators();
+            }
+            else if (isDocked)
+            {
+                ApplyDockedOffsets();
+            }
+        }
+
+        private void ApplyDockMode()
+        {
+            if (popoutRoot == null)
+            {
+                return;
+            }
+
+            var layout = popoutRoot.GetComponent<LayoutElement>();
+            if (layout == null)
+                layout = popoutRoot.gameObject.AddComponent<LayoutElement>();
+            layout.ignoreLayout = true;
+
+            if (isDocked)
+            {
+                popoutRoot.SetParent(transform, false);
+                popoutRoot.SetAsLastSibling();
+                popoutRoot.anchorMin = Vector2.zero;
+                popoutRoot.anchorMax = Vector2.one;
+                popoutRoot.pivot = new Vector2(0.5f, 0.5f);
+                ApplyDockedOffsets();
+            }
+            else if (ResolvePopoutContext())
+            {
+                popoutRoot.SetParent(hostCanvasRect, false);
+                popoutRoot.SetAsFirstSibling();
+                popoutRoot.anchorMin = Vector2.zero;
+                popoutRoot.anchorMax = Vector2.zero;
+                popoutRoot.pivot = Vector2.zero;
+                UpdatePopoutRect();
+            }
+
+            if (!isCollapsed)
+            {
+                RefreshEntryHeights();
+                QueueBottomScrollFollowup();
+            }
+        }
+
+        // The docked feed covers the strip's header band (its own header carries
+        // the title and actions) but leaves the sidebar's top action button visible.
+        private void ApplyDockedOffsets()
+        {
+            float bottom = topActionRequestedVisible
+                ? HeaderHeight + TopActionRowSpacing + TopActionRowHeight + TopActionRowSpacing
+                : 0f;
+            var offsetMin = new Vector2(0f, bottom);
+            if (popoutRoot.offsetMin != offsetMin)
+                popoutRoot.offsetMin = offsetMin;
+            if (popoutRoot.offsetMax != Vector2.zero)
+                popoutRoot.offsetMax = Vector2.zero;
+        }
 
         private void SetCollapsed(bool collapsed)
         {
@@ -1091,14 +1194,17 @@ namespace FungusToast.Unity.UI.GameLog
                 string show = unseenEntryCount > 0 ? $"Show ({unseenEntryCount})" : "Show";
                 if (collapseButtonLabel != null)
                 {
-                    collapseButtonLabel.text = isCollapsed
-                        ? (opensRightward ? $"{show} ›" : $"‹ {show}")
-                        : (opensRightward ? "‹ Hide" : "Hide ›");
+                    // Docked, the feed opens in place, so no chevron points anywhere.
+                    collapseButtonLabel.text = isDocked
+                        ? (isCollapsed ? show : "Hide")
+                        : isCollapsed
+                            ? (opensRightward ? $"{show} ›" : $"‹ {show}")
+                            : (opensRightward ? "‹ Hide" : "Hide ›");
                 }
 
                 if (popoutCloseButtonLabel != null)
                 {
-                    popoutCloseButtonLabel.text = opensRightward ? "‹ Close" : "Close ›";
+                    popoutCloseButtonLabel.text = isDocked ? "Hide" : opensRightward ? "‹ Close" : "Close ›";
                 }
             }
 

@@ -11,18 +11,21 @@ namespace FungusToast.Unity.UI
     public class PlayerSummaryRow : MonoBehaviour
     {
         private const float StatTextScale = 1.05f;
-        private const float StatColumnWidth = 66f;
-        private const float ToxinColumnWidth = 96f;
-        // The name sits beneath the mold icon, so reserve enough width for the
-        // roster's descriptive AI names without sacrificing their readability.
-        private const float IdentityColumnWidth = 84f;
-        private const float ColumnSpacing = 6f;
+        private const float StatColumnWidth = 50f;
+        private const float ToxinColumnWidth = 62f;
+        // The icon column holds only the mold icon and its badges; the name has
+        // its own flexible column beside it, so long AI names get the row's
+        // spare width instead of shrinking under an 84px icon.
+        private const float IdentityColumnWidth = 60f;
+        private const float NameFontSize = UIStyleTokens.Typography.CaptionMinimum;
+        private const float ColumnSpacing = 4f;
         private const float RowPreferredHeight = 64f;
         private const float YouBadgeWidth = 44f;
         private const float YouBadgeHeight = 20f;
         private const float RankBadgeWidth = 34f;
         private const float RankBadgeHeight = 20f;
-        private static readonly Vector2 YouBadgeOffset = new Vector2(4f, -2f);
+        // Bottom-left of the icon, under the rank badge, so the two chips never touch.
+        private static readonly Vector2 YouBadgeOffset = new Vector2(2f, 2f);
         private static readonly Color InactiveRowBackground = UIStyleTokens.WithAlpha(
             UIStyleTokens.Surface.PanelPrimary,
             UIStyleTokens.Alpha.InactivePanel);
@@ -131,7 +134,8 @@ namespace FungusToast.Unity.UI
         {
             if (label == null) return;
 
-            label.alignment = TextAlignmentOptions.MidlineRight;
+            // Centred under the centred column headers.
+            label.alignment = TextAlignmentOptions.Midline;
             label.textWrappingMode = TextWrappingModes.NoWrap;
             TMPOverflowUtility.SetSafeEllipsis(label);
             float maxSize = label.enableAutoSizing ? label.fontSizeMax : label.fontSize;
@@ -201,9 +205,9 @@ namespace FungusToast.Unity.UI
             badgeObject.transform.SetParent(moldIconImage.transform, false);
 
             var badgeRect = badgeObject.GetComponent<RectTransform>();
-            badgeRect.anchorMin = new Vector2(1f, 1f);
-            badgeRect.anchorMax = new Vector2(1f, 1f);
-            badgeRect.pivot = new Vector2(1f, 1f);
+            badgeRect.anchorMin = new Vector2(0f, 0f);
+            badgeRect.anchorMax = new Vector2(0f, 0f);
+            badgeRect.pivot = new Vector2(0f, 0f);
             badgeRect.anchoredPosition = YouBadgeOffset;
             badgeRect.sizeDelta = new Vector2(YouBadgeWidth, YouBadgeHeight);
 
@@ -212,10 +216,11 @@ namespace FungusToast.Unity.UI
 
             var badgeBackground = badgeObject.GetComponent<Image>();
             badgeBackground.raycastTarget = false;
-            badgeBackground.color = UIStyleTokens.Accent.Lichen;
+            // Style guide 5.12: a chip label never sits on a raw accent fill.
+            badgeBackground.color = UIStyleTokens.Badge.Fill(UIStyleTokens.Accent.Lichen);
 
             var badgeOutline = badgeObject.GetComponent<Outline>();
-            badgeOutline.effectColor = UIStyleTokens.Surface.PanelPrimary;
+            badgeOutline.effectColor = UIStyleTokens.Badge.Border(UIStyleTokens.Accent.Lichen);
             badgeOutline.effectDistance = new Vector2(1f, -1f);
             badgeOutline.useGraphicAlpha = true;
 
@@ -230,7 +235,7 @@ namespace FungusToast.Unity.UI
 
             var badgeText = badgeTextObject.GetComponent<TextMeshProUGUI>();
             badgeText.text = "YOU";
-            badgeText.color = UIStyleTokens.Text.OnAccent;
+            badgeText.color = UIStyleTokens.Badge.Label;
             badgeText.alignment = TextAlignmentOptions.Center;
             badgeText.fontStyle = FontStyles.Bold;
             badgeText.enableAutoSizing = false;
@@ -256,26 +261,28 @@ namespace FungusToast.Unity.UI
             }
 
             var identityObject = new GameObject("UI_PlayerIdentity", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI), typeof(LayoutElement));
-            identityObject.transform.SetParent(moldIconImage.transform, false);
-            var identityRect = identityObject.GetComponent<RectTransform>();
-            identityRect.anchorMin = new Vector2(0f, 0f);
-            identityRect.anchorMax = new Vector2(1f, 0f);
-            identityRect.pivot = new Vector2(0.5f, 0f);
-            identityRect.offsetMin = new Vector2(2f, 2f);
-            identityRect.offsetMax = new Vector2(-2f, 18f);
-            identityObject.GetComponent<LayoutElement>().ignoreLayout = true;
+            identityObject.transform.SetParent(transform, false);
+            identityObject.transform.SetSiblingIndex(moldIconImage.transform.GetSiblingIndex() + 1);
+            var identityLayout = identityObject.GetComponent<LayoutElement>();
+            identityLayout.minWidth = 0f;
+            identityLayout.flexibleWidth = 1f;
+            identityLayout.minHeight = RowPreferredHeight;
+            identityLayout.preferredHeight = RowPreferredHeight;
 
             playerIdentityText = identityObject.GetComponent<TextMeshProUGUI>();
             playerIdentityText.font = livingCellsText != null ? livingCellsText.font : TMP_Settings.defaultFontAsset;
-            playerIdentityText.fontSize = UIStyleTokens.Typography.MicroMinimum;
+            playerIdentityText.fontSize = NameFontSize;
             playerIdentityText.color = UIStyleTokens.Text.Primary;
-            playerIdentityText.alignment = TextAlignmentOptions.Bottom;
+            playerIdentityText.alignment = TextAlignmentOptions.MidlineLeft;
             playerIdentityText.fontStyle = FontStyles.Bold;
-            playerIdentityText.textWrappingMode = TextWrappingModes.NoWrap;
+            // Two lines before an ellipsis: the roster's two-word AI names wrap
+            // cleanly on a narrow sidebar and stay on one line on a wide one.
+            playerIdentityText.textWrappingMode = TextWrappingModes.Normal;
+            playerIdentityText.maxVisibleLines = 2;
             TMPOverflowUtility.SetSafeEllipsis(playerIdentityText);
             playerIdentityText.enableAutoSizing = true;
-            playerIdentityText.fontSizeMax = UIStyleTokens.Typography.MicroMinimum;
-            playerIdentityText.fontSizeMin = 10f;
+            playerIdentityText.fontSizeMax = NameFontSize;
+            playerIdentityText.fontSizeMin = UIStyleTokens.Typography.MicroMinimum;
             playerIdentityText.raycastTarget = false;
 
             var rankObject = new GameObject("UI_PlayerRank", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Outline), typeof(LayoutElement));
