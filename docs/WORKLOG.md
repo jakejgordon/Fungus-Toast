@@ -1,5 +1,16 @@
 # Fungus-Toast Worklog
 
+## Mutation balance sweep after the Anabolic nerfs and engine fixes — 2026-12-11
+
+10,080 games on main cee3670c (84 seeds x 4/6/8 players x Testing + Proven x 20 games; `TEMP/mutbal/run10k.sh`,
+artifacts `SimulationParquet/mut10k_s*`, analysis `TEMP/mutbal/analyze10k.py`). Anabolic-first AIs fell from
+53-66% to 45-52% win rate; VerdantReclaimer 65%; max-economy AIs rose (EconomyAtAllCosts 58%, HyperEconomyRamp
+49%). Controlled rush tests on the same build (unmerged `exp/mutation-rush-tests`, 300 games per lineup): rushing
+Compaction Pressure to 5 (+0.46 share vs a Creeping-Mold-first base), Adaptive Expression (+0.43) and Anabolic
+Inversion (+0.40) are level, so no single mutation is an outlier now and no further nerf was made. Compaction
+Pressure level 1 alone (-0.05) and Aerated Frontier 10 alone (-0.15) carry no value. Report:
+https://claude.ai/artifact/PHLztHSfwZ1VufH9MazyRB
+
 ## Stages 9-11 harder: stronger lineups and an AI center shift — 2026-12-11
 
 Jake asked for smarter AIs or AI starts closer to the center. Baseline on `1e167d05` reproduced Stages 9-11
