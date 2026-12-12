@@ -25,7 +25,7 @@ public class FilamentOverdriveMutationTests
         Assert.Contains(mutation.Prerequisites, prerequisite => prerequisite.MutationId == MutationIds.HyphalSurge && prerequisite.RequiredLevel == 1);
         Assert.Contains(mutation.Prerequisites, prerequisite => prerequisite.MutationId == MutationIds.AeratedFrontier && prerequisite.RequiredLevel == 5);
         Assert.Contains("kill the source cell", mutation.Description);
-        Assert.Contains("additional tiles instead", mutation.Description);
+        Assert.Contains("more tiles instead", mutation.Description);
     }
 
     [Fact]

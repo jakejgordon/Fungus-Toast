@@ -95,7 +95,7 @@ namespace FungusToast.Core.Mycovariants
         {
             Id = MycovariantIds.SurgicalInoculationId,
             Name = "Surgical Inoculation",
-            Description = "One-time on draft: place one Resistant cell on any valid tile except a tile already occupied by a Resistant cell.",
+            Description = "One-time on draft: place one Resistant cell on any valid tile not already holding a Resistant cell.",
             FlavorText = "A single spore, delivered with surgical precision, takes root where none could before.",
             Type = MycovariantType.Active,
             Category = MycovariantCategory.Resistance,

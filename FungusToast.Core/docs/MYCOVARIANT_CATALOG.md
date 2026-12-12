@@ -228,7 +228,7 @@ Before each Growth Phase, colonize, reclaim, infest, or overgrow up to 4 tiles f
 
 ### Hyphal Draw
 
-One-time on draft: trace from your starting spore toward the enemy start with the most living cells, pick up your non-Resistant living cells on that path, then move them to the enemy end of the path and refill it back toward you, skipping Resistant cells.
+One-time on draft: along the line from your starting spore toward the enemy start with the most living cells, move your non-Resistant living cells to the enemy end and refill the line back toward you. Resistant cells are skipped.
 
 | | |
 |---|---|
@@ -374,7 +374,7 @@ One-time on draft: a random share of your non-Resistant living cells become Resi
 
 ### Surgical Inoculation
 
-One-time on draft: place one Resistant cell on any valid tile except a tile already occupied by a Resistant cell.
+One-time on draft: place one Resistant cell on any valid tile not already holding a Resistant cell.
 
 | | |
 |---|---|
@@ -576,7 +576,7 @@ For the rest of the game, whenever one of your living cells dies, reclaim one or
 
 ### Reclamation Rhizomorphs
 
-For the rest of the game, whenever your reclaim attempt fails, immediately make one extra reclaim attempt with 30% chance.
+For the rest of the game, a failed reclaim attempt has a 30% chance to be retried once.
 
 | | |
 |---|---|
@@ -596,7 +596,7 @@ For the rest of the game, whenever your reclaim attempt fails, immediately make 
 
 ### Neutralizing Mantle
 
-For the rest of the game, whenever an enemy toxin appears orthogonally adjacent (up / down / left / right) to one of your living cells, clear it immediately with 20% chance.
+For the rest of the game, enemy toxins that appear orthogonally adjacent (up / down / left / right) to one of your living cells are cleared with 20% chance.
 
 | | |
 |---|---|
@@ -616,7 +616,7 @@ For the rest of the game, whenever an enemy toxin appears orthogonally adjacent 
 
 Bait cards are draft traps aimed at the leading AI, not build pieces, so they carry no content profile and stay out of the coverage review.
 
-- **Ascus Bait** (id 1035): One-time on draft: if Human, gain 8 mutation points. If AI, 10% of your non-Resistant living cells die at random (rounded up).
-- **Perispore Crown** (id 1038): One-time on draft: if Human, gain 10 mutation points. If AI, Human toxins erupt in a circle around your starting spore, poisoning every non-Human, non-Resistant living cell and toxifying every empty tile, dead cell, and non-Human toxin in range.
+- **Ascus Bait** (id 1035): One-time on draft: if Human, gain 8 mutation points. If AI, 10% of your non-Resistant living cells (rounded up) die at random.
+- **Perispore Crown** (id 1038): One-time on draft: if Human, gain 10 mutation points. If AI, Human toxins erupt around your starting spore, poisoning non-Human, non-Resistant living cells and toxifying empty tiles, dead cells, and non-Human toxins in range.
 - **Sporal Snare** (id 1037): One-time on draft: if Human, gain 10 mutation points. If AI, the Human colonizes, reclaims, infests, or overgrows up to 8 tiles along the line from the Human's starting spore to yours, skipping Resistant cells.
 - **Sporophore Decoy** (id 1039): One-time on draft: if Human, gain 8 mutation points. If AI, all of your Resistant cells except your starting spore immediately lose Resistance.

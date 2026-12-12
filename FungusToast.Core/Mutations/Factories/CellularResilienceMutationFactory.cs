@@ -21,7 +21,7 @@ namespace FungusToast.Core.Mutations.Factories
                 id: MutationIds.HomeostaticHarmony,
                 name: "Homeostatic Harmony",
                 description: $"Keeps more of your colony alive through the Decay Phase.\n\n" +
-                             $"<b>Technical:</b> Each level reduces random decay chance by {helper.FormatPercent(GameBalance.HomeostaticHarmonyEffectPerLevel)} and age-based decay chance by {helper.FormatPercent(GameBalance.HomeostaticHarmonyEffectPerLevel)}.",
+                             $"<b>Technical:</b> Each level reduces random decay chance and age-based decay chance by {helper.FormatPercent(GameBalance.HomeostaticHarmonyEffectPerLevel)}.",
                 flavorText: "Oscillatory homeostasis stabilizes intracellular pressure and toxin accumulation.",
                 type: MutationType.DefenseSurvival,
                 effectPerLevel: GameBalance.HomeostaticHarmonyEffectPerLevel,
@@ -36,8 +36,8 @@ namespace FungusToast.Core.Mutations.Factories
             helper.MakeChild(new Mutation(
                 id: MutationIds.ChronoresilientCytoplasm,
                 name: "Chronoresilient Cytoplasm",
-                description: $"Lets your older cells stay stable longer before age-based decay starts.\n\n" +
-                             $"<b>Technical:</b> Each level delays the start of age-based decay by {helper.FormatFloat(GameBalance.ChronoresilientCytoplasmEffectPerLevel)} Growth Cycles.",
+                description: $"Your cells stay stable longer before age-based decay starts.\n\n" +
+                             $"<b>Technical:</b> Each level delays age-based decay by {helper.FormatFloat(GameBalance.ChronoresilientCytoplasmEffectPerLevel)} Growth Cycles.",
                 flavorText: "Temporal buffering vesicles shield core organelles from oxidative stress.",
                 type: MutationType.AgeAndRandomnessDecayResistance,
                 effectPerLevel: GameBalance.ChronoresilientCytoplasmEffectPerLevel,
@@ -52,8 +52,8 @@ namespace FungusToast.Core.Mutations.Factories
             helper.MakeChild(new Mutation(
                 id: MutationIds.RegenerativeHyphae,
                 name: "Regenerative Hyphae",
-                description: $"Reclaims your own dead cells near your living colony.\n\n" +
-                             $"<b>Technical:</b> After the Growth Phase and before the Decay Phase, each living cell rolls {helper.FormatPercent(GameBalance.RegenerativeHyphaeReclaimChance)} per level to reclaim one dead cell you previously owned orthogonally adjacent (up / down / left / right). Each dead cell is checked at most once per round.",
+                description: $"Reclaims your own dead cells next to living ones.\n\n" +
+                             $"<b>Technical:</b> Between the Growth and Decay Phases, each living cell rolls {helper.FormatPercent(GameBalance.RegenerativeHyphaeReclaimChance)} per level to reclaim one adjacent dead cell you owned (orthogonal: up / down / left / right). Each dead cell is checked once per round.",
                 flavorText: "Regrowth cascades from necrotic margins, guided by residual cytoplasmic signaling.",
                 type: MutationType.ReclaimOwnDeadCells,
                 effectPerLevel: GameBalance.RegenerativeHyphaeReclaimChance,
@@ -68,8 +68,8 @@ namespace FungusToast.Core.Mutations.Factories
             helper.MakeChild(new Mutation(
                 id: MutationIds.Necrosporulation,
                 name: "Necrosporulation",
-                description: $"A dying cell can colonize an empty tile somewhere else on the toast.\n\n" +
-                             $"<b>Technical:</b> When one of your fungal cells dies, each level gives a {helper.FormatPercent(GameBalance.NecrosporulationEffectPerLevel)} chance to colonize a random empty tile.",
+                description: $"A dying cell can colonize an empty tile elsewhere on the board.\n\n" +
+                             $"<b>Technical:</b> When one of your cells dies, each level gives a {helper.FormatPercent(GameBalance.NecrosporulationEffectPerLevel)} chance to colonize a random empty tile.",
                 flavorText: "Cytoplasmic apoptosis releases sporogenic factors for opportunistic rebirth.",
                 type: MutationType.Necrosporulation,
                 effectPerLevel: GameBalance.NecrosporulationEffectPerLevel,
@@ -87,8 +87,8 @@ namespace FungusToast.Core.Mutations.Factories
                 id: MutationIds.NecrohyphalInfiltration,
                 name: "Necrohyphal Infiltration",
                 description:
-                    $"Failed expansion can reclaim enemy cells that have been dead long enough.\n\n" +
-                    $"<b>Technical:</b> After a living cell fails to expand normally, each level gives a {helper.FormatPercent(GameBalance.NecrohyphalInfiltrationChancePerLevel)} chance to reclaim an adjacent enemy cell that has been dead for at least {GameBalance.NecrohyphalInfiltrationMinimumCorpseAgeGrowthCycles} completed Growth Cycles orthogonally (up / down / left / right). On success, each level also gives a {helper.FormatPercent(GameBalance.NecrohyphalInfiltrationCascadeChancePerLevel)} chance to reclaim another eligible adjacent dead enemy cell.",
+                    $"A failed growth attempt can reclaim long-dead enemy cells.\n\n" +
+                    $"<b>Technical:</b> When a living cell fails to grow, each level gives a {helper.FormatPercent(GameBalance.NecrohyphalInfiltrationChancePerLevel)} chance to reclaim an orthogonally adjacent (up / down / left / right) enemy dead cell that has been dead for {GameBalance.NecrohyphalInfiltrationMinimumCorpseAgeGrowthCycles}+ Growth Cycles. On success, each level gives a {helper.FormatPercent(GameBalance.NecrohyphalInfiltrationCascadeChancePerLevel)} chance to reclaim another.",
                 flavorText: "Necrohyphae thread through the remains of rivals and wake them as extensions of the colony. Occasionally the wave keeps going, and a whole graveyard changes allegiance.",
                 type: MutationType.NecrohyphalInfiltration,
                 effectPerLevel: GameBalance.NecrohyphalInfiltrationChancePerLevel,
@@ -105,10 +105,10 @@ namespace FungusToast.Core.Mutations.Factories
             helper.MakeChild(new Mutation(
                 id: MutationIds.CatabolicRebirth,
                 name: "Catabolic Rebirth",
-                description: $"Expired toxins can reclaim your dead cells instead of simply fading out.\n\n" +
-                             $"<b>Technical:</b> When a toxin expires next to one of your dead cells orthogonally (up / down / left / right), each level gives a {helper.FormatPercent(GameBalance.CatabolicRebirthResurrectionChancePerLevel)} chance to reclaim it as a living cell.\n" +
-                             $"<b>Max Level Bonus:</b> Enemy toxins next to your dead cells age twice as fast.",
-                flavorText: "Catabolized toxin residue feeds dormant cellular machinery in the dead cells beside it. At full expression, the colony's presence hurries enemy toxins toward the same breakdown.",
+                description: $"Expired toxins can reclaim your adjacent dead cells.\n\n" +
+                             $"<b>Technical:</b> When a toxin expires next to one of your dead cells (orthogonal: up / down / left / right), each level gives a {helper.FormatPercent(GameBalance.CatabolicRebirthResurrectionChancePerLevel)} chance to reclaim it.\n" +
+                             $"<b>Max Level Bonus:</b> Toxins next to your dead cells age twice as fast.",
+                flavorText: "Catabolized toxin residue feeds dormant cellular machinery in the dead cells beside it. At full expression, the colony hurries nearby toxins toward the same breakdown.",
                 type: MutationType.ToxinExpirationResurrection,
                 effectPerLevel: GameBalance.CatabolicRebirthResurrectionChancePerLevel,
                 pointsPerUpgrade: GameBalance.MutationCosts.GetUpgradeCostByTier(MutationTier.Tier6),
@@ -124,9 +124,9 @@ namespace FungusToast.Core.Mutations.Factories
             helper.MakeChild(new Mutation(
                 id: MutationIds.HypersystemicRegeneration,
                 name: "Hypersystemic Regeneration",
-                description: $"Makes Regenerative Hyphae stronger and gives reclaimed cells a chance to come back Resistant.\n\n" +
-                             $"<b>Technical:</b> Each level increases Regenerative Hyphae effectiveness by {helper.FormatPercent(GameBalance.HypersystemicRegenerationEffectivenessBonus)} and gives reclaimed cells a {helper.FormatPercent(GameBalance.HypersystemicRegenerationResistanceChance)} chance to become Resistant.\n" +
-                             $"<b>Max Level Bonus:</b> Regenerative Hyphae can also reclaim diagonally adjacent cells.",
+                description: $"Strengthens Regenerative Hyphae; reclaimed cells may come back Resistant.\n\n" +
+                             $"<b>Technical:</b> Each level adds {helper.FormatPercent(GameBalance.HypersystemicRegenerationEffectivenessBonus)} to Regenerative Hyphae's chance and a {helper.FormatPercent(GameBalance.HypersystemicRegenerationResistanceChance)} chance for reclaimed cells to become Resistant.\n" +
+                             $"<b>Max Level Bonus:</b> Regenerative Hyphae can also reclaim diagonally adjacent dead cells.",
                 flavorText: "Regeneration becomes systemic: reclaimed tissue comes back hardened, and the recovery front reaches further into the substrate than the hyphae that started it.",
                 type: MutationType.HypersystemicRegeneration,
                 effectPerLevel: GameBalance.HypersystemicRegenerationEffectivenessBonus,

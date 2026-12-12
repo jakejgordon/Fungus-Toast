@@ -1,5 +1,17 @@
 # Fungus-Toast Worklog
 
+## Player-facing text audit for mutations, mycovariants and adaptations — 2026-12-12
+
+Branch `ux/text-audit`. Dumped every resolved Name/Description/FlavorText (TEMP/dump) and checked each against the
+processors and constants; rewrote 79 strings for concision (effect first, numbers concrete, canonical verbs, no
+bread-specific words). Accuracy fixes: Putrefactive Rejuvenation max bonus said "doubled", code is x3 (radius 9);
+Hypersystemic Regeneration's 16% Resistant chance is per level; Chemotactic Beacon carried its "Buffed by" line twice;
+Catabolic Rebirth's aging applies to any toxin; Putrefactive Resilience is 3 percentage points; Aegis Hyphae grammar.
+Report with the full before/after table: `TEMP/text-audit/REPORT.md` (untracked). `dotnet build` Core and Simulation
+clean; `dotnet test FungusToast.sln`: Simulation 313 passed, Core 801 of 802, the one failure
+(`Campaign_preset_strategies_measure_inside_their_intended_band`) also fails on clean main. Content catalogs
+regenerated; Core DLL committed. No Unity files touched; no Editor run.
+
 ## Mutation balance sweep after the Anabolic nerfs and engine fixes — 2026-12-11
 
 10,080 games on main cee3670c (84 seeds x 4/6/8 players x Testing + Proven x 20 games; `TEMP/mutbal/run10k.sh`,

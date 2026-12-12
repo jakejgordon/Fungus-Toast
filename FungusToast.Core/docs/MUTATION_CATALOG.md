@@ -57,7 +57,7 @@ Strategy columns count player-facing strategies (Proven and Campaign sets, exclu
 
 ### Mycelial Bloom
 
-Expands your colony faster in the four orthogonal directions (up / down / left / right), but makes it more vulnerable during the Decay Phase.
+Spreads faster in the four orthogonal directions (up / down / left / right), but more cells die in the Decay Phase.
 
 | | |
 |---|---|
@@ -76,7 +76,7 @@ Expands your colony faster in the four orthogonal directions (up / down / left /
 
 ### Tendril Northeast
 
-Pushes growth toward the northeast (up and to the right), trading away some normal spread.
+Grows toward the northeast (up and to the right) at the cost of some orthogonal growth.
 
 | | |
 |---|---|
@@ -95,7 +95,7 @@ Pushes growth toward the northeast (up and to the right), trading away some norm
 
 ### Tendril Northwest
 
-Pushes growth toward the northwest (up and to the left), trading away some normal spread.
+Grows toward the northwest (up and to the left) at the cost of some orthogonal growth.
 
 | | |
 |---|---|
@@ -114,7 +114,7 @@ Pushes growth toward the northwest (up and to the left), trading away some norma
 
 ### Tendril Southeast
 
-Pushes growth toward the southeast (down and to the right), trading away some normal spread.
+Grows toward the southeast (down and to the right) at the cost of some orthogonal growth.
 
 | | |
 |---|---|
@@ -133,7 +133,7 @@ Pushes growth toward the southeast (down and to the right), trading away some no
 
 ### Tendril Southwest
 
-Pushes growth toward the southwest (down and to the left), trading away some normal spread.
+Grows toward the southwest (down and to the left) at the cost of some orthogonal growth.
 
 | | |
 |---|---|
@@ -152,7 +152,7 @@ Pushes growth toward the southwest (down and to the left), trading away some nor
 
 ### Mycotropic Induction
 
-Turns all Tendrils into stronger diagonal branches.
+Strengthens the diagonal growth of every Tendril.
 
 | | |
 |---|---|
@@ -171,7 +171,7 @@ Turns all Tendrils into stronger diagonal branches.
 
 ### Creeping Mold
 
-Failed growth can become repositioning, letting a cell crawl into the tile it missed.
+A failed growth attempt can move the cell into the target tile instead.
 
 | | |
 |---|---|
@@ -190,7 +190,7 @@ Failed growth can become repositioning, letting a cell crawl into the tile it mi
 
 ### Filament Overdrive
 
-Successful Tendril growth can sacrifice its source cell to drive a longer diagonal runner.
+A successful Tendril growth can kill its source cell to launch a longer diagonal run.
 
 | | |
 |---|---|
@@ -230,7 +230,7 @@ Keeps more of your colony alive through the Decay Phase.
 
 ### Chronoresilient Cytoplasm
 
-Lets your older cells stay stable longer before age-based decay starts.
+Your cells stay stable longer before age-based decay starts.
 
 | | |
 |---|---|
@@ -249,7 +249,7 @@ Lets your older cells stay stable longer before age-based decay starts.
 
 ### Regenerative Hyphae
 
-Reclaims your own dead cells near your living colony.
+Reclaims your own dead cells next to living ones.
 
 | | |
 |---|---|
@@ -268,7 +268,7 @@ Reclaims your own dead cells near your living colony.
 
 ### Necrosporulation
 
-A dying cell can colonize an empty tile somewhere else on the toast.
+A dying cell can colonize an empty tile elsewhere on the board.
 
 | | |
 |---|---|
@@ -287,7 +287,7 @@ A dying cell can colonize an empty tile somewhere else on the toast.
 
 ### Necrohyphal Infiltration
 
-Failed expansion can reclaim enemy cells that have been dead long enough.
+A failed growth attempt can reclaim long-dead enemy cells.
 
 | | |
 |---|---|
@@ -306,7 +306,7 @@ Failed expansion can reclaim enemy cells that have been dead long enough.
 
 ### Catabolic Rebirth
 
-Expired toxins can reclaim your dead cells instead of simply fading out.
+Expired toxins can reclaim your adjacent dead cells.
 
 | | |
 |---|---|
@@ -325,7 +325,7 @@ Expired toxins can reclaim your dead cells instead of simply fading out.
 
 ### Hypersystemic Regeneration
 
-Makes Regenerative Hyphae stronger and gives reclaimed cells a chance to come back Resistant.
+Strengthens Regenerative Hyphae; reclaimed cells may come back Resistant.
 
 | | |
 |---|---|
@@ -365,7 +365,7 @@ Toxifies empty tiles along enemy borders to slow expansion.
 
 ### Mycotoxin Potentiation
 
-Makes each toxin last longer and gives it a chance to kill nearby enemies.
+Toxins last longer and can kill adjacent enemy cells.
 
 | | |
 |---|---|
@@ -384,7 +384,7 @@ Makes each toxin last longer and gives it a chance to kill nearby enemies.
 
 ### Putrefactive Mycotoxin
 
-Lets living cells kill adjacent enemies just by touching them.
+Your living cells can kill adjacent enemy cells.
 
 | | |
 |---|---|
@@ -403,7 +403,7 @@ Lets living cells kill adjacent enemies just by touching them.
 
 ### Sporicidal Bloom
 
-Turns a large colony into a wave of toxic spore drops.
+Drops toxic spores outside your territory, scaling with colony size.
 
 | | |
 |---|---|
@@ -422,7 +422,7 @@ Turns a large colony into a wave of toxic spore drops.
 
 ### Necrotoxic Conversion
 
-Your toxin kills can turn straight into reclaimed living cells.
+Cells your toxins kill can be reclaimed as your own.
 
 | | |
 |---|---|
@@ -441,7 +441,7 @@ Your toxin kills can turn straight into reclaimed living cells.
 
 ### Putrefactive Rejuvenation
 
-Putrefactive kills can rejuvenate your nearby living cells.
+Putrefactive kills make your nearby living cells younger.
 
 | | |
 |---|---|
@@ -460,7 +460,7 @@ Putrefactive kills can rejuvenate your nearby living cells.
 
 ### Putrefactive Cascade
 
-A putrefactive kill can keep traveling in the same direction through more enemies.
+A putrefactive kill can chain onward through enemy cells in a line.
 
 | | |
 |---|---|
@@ -481,7 +481,7 @@ A putrefactive kill can keep traveling in the same direction through more enemie
 
 ### Mutator Phenotype
 
-Grants a chance of generating a free Tier 1 mutation upgrade at the start of the Mutation Phase.
+Can upgrade a random Tier 1 mutation for free at the start of the Mutation Phase.
 
 | | |
 |---|---|
@@ -500,7 +500,7 @@ Grants a chance of generating a free Tier 1 mutation upgrade at the start of the
 
 ### Adaptive Expression
 
-Can generate extra mutation points at the start of Mutation Phase.
+Can grant bonus mutation points at the start of the Mutation Phase.
 
 | | |
 |---|---|
@@ -519,7 +519,7 @@ Can generate extra mutation points at the start of Mutation Phase.
 
 ### Mycotoxin Catabolism
 
-Lets living cells break down nearby toxins for cleanup and occasional mutation points.
+Living cells clear adjacent toxins, sometimes earning mutation points.
 
 | | |
 |---|---|
@@ -538,7 +538,7 @@ Lets living cells break down nearby toxins for cleanup and occasional mutation p
 
 ### Anabolic Inversion
 
-Falling behind can turn into a burst of mutation points.
+Falling behind can pay out bonus mutation points.
 
 | | |
 |---|---|
@@ -576,7 +576,7 @@ Makes banked mutation points earn interest.
 
 ### Hyperadaptive Drift
 
-Makes Mutator Phenotype reach further up your tree and sometimes chain extra Tier 1 upgrades.
+Mutator Phenotype can hit higher tiers and chain extra Tier 1 upgrades.
 
 | | |
 |---|---|
@@ -595,7 +595,7 @@ Makes Mutator Phenotype reach further up your tree and sometimes chain extra Tie
 
 ### Ontogenic Regression
 
-Can trade away early mutations to steer evolution toward stronger late-game mutations.
+Trades early mutation levels for late-game ones.
 
 | | |
 |---|---|
@@ -616,7 +616,7 @@ Can trade away early mutations to steer evolution toward stronger late-game muta
 
 ### Autolytic Surge
 
-Accelerates your colony's growth at the cost of making its cells more likely to die.
+Boosts growth, but more of your cells die.
 
 | | |
 |---|---|
@@ -636,7 +636,7 @@ Accelerates your colony's growth at the cost of making its cells more likely to 
 
 ### Chemotactic Beacon
 
-Lets you place a target marker and grow a straight line toward it.
+Marks a tile and grows a straight line of cells toward it.
 
 | | |
 |---|---|
@@ -656,7 +656,7 @@ Lets you place a target marker and grow a straight line toward it.
 
 ### Chitin Fortification
 
-While active, permanently makes part of your colony Resistant before each Growth Phase.
+Makes part of your colony permanently Resistant.
 
 | | |
 |---|---|
@@ -676,7 +676,7 @@ While active, permanently makes part of your colony Resistant before each Growth
 
 ### Necrotic Clearance
 
-Lets your living cells clear nearby dead cells before enemies can reclaim them.
+Clears your dead cells near enemies before they can reclaim them.
 
 | | |
 |---|---|
@@ -696,7 +696,7 @@ Lets your living cells clear nearby dead cells before enemies can reclaim them.
 
 ### Competitive Antagonism
 
-Makes your toxin pressure focus more on stronger colonies.
+Aims your toxins at the largest colonies.
 
 | | |
 |---|---|
@@ -716,7 +716,7 @@ Makes your toxin pressure focus more on stronger colonies.
 
 ### Mimetic Resilience
 
-Lets you try to copy Resistant footholds from stronger enemies.
+Copies Resistant cells from stronger enemies.
 
 | | |
 |---|---|

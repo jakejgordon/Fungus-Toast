@@ -101,7 +101,7 @@ public class AscusBaitMycovariantTests
         Assert.Equal(3, mycovariant.RequiredMoldinessUnlockLevel);
         Assert.True(mycovariant.IsBait);
         Assert.False(mycovariant.AutoMarkTriggered);
-        Assert.Contains("erupt in a circle", mycovariant.Description);
+        Assert.Contains("erupt around your starting spore", mycovariant.Description);
         Assert.Contains("gain 10 mutation points", mycovariant.Description);
         Assert.NotNull(mycovariant.ApplyEffect);
     }

@@ -20,8 +20,8 @@ namespace FungusToast.Core.Mutations.Factories
             helper.MakeRoot(new Mutation(
                 id: MutationIds.MycelialBloom,
                 name: "Mycelial Bloom",
-                description: $"Expands your colony faster in the four orthogonal directions (up / down / left / right), but makes it more vulnerable during the Decay Phase.\n\n" +
-                             $"<b>Technical:</b> Each level adds {helper.FormatPercent(GameBalance.MycelialBloomEffectPerLevel)} orthogonal growth chance and {helper.FormatPercent(GameBalance.MycelialBloomRandomDecayPenaltyPerLevel)} random decay chance.",
+                description: $"Spreads faster in the four orthogonal directions (up / down / left / right), but more cells die in the Decay Phase.\n\n" +
+                             $"<b>Technical:</b> Each level adds +{helper.FormatPercent(GameBalance.MycelialBloomEffectPerLevel)} orthogonal growth chance and +{helper.FormatPercent(GameBalance.MycelialBloomRandomDecayPenaltyPerLevel)} random decay chance.",
                 flavorText: "Hyphal strands thicken and surge outward, driven by nutrient cues and quorum signals.",
                 type: MutationType.GrowthChance,
                 effectPerLevel: GameBalance.MycelialBloomEffectPerLevel,
@@ -42,8 +42,8 @@ namespace FungusToast.Core.Mutations.Factories
             helper.MakeChild(new Mutation(
                 id: MutationIds.MycotropicInduction,
                 name: "Mycotropic Induction",
-                description: $"Turns all Tendrils into stronger diagonal branches.\n\n" +
-                             $"<b>Technical:</b> Each level increases every Tendril diagonal growth chance by {helper.FormatPercent(GameBalance.MycotropicInductionEffectPerLevel)} of that Tendril's own chance.",
+                description: $"Strengthens the diagonal growth of every Tendril.\n\n" +
+                             $"<b>Technical:</b> Each level raises every Tendril's diagonal growth chance by {helper.FormatPercent(GameBalance.MycotropicInductionEffectPerLevel)} of itself.",
                 flavorText: "Signal transduction pathways activate branching vesicle recruitment along orthogonal gradients.",
                 type: MutationType.TendrilDirectionalMultiplier,
                 effectPerLevel: GameBalance.MycotropicInductionEffectPerLevel,
@@ -62,9 +62,9 @@ namespace FungusToast.Core.Mutations.Factories
             helper.MakeChild(new Mutation(
                 id: MutationIds.CreepingMold,
                 name: "Creeping Mold",
-                description: $"Failed growth can become repositioning, letting a cell crawl into the tile it missed.\n\n" +
-                             $"<b>Technical:</b> When a growth attempt fails, each level gives a {helper.FormatPercent(GameBalance.CreepingMoldMoveChancePerLevel)} chance to move into that target tile instead if it is at least as open as the source and has at least two open sides. Resistant cells are fixed anchors and never move.\n" +
-                             $"<b>Max Level Bonus:</b> Can jump over one blocking toxin orthogonally (up / down / left / right) to land on the next open tile beyond it.",
+                description: $"A failed growth attempt can move the cell into the target tile instead.\n\n" +
+                             $"<b>Technical:</b> When a growth attempt fails, each level gives a {helper.FormatPercent(GameBalance.CreepingMoldMoveChancePerLevel)} chance to move into the target tile instead, if it is at least as open as the source and has 2+ open sides. Resistant cells never move.\n" +
+                             $"<b>Max Level Bonus:</b> Can also jump over one toxin (orthogonally: up / down / left / right) to the open tile beyond it.",
                 flavorText: "Hyphal strands abandon anchor points to invade fresh substrate through pseudopodial crawling.",
                 type: MutationType.CreepingMovementOnFailedGrowth,
                 effectPerLevel: GameBalance.CreepingMoldMoveChancePerLevel,
@@ -80,9 +80,9 @@ namespace FungusToast.Core.Mutations.Factories
             helper.MakeChild(new Mutation(
                 id: MutationIds.FilamentOverdrive,
                 name: "Filament Overdrive",
-                description: "Successful Tendril growth can sacrifice its source cell to drive a longer diagonal runner.\n\n" +
-                             $"<b>Technical:</b> Each successful Tendril growth whose source is living, non-Resistant, has not already triggered this Growth Cycle, and has an open next tile rolls {helper.FormatPercent(GameBalance.FilamentOverdriveTriggerChancePerLevel)} per level. On success, colonize up to {GameBalance.FilamentOverdriveBonusCells} additional contiguous empty tiles in the same diagonal direction, stopping before the first occupied, blocked, or off-board tile, then kill the source cell.\n" +
-                             $"<b>Max Level Bonus:</b> Can colonize up to {GameBalance.FilamentOverdriveMaxLevelBonusCells} additional tiles instead.",
+                description: "A successful Tendril growth can kill its source cell to launch a longer diagonal run.\n\n" +
+                             $"<b>Technical:</b> Each successful Tendril growth from a living, non-Resistant cell (once per cell per Growth Cycle) rolls {helper.FormatPercent(GameBalance.FilamentOverdriveTriggerChancePerLevel)} per level. On success, colonize up to {GameBalance.FilamentOverdriveBonusCells} more empty tiles in the same diagonal direction, then kill the source cell.\n" +
+                             $"<b>Max Level Bonus:</b> Colonizes up to {GameBalance.FilamentOverdriveMaxLevelBonusCells} more tiles instead.",
                 flavorText: "The launching filament liquefies its own mature anchor, forcing a final pulse of cytoplasm through the advancing tip.",
                 type: MutationType.FilamentOverdrive,
                 effectPerLevel: GameBalance.FilamentOverdriveTriggerChancePerLevel,
@@ -111,8 +111,8 @@ namespace FungusToast.Core.Mutations.Factories
             helper.MakeChild(new Mutation(
                 id: id,
                 name: $"Tendril {direction}",
-                description: $"Pushes growth toward the {directionWithHint}, trading away some normal spread.\n\n" +
-                             $"<b>Technical:</b> Each level adds {helper.FormatPercent(GameBalance.TendrilDiagonalGrowthEffectPerLevel)} diagonal growth chance to the {directionWithHint} and subtracts {helper.FormatPercent(GameBalance.TendrilOrthogonalGrowthPenaltyPerLevel)} orthogonal growth chance (up / down / left / right), to a {helper.FormatPercent(GameBalance.TendrilOrthogonalGrowthMinimumChance)} floor.",
+                description: $"Grows toward the {directionWithHint} at the cost of some orthogonal growth.\n\n" +
+                             $"<b>Technical:</b> Each level adds +{helper.FormatPercent(GameBalance.TendrilDiagonalGrowthEffectPerLevel)} growth chance toward the {direction.ToLower()} and -{helper.FormatPercent(GameBalance.TendrilOrthogonalGrowthPenaltyPerLevel)} orthogonal growth chance (up / down / left / right), to a minimum of {helper.FormatPercent(GameBalance.TendrilOrthogonalGrowthMinimumChance)}.",
                 flavorText: $"Polarity vectors align hyphal tip extension toward {direction.ToLower()} moisture gradients.",
                 type: type,
                 effectPerLevel: GameBalance.TendrilDiagonalGrowthEffectPerLevel,

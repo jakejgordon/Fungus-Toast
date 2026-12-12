@@ -23,8 +23,8 @@ public class Tier6MutationTests
         Assert.Equal(2, mutation.Prerequisites.Count);
         Assert.Contains(mutation.Prerequisites, p => p.MutationId == MutationIds.Necrosporulation && p.RequiredLevel == 5);
         Assert.Contains(mutation.Prerequisites, p => p.MutationId == MutationIds.MycotoxinCatabolism && p.RequiredLevel == 5);
-        Assert.Contains("Expired toxins can reclaim your dead cells", mutation.Description);
-        Assert.Contains("Enemy toxins next to your dead cells age twice as fast", mutation.Description);
+        Assert.Contains("Expired toxins can reclaim your adjacent dead cells", mutation.Description);
+        Assert.Contains("Toxins next to your dead cells age twice as fast", mutation.Description);
     }
 
     [Fact]
@@ -38,7 +38,7 @@ public class Tier6MutationTests
         Assert.Equal(2, mutation.Prerequisites.Count);
         Assert.Contains(mutation.Prerequisites, p => p.MutationId == MutationIds.NecrotoxicConversion && p.RequiredLevel == 1);
         Assert.Contains(mutation.Prerequisites, p => p.MutationId == MutationIds.ChemotacticBeacon && p.RequiredLevel == 1);
-        Assert.Contains("Cascaded kills poison their targets instead of leaving dead cells", mutation.Description);
+        Assert.Contains("Chained kills poison their targets instead of leaving dead cells", mutation.Description);
     }
 
     [Fact]
@@ -57,7 +57,7 @@ public class Tier6MutationTests
         Assert.Equal(10, categoryPrerequisite.RequiredLevelsPerCategory);
         Assert.Equal(3, categoryPrerequisite.RequiredCategoryCount);
         Assert.Contains("Rolls twice", mutation.Description);
-        Assert.Contains("70% chance to target a Tier 6 mutation instead of Tier 5", mutation.Description);
+        Assert.Contains("70% chance to target Tier 6 instead of Tier 5", mutation.Description);
     }
 
     [Fact]

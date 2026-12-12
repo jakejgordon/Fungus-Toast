@@ -20,8 +20,8 @@ namespace FungusToast.Core.Mutations.Factories
             helper.MakeRoot(new Mutation(
                 id: MutationIds.MutatorPhenotype,
                 name: "Mutator Phenotype",
-                description: $"Grants a chance of generating a free Tier 1 mutation upgrade at the start of the Mutation Phase.\n\n" +
-                             $"<b>Technical:</b> Each level gives a {helper.FormatPercent(GameBalance.MutatorPhenotypeEffectPerLevel, 1)} chance to automatically upgrade one random Tier 1 mutation at Mutation Phase start.",
+                description: $"Can upgrade a random Tier 1 mutation for free at the start of the Mutation Phase.\n\n" +
+                             $"<b>Technical:</b> Each level gives a {helper.FormatPercent(GameBalance.MutatorPhenotypeEffectPerLevel, 1)} chance per Mutation Phase to upgrade one random Tier 1 mutation.",
                 flavorText: "Transposons disrupt regulatory silencing, igniting stochastic trait amplification.",
                 type: MutationType.AutoUpgradeRandom,
                 effectPerLevel: GameBalance.MutatorPhenotypeEffectPerLevel,
@@ -36,8 +36,8 @@ namespace FungusToast.Core.Mutations.Factories
             helper.MakeChild(new Mutation(
                 id: MutationIds.AdaptiveExpression,
                 name: "Adaptive Expression",
-                description: $"Can generate extra mutation points at the start of Mutation Phase.\n\n" +
-                             $"<b>Technical:</b> Each level gives a {helper.FormatPercent(GameBalance.AdaptiveExpressionEffectPerLevel, 1)} chance to gain 1 bonus mutation point at Mutation Phase start. If that point is awarded, each level also gives a {helper.FormatPercent(GameBalance.AdaptiveExpressionSecondPointChancePerLevel, 1)} chance to gain a second bonus mutation point.",
+                description: $"Can grant bonus mutation points at the start of the Mutation Phase.\n\n" +
+                             $"<b>Technical:</b> Each level gives a {helper.FormatPercent(GameBalance.AdaptiveExpressionEffectPerLevel, 1)} chance to gain 1 bonus mutation point. If it triggers, each level gives a {helper.FormatPercent(GameBalance.AdaptiveExpressionSecondPointChancePerLevel, 1)} chance to gain a second.",
                 flavorText: "Epigenetic drift activates opportunistic transcription bursts in volatile environments.",
                 type: MutationType.BonusMutationPointChance,
                 effectPerLevel: GameBalance.AdaptiveExpressionEffectPerLevel,
@@ -51,8 +51,8 @@ namespace FungusToast.Core.Mutations.Factories
             helper.MakeChild(new Mutation(
                 id: MutationIds.MycotoxinCatabolism,
                 name: "Mycotoxin Catabolism",
-                description: $"Lets living cells break down nearby toxins for cleanup and occasional mutation points.\n\n" +
-                             $"<b>Technical:</b> Before each Growth Phase, each living cell rolls {helper.FormatPercent(GameBalance.MycotoxinCatabolismCleanupChancePerLevel, 1)} per level to clear each orthogonally adjacent (up / down / left / right) toxin. Each toxin cleared this way has a {helper.FormatPercent(GameBalance.MycotoxinCatabolismMutationPointChancePerLevel, 1)} chance to award 1 bonus mutation point, up to {GameBalance.MycotoxinCatabolismMaxMutationPointsPerRound} per round.",
+                description: $"Living cells clear adjacent toxins, sometimes earning mutation points.\n\n" +
+                             $"<b>Technical:</b> Before each Growth Phase, each living cell rolls {helper.FormatPercent(GameBalance.MycotoxinCatabolismCleanupChancePerLevel, 1)} per level to clear each orthogonally adjacent (up / down / left / right) toxin. Each toxin cleared has a {helper.FormatPercent(GameBalance.MycotoxinCatabolismMutationPointChancePerLevel, 1)} chance to give 1 mutation point (max {GameBalance.MycotoxinCatabolismMaxMutationPointsPerRound} per round).",
                 flavorText: "Evolved metabolic pathways enable the breakdown of toxic compounds, reclaiming nutrients from chemical hazards and occasionally triggering adaptive bursts of mutation.",
                 type: MutationType.ToxinCleanupAndMPBonus,
                 effectPerLevel: GameBalance.MycotoxinCatabolismCleanupChancePerLevel,
@@ -67,8 +67,8 @@ namespace FungusToast.Core.Mutations.Factories
             helper.MakeChild(new Mutation(
                 id: MutationIds.AnabolicInversion,
                 name: "Anabolic Inversion",
-                description: $"Falling behind can turn into a burst of mutation points.\n\n" +
-                    $"<b>Technical:</b> At Mutation Phase start, when you trail in living cells, each level adds a {helper.FormatPercent(GameBalance.AnabolicInversionGapBonusPerLevel, 1)} chance to gain 1-{GameBalance.AnabolicInversionMaxMutationPointsPerRound} bonus mutation points. Larger living-cell deficits increase both the odds and the payout.",
+                description: $"Falling behind can pay out bonus mutation points.\n\n" +
+                    $"<b>Technical:</b> At the start of the Mutation Phase, if you have fewer living cells than the enemy average, each level adds a {helper.FormatPercent(GameBalance.AnabolicInversionGapBonusPerLevel, 1)} chance to gain 1-{GameBalance.AnabolicInversionMaxMutationPointsPerRound} bonus mutation points. A bigger deficit raises both the odds and the payout.",
                 flavorText: "Under metabolic duress, anabolism inverts into compensatory feedback loops, prioritizing genomic plasticity.",
                 type: MutationType.BonusMutationPointChance,
                 effectPerLevel: GameBalance.AnabolicInversionGapBonusPerLevel,
@@ -84,7 +84,7 @@ namespace FungusToast.Core.Mutations.Factories
                 id: MutationIds.LatentPolymorphism,
                 name: "Latent Polymorphism",
                 description: "Makes banked mutation points earn interest.\n\n" +
-                             $"<b>Technical:</b> When you bank mutation points, each level grants {helper.FormatPercent(GameBalance.LatentPolymorphismInterestRatePerLevel)} interest on the pre-interest banked amount, rounded down and capped at {GameBalance.LatentPolymorphismMaxInterestPerRound} bonus mutation points per Mutation Phase. Interest is awarded once for that bank action and cannot compound in the same phase.",
+                             $"<b>Technical:</b> Banking mutation points earns {helper.FormatPercent(GameBalance.LatentPolymorphismInterestRatePerLevel)} interest per level, rounded down, up to {GameBalance.LatentPolymorphismMaxInterestPerRound} bonus mutation points per Mutation Phase.",
                 flavorText: "Quiescent gene networks accrue regulatory pressure until reserve metabolites release a sudden adaptive dividend.",
                 type: MutationType.LatentPolymorphismBankedInterest,
                 effectPerLevel: GameBalance.LatentPolymorphismInterestRatePerLevel,
@@ -103,9 +103,9 @@ namespace FungusToast.Core.Mutations.Factories
                 id: MutationIds.HyperadaptiveDrift,
                 name: "Hyperadaptive Drift",
                 description:
-                    $"Makes Mutator Phenotype reach further up your tree and sometimes chain extra Tier 1 upgrades.\n\n" +
-                    $"<b>Technical:</b> When Mutator Phenotype triggers, each level gives a {helper.FormatPercent(GameBalance.HyperadaptiveDriftHigherTierChancePerLevel, 1)} chance to target a Tier 2-4 non-surge mutation instead of Tier 1. If it falls back to Tier 1, each level also gives a {helper.FormatPercent(GameBalance.HyperadaptiveDriftBonusTierOneMutationChancePerLevel, 1)} chance to make up to {GameBalance.HyperadaptiveDriftBonusTierOneMutationFreeUpgradeTimes} total upgrade attempts on that mutation.\n" +
-                    $"<b>Max Level Bonus:</b> Also makes one extra Tier 1 upgrade attempt on a second mutation.",
+                    $"Mutator Phenotype can hit higher tiers and chain extra Tier 1 upgrades.\n\n" +
+                    $"<b>Technical:</b> When Mutator Phenotype triggers, each level gives a {helper.FormatPercent(GameBalance.HyperadaptiveDriftHigherTierChancePerLevel, 1)} chance to upgrade a Tier 2-4 non-surge mutation instead. Otherwise, each level gives a {helper.FormatPercent(GameBalance.HyperadaptiveDriftBonusTierOneMutationChancePerLevel, 1)} chance for up to {GameBalance.HyperadaptiveDriftBonusTierOneMutationFreeUpgradeTimes} upgrade attempts on that Tier 1 mutation.\n" +
+                    $"<b>Max Level Bonus:</b> Also upgrades a second Tier 1 mutation.",
                 flavorText: "The colony achieves a state of hyperplasticity, capable of instantaneous genomic restructuring and parallel mutation cascades.",
                 type: MutationType.FreeMutationUpgrade,
                 effectPerLevel: 1.0f,
@@ -123,9 +123,9 @@ namespace FungusToast.Core.Mutations.Factories
             helper.MakeChildWithCategoryInvestmentPrerequisites(new Mutation(
                 id: MutationIds.OntogenicRegression,
                 name: "Ontogenic Regression",
-                description: $"Can trade away early mutations to steer evolution toward stronger late-game mutations.\n\n" +
-                             $"<b>Technical:</b> At Mutation Phase start, each level gives a {helper.FormatPercent(GameBalance.OntogenicRegressionChancePerLevel, 1)} chance to remove {GameBalance.OntogenicRegressionTier1LevelsToConsume} levels from a random Tier 1 mutation and add 1 level to a random Tier 5 or 6 mutation, ignoring prerequisites. If the roll fails or no valid source or target exists, gain {GameBalance.OntogenicRegressionFailureConsolationPoints} mutation points instead.\n" +
-                             $"<b>Max Level Bonus:</b> Rolls twice, and when both tiers are available each successful swap has a {helper.FormatPercent(GameBalance.OntogenicRegressionMaxLevelTier6Bias, 0)} chance to target a Tier 6 mutation instead of Tier 5.",
+                description: $"Trades early mutation levels for late-game ones.\n\n" +
+                             $"<b>Technical:</b> At the start of the Mutation Phase, each level gives a {helper.FormatPercent(GameBalance.OntogenicRegressionChancePerLevel, 1)} chance to remove {GameBalance.OntogenicRegressionTier1LevelsToConsume} levels from a random Tier 1 mutation and add 1 level to a random Tier 5 or 6 mutation, ignoring prerequisites. If it fails or has no valid target, gain {GameBalance.OntogenicRegressionFailureConsolationPoints} mutation points.\n" +
+                             $"<b>Max Level Bonus:</b> Rolls twice, and each swap has a {helper.FormatPercent(GameBalance.OntogenicRegressionMaxLevelTier6Bias, 0)} chance to target Tier 6 instead of Tier 5.",
                 flavorText: "The genome unwinds its own early chapters to pay for a later one. What it loses, it does not miss.",
                 type: MutationType.OntogenicRegression,
                 effectPerLevel: GameBalance.OntogenicRegressionChancePerLevel,

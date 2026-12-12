@@ -41,7 +41,7 @@ namespace FungusToast.Core.Mycovariants
             {
                 Id = MycovariantIds.ReclamationRhizomorphsId,
                 Name = "Reclamation Rhizomorphs",
-                Description = $"For the rest of the game, whenever your reclaim attempt fails, immediately make one extra reclaim attempt with {MycovariantGameBalance.ReclamationRhizomorphsSecondAttemptChance * 100f:0}% chance.",
+                Description = $"For the rest of the game, a failed reclaim attempt has a {MycovariantGameBalance.ReclamationRhizomorphsSecondAttemptChance * 100f:0}% chance to be retried once.",
                 FlavorText = "Specialized hyphal networks persist even after setbacks, allowing the colony to recover and try again with renewed vigor.",
                 Type = MycovariantType.Passive,
                 Category = MycovariantCategory.Reclamation,

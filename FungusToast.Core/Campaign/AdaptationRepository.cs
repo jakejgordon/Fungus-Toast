@@ -45,47 +45,47 @@ namespace FungusToast.Core.Campaign
                     new AdaptationDefinition(
                         "adaptation_1",
                         "Conidial Relay",
-                        $"At the end of round {AdaptationGameBalance.ConidialRelayTriggerRound}, your starting spore takes flight and lands on a random unoccupied tile.",
+                        $"At the end of round {AdaptationGameBalance.ConidialRelayTriggerRound}, your starting spore moves to a random unoccupied tile.",
                         "conidial_relay"),
                     new AdaptationDefinition(
                         "adaptation_2",
                         "Hyphal Economy",
-                        $"For the rest of the campaign, your Mycelial Surges cost {AdaptationGameBalance.HyphalEconomySurgeCostReduction} fewer mutation {(AdaptationGameBalance.HyphalEconomySurgeCostReduction == 1 ? "point" : "points")} to activate.",
+                        $"For the rest of the campaign, Mycelial Surges cost {AdaptationGameBalance.HyphalEconomySurgeCostReduction} fewer mutation {(AdaptationGameBalance.HyphalEconomySurgeCostReduction == 1 ? "point" : "points")} to activate.",
                         "hyphal_economy"),
                     new AdaptationDefinition(
                         "adaptation_3",
                         "Mycotoxic Halo",
-                        $"For the rest of the campaign, your toxins gain +{mycotoxicHaloPercent}% chance to kill orthogonally adjacent (up / down / left / right) enemy living cells during the Decay Phase. This stacks with Mycotoxin Potentiation.",
+                        $"For the rest of the campaign, your toxins gain +{mycotoxicHaloPercent}% chance to kill each orthogonally adjacent (up / down / left / right) enemy living cell in the Decay Phase. Stacks with Mycotoxin Potentiation.",
                         "mycotoxic_halo"),
                     new AdaptationDefinition(
                         "adaptation_4",
                         "Mycotoxic Lash",
-                        $"For the rest of the campaign, each new toxin drop has a {mycotoxicLashPercent}% chance to instantly kill the first orthogonally adjacent (up / down / left / right) enemy living cell.",
+                        $"For the rest of the campaign, each new toxin you place has a {mycotoxicLashPercent}% chance to kill one orthogonally adjacent (up / down / left / right) enemy living cell.",
                         "mycotoxic_lash"),
                     new AdaptationDefinition(
                         AdaptationIds.RetrogradeBloom,
                         "Retrograde Bloom",
-                        $"At the start of round {AdaptationGameBalance.RetrogradeBloomTriggerRound}, {retrogradeBloomLostLevels} random Tier 1 mutation levels devolve and {retrogradeBloomGainedLevels} random Tier 5 mutation level evolves for free.",
+                        $"At the start of round {AdaptationGameBalance.RetrogradeBloomTriggerRound}, {retrogradeBloomLostLevels} random Tier 1 mutation levels are lost and {retrogradeBloomGainedLevels} random Tier 5 mutation level is gained for free.",
                         "retrograde_bloom"),
                     new AdaptationDefinition(
                         AdaptationIds.AegisHyphae,
                         "Aegis Hyphae",
-                        $"Each round, the first {AdaptationGameBalance.AegisHyphaeCellsPerRound} {(AdaptationGameBalance.AegisHyphaeCellsPerRound == 1 ? "cell" : "cells")} you grow become Resistant.",
+                        $"Each round, the first {(AdaptationGameBalance.AegisHyphaeCellsPerRound == 1 ? "cell you grow becomes" : AdaptationGameBalance.AegisHyphaeCellsPerRound + " cells you grow become")} Resistant.",
                         "aegis_hyphae"),
                     new AdaptationDefinition(
                         AdaptationIds.SaprophageRing,
                         "Saprophage Ring",
-                        "For the rest of the campaign, whenever one of your cells dies orthogonally adjacent (up / down / left / right) to one of your Resistant cells, it is cleared, leaving the tile empty instead of a dead cell.",
+                        "For the rest of the campaign, your cells that die orthogonally adjacent (up / down / left / right) to one of your Resistant cells are cleared, leaving the tile empty instead of a dead cell.",
                         "saprophage_ring"),
                     new AdaptationDefinition(
                         AdaptationIds.MarginalClamp,
                         "Marginal Clamp",
-                        "For the rest of the campaign, whenever one of your living cells grows orthogonally adjacent (up / down / left / right) to an enemy living cell or any toxin sitting on the board edge (the crust), those crust neighbors are cleared immediately. Enemy Resistant cells are unaffected.",
+                        "For the rest of the campaign, whenever one of your living cells grows, each orthogonally adjacent (up / down / left / right) enemy living cell or toxin on the board edge (the crust) is cleared. Resistant cells are unaffected.",
                         "marginal_clamp"),
                     new AdaptationDefinition(
                         AdaptationIds.ApicalYield,
                         "Apical Yield",
-                        $"For the rest of the campaign, whenever one of your mutations reaches max level, gain {AdaptationGameBalance.ApicalYieldMutationPointAward} free mutation points.",
+                        $"For the rest of the campaign, whenever one of your mutations reaches max level, gain {AdaptationGameBalance.ApicalYieldMutationPointAward} mutation points.",
                         "apical_yield"),
                     new AdaptationDefinition(
                         AdaptationIds.CrustalCallus,
@@ -95,43 +95,43 @@ namespace FungusToast.Core.Campaign
                     new AdaptationDefinition(
                         AdaptationIds.DistalSpore,
                         "Distal Spore",
-                        $"At the start of round {AdaptationGameBalance.DistalSporeTriggerRound}, a Resistant cell arches from your starting spore into the corner of the toast most distant from it, replacing any non-Resistant occupant. If that corner holds a Resistant cell, it roots in the nearest non-Resistant tile to that corner instead.",
+                        $"At the start of round {AdaptationGameBalance.DistalSporeTriggerRound}, a Resistant cell grows from your starting spore into the farthest corner of the board, replacing any non-Resistant occupant. If that corner is already Resistant, it takes the nearest non-Resistant tile instead.",
                         "distal_spore"),
                     new AdaptationDefinition(
                         AdaptationIds.AscusPrimacy,
                         "Ascus Primacy",
-                        "For the rest of the campaign, you always draft first during Mycovariant drafting, regardless of how many living cells you control.",
+                        "For the rest of the campaign, you always draft first in Mycovariant drafts.",
                         "ascus_primacy"),
                     new AdaptationDefinition(
                         AdaptationIds.SporeSalvo,
                         "Spore Salvo",
-                        "At the start of the game, your starting spore launches one toxin to toxify the nearest empty tile beside each enemy starting spore.",
+                        "At the start of the game, your starting spore launches toxins that toxify the nearest empty tile beside each enemy starting spore.",
                         "spore_salvo",
                         isLocked: true,
                         requiredMoldinessUnlockLevel: 1),
                     new AdaptationDefinition(
                         AdaptationIds.HyphalBridge,
                         "Hyphal Bridge",
-                        $"At the end of round {AdaptationGameBalance.HyphalBridgeTriggerRound}, {AdaptationGameBalance.HyphalBridgeCellCount} living cells drop in a straight line at equal intervals between your starting spore and the nearest enemy starting spore, replacing any non-Resistant occupant and skipping Resistant cells.",
+                        $"At the end of round {AdaptationGameBalance.HyphalBridgeTriggerRound}, {AdaptationGameBalance.HyphalBridgeCellCount} living cells drop at equal intervals on the line between your starting spore and the nearest enemy starting spore, replacing any non-Resistant occupant.",
                         "hyphal_bridge",
                         isLocked: true,
                         requiredMoldinessUnlockLevel: 1),
                     new AdaptationDefinition(
                         AdaptationIds.VesicleBurst,
                         "Vesicle Burst",
-                        $"For the rest of the campaign, each of your expired toxins has a {vesicleBurstPercent}% chance to pop, poisoning orthogonally adjacent (up / down / left / right) non-Resistant enemy living cells and spreading your toxin to adjacent empty tiles, dead cells, and enemy toxins.",
+                        $"For the rest of the campaign, each of your expired toxins has a {vesicleBurstPercent}% chance to pop, poisoning orthogonally adjacent (up / down / left / right) non-Resistant enemy living cells and toxifying adjacent empty tiles, dead cells, and enemy toxins.",
                         "vesicle_burst",
                         isLocked: true,
                         requiredMoldinessUnlockLevel: 1),
                     new AdaptationDefinition(
                         AdaptationIds.RhizomorphicHunger,
                         "Rhizomorphic Hunger",
-                        $"For the rest of the campaign, orthogonal (up / down / left / right) growth attempts targeting a nutrient patch tile gain +{(int)(AdaptationGameBalance.RhizomorphicHungerGrowthBonus * 100)}% growth chance. When you claim a nutrient patch, its reward is calculated as if the patch were one tile larger than it actually is.",
+                        $"For the rest of the campaign, orthogonal (up / down / left / right) growth attempts onto a nutrient patch gain +{(int)(AdaptationGameBalance.RhizomorphicHungerGrowthBonus * 100)}% growth chance, and claimed patches pay out as if one tile larger.",
                         "rhizomorphic_hunger"),
                     new AdaptationDefinition(
                         AdaptationIds.MycelialCrescendo,
                         "Mycelial Crescendo",
-                        $"At the start of round {AdaptationGameBalance.MycelialCrescendoFirstTriggerRound}'s and round {AdaptationGameBalance.MycelialCrescendoSecondTriggerRound}'s Mutation Phase, a random inactive Mycelial Surge activates for free.",
+                        $"At the start of the Mutation Phase in rounds {AdaptationGameBalance.MycelialCrescendoFirstTriggerRound} and {AdaptationGameBalance.MycelialCrescendoSecondTriggerRound}, a random inactive Mycelial Surge activates for free.",
                         "mycelial_crescendo"),
                     new AdaptationDefinition(
                         AdaptationIds.OssifiedAdvance,
@@ -141,26 +141,26 @@ namespace FungusToast.Core.Campaign
                     new AdaptationDefinition(
                         AdaptationIds.ConidiaAscent,
                         "Conidia Ascent",
-                        $"At the start of round {AdaptationGameBalance.ConidiaAscentTriggerRound}, if you have a full 3x3 block of non-Resistant living cells and any completely empty 2x2 opening, that fragment breaks away: the 3x3 source block dies and a new 2x2 colony colonizes a random empty 2x2 opening.",
+                        $"At the start of round {AdaptationGameBalance.ConidiaAscentTriggerRound}, if you have a 3x3 block of non-Resistant living cells and an empty 2x2 opening, the block dies and a new 2x2 colony colonizes a random empty 2x2 opening.",
                         "conidia_ascent"),
                     new AdaptationDefinition(
                         AdaptationIds.HyphalPriming,
                         "Hyphal Priming",
-                        $"At the start of round {AdaptationGameBalance.HyphalPrimingTriggerRound}'s Mutation Phase, a random Tier 2 mutation outside Mycelial Surges gains {hyphalPrimingLevelsGranted} free levels. Prerequisites are ignored.",
+                        $"At the start of round {AdaptationGameBalance.HyphalPrimingTriggerRound}'s Mutation Phase, a random Tier 2 mutation outside Mycelial Surges gains {hyphalPrimingLevelsGranted} free levels, ignoring prerequisites.",
                         "hyphal_priming",
                         isLocked: true,
                         requiredMoldinessUnlockLevel: 1),
                     new AdaptationDefinition(
                         AdaptationIds.TropicLysis,
                         "Tropic Lysis",
-                        $"Whenever a Mycovariant draft ends and you drafted a Mycovariant, clear all enemy cells, dead cells, and toxins within {tropicLysisRadius} tiles (including diagonals) of your starting spore and your active Chemotactic Beacon marker, leaving those tiles empty. If no marker is active, clear only around your starting spore. Enemy Resistant cells are unaffected.",
+                        $"After each Mycovariant draft in which you drafted a Mycovariant, clear all enemy cells, dead cells, and toxins within {tropicLysisRadius} tiles (including diagonals) of your starting spore and your active Chemotactic Beacon marker. Enemy Resistant cells are unaffected.",
                         "tropic_lysis",
                         isLocked: true,
                         requiredMoldinessUnlockLevel: 1),
                     new AdaptationDefinition(
                         AdaptationIds.PrimePulse,
                         "Prime Pulse",
-                        $"At the start of each game, roll one equal-chance payout: {AdaptationGameBalance.PrimePulseFirstTriggerRound} mutation points on round {AdaptationGameBalance.PrimePulseFirstTriggerRound}, {AdaptationGameBalance.PrimePulseSecondTriggerRound} mutation points on round {AdaptationGameBalance.PrimePulseSecondTriggerRound}, or {AdaptationGameBalance.PrimePulseThirdTriggerRound} mutation points on round {AdaptationGameBalance.PrimePulseThirdTriggerRound}. Gain it at the start of that round's Mutation Phase.",
+                        $"Each game, one payout is picked at random: {AdaptationGameBalance.PrimePulseFirstTriggerRound} mutation points on round {AdaptationGameBalance.PrimePulseFirstTriggerRound}, {AdaptationGameBalance.PrimePulseSecondTriggerRound} on round {AdaptationGameBalance.PrimePulseSecondTriggerRound}, or {AdaptationGameBalance.PrimePulseThirdTriggerRound} on round {AdaptationGameBalance.PrimePulseThirdTriggerRound}, at the start of that Mutation Phase.",
                         "prime_pulse",
                         isLocked: true,
                         requiredMoldinessUnlockLevel: 1),
@@ -175,13 +175,13 @@ namespace FungusToast.Core.Campaign
                     new AdaptationDefinition(
                         AdaptationIds.ObliqueFilament,
                         "Oblique Filament",
-                        $"Your hyphae trade -{obliqueFilamentOrthogonalPercent}% orthogonal growth chance (up / down / left / right) for +{obliqueFilamentDiagonalPercent}% diagonal growth chance in each direction.",
+                        $"Your growth trades -{obliqueFilamentOrthogonalPercent}% orthogonal chance (up / down / left / right) for +{obliqueFilamentDiagonalPercent}% chance in each diagonal direction.",
                         "oblique_filament",
                         isStartingAdaptation: true),
                     new AdaptationDefinition(
                         AdaptationIds.ThanatrophicRebound,
                         "Thanatrophic Rebound",
-                        $"The first {AdaptationGameBalance.ThanatrophicReboundReclaimCount} times one of your living cells dies, it immediately reclaims itself as a Resistant cell.",
+                        $"The first {AdaptationGameBalance.ThanatrophicReboundReclaimCount} times one of your living cells dies, it is immediately reclaimed as a Resistant cell.",
                         "thanatrophic_rebound",
                         isStartingAdaptation: true),
                     new AdaptationDefinition(
@@ -211,13 +211,13 @@ namespace FungusToast.Core.Campaign
                     new AdaptationDefinition(
                         AdaptationIds.PutrefactiveResilience,
                         "Putrefactive Resilience",
-                        $"Your cells are {putrefactiveResiliencePercent}% less likely to be killed by Putrefactive Mycotoxin and Mycotoxin Potentiation.",
+                        $"Putrefactive Mycotoxin and Mycotoxin Potentiation have {putrefactiveResiliencePercent} percentage points less chance to kill your cells.",
                         "putrefactive_resilience",
                         isStartingAdaptation: true),
                     new AdaptationDefinition(
                         AdaptationIds.CompoundReserve,
                         "Compound Reserve",
-                        $"When you bank {AdaptationGameBalance.CompoundReserveBankingThreshold} or more mutation points in a turn, gain {AdaptationGameBalance.CompoundReserveBonusPoints} additional mutation {(AdaptationGameBalance.CompoundReserveBonusPoints == 1 ? "point" : "points")}.",
+                        $"When you bank {AdaptationGameBalance.CompoundReserveBankingThreshold}+ mutation points in a turn, gain {AdaptationGameBalance.CompoundReserveBonusPoints} bonus mutation {(AdaptationGameBalance.CompoundReserveBonusPoints == 1 ? "point" : "points")}.",
                         "compound_reserve",
                         isStartingAdaptation: true),
                 });
@@ -273,7 +273,7 @@ namespace FungusToast.Core.Campaign
             string pointLabel = triggerRound == 1 ? "point" : "points";
             return playerAdaptation.HasTriggered
                 ? $"This stage's pulse triggered on round {triggerRound}, granting {triggerRound} mutation {pointLabel} at the start of that Mutation Phase."
-                : $"This stage's pulse will trigger on round {triggerRound}, granting {triggerRound} mutation {pointLabel} at the start of that Mutation Phase. The trigger round and mutation points awarded are assigned at the start of each new campaign stage.";
+                : $"This stage's pulse will trigger on round {triggerRound}, granting {triggerRound} mutation {pointLabel} at the start of that Mutation Phase.";
         }
 
         public static bool TryGetById(string id, out AdaptationDefinition adaptation)
