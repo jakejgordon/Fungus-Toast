@@ -33,6 +33,7 @@ namespace FungusToast.Unity.UI
 
         private Color normalColor;
         private readonly Dictionary<TextMeshProUGUI, Vector3> baseScales = new();
+        private readonly Dictionary<TextMeshProUGUI, Vector4> baseMargins = new();
         private readonly Dictionary<TextMeshProUGUI, Image> completionStrikes = new();
         private TextMeshProUGUI activePulseLabel;
         private TextMeshProUGUI growthCycleAdvancePulseLabel;
@@ -87,6 +88,7 @@ namespace FungusToast.Unity.UI
             }
 
             baseScales[label] = label.rectTransform.localScale;
+            baseMargins[label] = label.margin;
         }
 
         private static void ApplyTextScale(TextMeshProUGUI label, float scale)
@@ -264,6 +266,7 @@ namespace FungusToast.Unity.UI
             label.outlineColor = Color.clear;
             label.extraPadding = false;
             label.rectTransform.localScale = GetBaseScale(label);
+            InsetForScale(label, 1f);
             SetCompletionStrike(label, false, Color.clear);
             label.ForceMeshUpdate();
         }
@@ -335,6 +338,7 @@ namespace FungusToast.Unity.UI
             label.outlineColor = outlineWidth > 0f ? WithAlpha(Darken(outlineColor, 0.55f), 0.95f) : Color.clear;
             label.extraPadding = outlineWidth > 0f;
             label.rectTransform.localScale = GetBaseScale(label) * scaleMultiplier;
+            InsetForScale(label, scaleMultiplier * (enablePulse ? 1f + PrimaryPulseAmplitude : 1f));
 
             if (enablePulse)
             {
@@ -385,6 +389,24 @@ namespace FungusToast.Unity.UI
 
             growthCycleAdvancePulseLabel = cycleLabel;
             growthCycleAdvancePulseStartTime = Time.unscaledTime;
+        }
+
+        /// <summary>
+        /// A highlighted label is scaled up around its centre, which pushed "MUTATION" into the arrow
+        /// beside it. Inset the text by the growth so the scaled text still fits the label's own rect
+        /// (auto-sizing shrinks the font to the inset width).
+        /// </summary>
+        private void InsetForScale(TextMeshProUGUI label, float maxScale)
+        {
+            Vector4 margin = baseMargins.TryGetValue(label, out Vector4 baseMargin) ? baseMargin : Vector4.zero;
+            if (maxScale > 1f)
+            {
+                float inset = label.rectTransform.rect.width * (1f - (1f / maxScale)) * 0.5f;
+                margin.x += inset;
+                margin.z += inset;
+            }
+
+            label.margin = margin;
         }
 
         private Vector3 GetBaseScale(TextMeshProUGUI label)

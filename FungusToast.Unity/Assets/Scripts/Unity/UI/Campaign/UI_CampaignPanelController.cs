@@ -50,6 +50,10 @@ namespace FungusToast.Unity.UI.Campaign
         private const int DifficultyCardDetailFontSize = 14;
         private const float CampaignIntroFontSize = 18f;
         private const float CampaignIntroWidth = 520f;
+        private const string CampaignHeadingText = "Campaign";
+        private const float CampaignHeadingFontSize = 34f;
+        // Padding of the card the intro, heading and buttons sit in before the first run.
+        private const int IntroCardPadding = 36;
         private const string CampaignIntroText = "A campaign is a series of stages against tougher and tougher molds. Win a stage to pick an Adaptation that stays with you for the rest of the run. Clearing stages also earns Moldiness, which unlocks permanent rewards for every future run.";
         private const string CampaignStartDifficultyTitleText = "1. Choose Starting Difficulty";
         private const string MoldSelectionTitleText = "2. Choose Your Mold";
@@ -89,6 +93,8 @@ namespace FungusToast.Unity.UI.Campaign
         private RectTransform moldSelectionSectionRoot;
         private TextMeshProUGUI moldSelectionTitleLabel;
         private TextMeshProUGUI campaignIntroLabel;
+        private TextMeshProUGUI campaignHeadingLabel;
+        private Image actionStackCard;
         private TextMeshProUGUI moldSelectionStatusLabel;
         private TextMeshProUGUI campaignStartDifficultyTitleLabel;
         private TextMeshProUGUI campaignStartDifficultyStatusLabel;
@@ -1479,6 +1485,27 @@ namespace FungusToast.Unity.UI.Campaign
             var element = labelObject.GetComponent<LayoutElement>();
             element.minWidth = CampaignIntroWidth;
             element.preferredWidth = CampaignIntroWidth;
+
+            // Before the first run the intro and buttons stood on the bare background; a titled
+            // card matches the Game Setup screen.
+            var headingObject = new GameObject("UI_CampaignHeading", typeof(RectTransform), typeof(TextMeshProUGUI));
+            headingObject.transform.SetParent(actionStack.transform, false);
+            headingObject.transform.SetSiblingIndex(0);
+            campaignHeadingLabel = headingObject.GetComponent<TextMeshProUGUI>();
+            campaignHeadingLabel.text = CampaignHeadingText;
+            campaignHeadingLabel.fontSize = CampaignHeadingFontSize;
+            campaignHeadingLabel.alignment = TextAlignmentOptions.Center;
+            campaignHeadingLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            campaignHeadingLabel.raycastTarget = false;
+            UIStyleTokens.Startup.ApplyScreenHeading(campaignHeadingLabel);
+
+            if (!actionStack.TryGetComponent(out actionStackCard))
+            {
+                actionStackCard = actionStack.AddComponent<Image>();
+            }
+
+            actionStackCard.raycastTarget = false;
+            UIStyleTokens.Startup.ApplyCard(actionStackCard);
         }
 
         private void ReparentActionButton(Button button, int index)
@@ -1492,7 +1519,7 @@ namespace FungusToast.Unity.UI.Campaign
             button.transform.SetSiblingIndex(index);
             EnsureButtonLayout(
                 button,
-                button == backButton ? UIStyleTokens.Button.DesktopCompactMenuActionWidth : UIStyleTokens.Button.DesktopPrimaryMenuActionWidth);
+                UIStyleTokens.Button.DesktopPrimaryMenuActionWidth);
         }
 
         private static void EnsureButtonLayout(Button button, float width)
@@ -1538,7 +1565,8 @@ namespace FungusToast.Unity.UI.Campaign
                 }
             }
 
-            UIStyleTokens.Button.ApplySecondaryMenuAction(backButton, UIStyleTokens.Button.DesktopCompactMenuActionWidth);
+            // Same width as the buttons above it, so the stack reads as one column.
+            UIStyleTokens.Button.ApplySecondaryMenuAction(backButton, UIStyleTokens.Button.DesktopPrimaryMenuActionWidth);
         }
 
         private void UpdateStepState()
@@ -1547,7 +1575,7 @@ namespace FungusToast.Unity.UI.Campaign
             bool hasCampaignSave = GameManager.Instance != null && GameManager.Instance.HasCampaignSave();
             bool hasResumableCampaignSave = GameManager.Instance != null && GameManager.Instance.HasResumableCampaignSave();
             ConfigureCampaignContentWidth(selectingMold);
-            UpdateActionStackContainer(!selectingMold && hasCampaignSave);
+            UpdateActionStackContainer(!selectingMold && hasCampaignSave, showIntroCard: !selectingMold && !hasCampaignSave);
             ApplyActionButtonSemantics();
             if (moldSelectionSectionRoot != null)
             {
@@ -1567,6 +1595,11 @@ namespace FungusToast.Unity.UI.Campaign
             if (campaignIntroLabel != null)
             {
                 campaignIntroLabel.gameObject.SetActive(!selectingMold && !hasCampaignSave);
+            }
+
+            if (campaignHeadingLabel != null)
+            {
+                campaignHeadingLabel.gameObject.SetActive(!selectingMold && !hasCampaignSave);
             }
 
             if (moldinessSummarySectionRoot != null)
@@ -1601,7 +1634,7 @@ namespace FungusToast.Unity.UI.Campaign
             }
         }
 
-        private void UpdateActionStackContainer(bool includeInMoldinessSummaryCard)
+        private void UpdateActionStackContainer(bool includeInMoldinessSummaryCard, bool showIntroCard)
         {
             if (actionStack == null || mainStackRoot == null || moldinessSummarySectionRoot == null)
             {
@@ -1622,8 +1655,24 @@ namespace FungusToast.Unity.UI.Campaign
             {
                 layout.padding = includeInMoldinessSummaryCard
                     ? new RectOffset(0, 0, 8, 0)
-                    : new RectOffset(0, 0, 0, 0);
+                    : showIntroCard
+                        ? new RectOffset(IntroCardPadding, IntroCardPadding, IntroCardPadding, IntroCardPadding)
+                        : new RectOffset(0, 0, 0, 0);
                 layout.spacing = 12f;
+            }
+
+            if (actionStackCard != null)
+            {
+                actionStackCard.enabled = showIntroCard;
+            }
+
+            if (actionStack.TryGetComponent(out LayoutElement stackElement))
+            {
+                float width = showIntroCard
+                    ? CampaignIntroWidth + (IntroCardPadding * 2f)
+                    : UIStyleTokens.Button.DesktopPrimaryMenuActionWidth;
+                stackElement.minWidth = width;
+                stackElement.preferredWidth = width;
             }
 
             if (includeInMoldinessSummaryCard)
