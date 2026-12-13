@@ -298,8 +298,12 @@ function Get-OrphanedAssetImportWorkerProcessIds {
 function Assert-UnityEditorIsClosed {
     $orphanedAssetImportWorkerProcessIds = Get-OrphanedAssetImportWorkerProcessIds
 
+    # The Unity CLI (unity.exe under %LOCALAPPDATA%\Unity\bin, e.g. its MCP server) shares the
+    # process name but is not an Editor and does not lock the project, so it must not block a build.
+    $unityCliRoot = Join-Path $env:LOCALAPPDATA 'Unity\bin'
     $runningUnityProcesses = @(Get-Process -Name 'Unity' -ErrorAction SilentlyContinue |
         Where-Object { $_.Id -notin $orphanedAssetImportWorkerProcessIds } |
+        Where-Object { [string]::IsNullOrWhiteSpace($_.Path) -or -not $_.Path.StartsWith($unityCliRoot, [System.StringComparison]::OrdinalIgnoreCase) } |
         Sort-Object -Property Id)
 
     if ($runningUnityProcesses.Count -eq 0) {
