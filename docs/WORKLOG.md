@@ -1,5 +1,16 @@
 # Fungus-Toast Worklog
 
+## Practices taken from Scrapvolution — 2026-12-13
+
+Compared tooling with Scrapvolution (`C:\Users\jakej\Scrapvolution`) and took three things:
+
+- `scripts/seed_unity_library.ps1` copies another checkout's Unity Library into a fresh worktree, leaving out lock files and Bee build graphs (Scrapvolution's C810 lesson); `open_unity_project.ps1` runs it. Measured with `-batchmode -nographics -quit`, three Scrapvolution sims running: seeded 51 s (copy 8 s), unseeded 112 s; both exited 0.
+- `docs/UNITY_AGENT_TESTING.md` pitfalls: don't take Jake's screen while he uses the PC (moved here from Claude's memory); share the PC with Scrapvolution's Unity jobs (wait only for this project's Unity, 8 GB free-memory floor), using the text Scrapvolution wrote for us.
+- `CLAUDE.md`: Scrapvolution's C696 advice on threads and credits (one job per thread, hand off through this worklog instead of parking).
+- Told Scrapvolution what we do better in its `docs/plans/notes-from-fungus-toast.md`.
+- Found, not fixed: every fresh worktree's first Unity open deletes `Assets/Scripts/Unity/ForceRecompile.cs.meta` (the `.cs` is gitignored, the `.meta` is tracked), and Unity logs "YAML Parsing error" for about 20 `Assets/Tiles/Mold/*_64x64.asset.meta` files from 8a719dc0.
+- Suggested for the release script, not changed here: refuse to build from a dirty checkout and run the tests first, as Scrapvolution's does.
+
 ## itch.io release 1.38.0 — 2026-12-13
 
 - Shipped 1.38.0 (Minor: new icons, text rewrite, Moldiness consolation, campaign retune, large-monitor layout since v1.37.0) to `jakejgordon2/fungus-toast:windows-stable`. Butler: 61.10 MiB patch, build #2699623; `butler status` shows it live as 1.38.0. Release commit 5128ccf1, tag `v1.38.0`, both pushed.

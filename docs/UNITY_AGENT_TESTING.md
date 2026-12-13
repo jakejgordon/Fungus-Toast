@@ -14,7 +14,8 @@ Both need an open Editor on the checkout. Batch-mode commands (`unity test`, `un
 ## One-minute smoke test
 
 ```powershell
-unity open FungusToast.Unity        # from the repository root; first open of a fresh checkout imports for several minutes
+.\scripts\seed_unity_library.ps1   # fresh worktree only: copies another checkout's Library so the open skips most of the import
+unity open FungusToast.Unity        # from the repository root
 .\scripts\unity_smoke.ps1
 ```
 
@@ -60,6 +61,9 @@ return "not found";
 - **Paths for `eval_file` and captures must be inside the project root.** Use `FungusToast.Unity/Temp/agent/` (Unity's own `Temp/` is ignored and cleared on Editor restart).
 - **During a domain reload the bridge answers with an error envelope.** Poll `editor_status` until `playMode` is what you expect and `compiling` and `domainReloadInProgress` are false before the next step.
 - **Known startup warnings:** six "The referenced script on this Behaviour (Game Object '<null>') is missing!" lines come from dead main-menu subtrees in `SampleScene.unity` ([ADR 0004](decisions/0004-code-first-unity-wiring.md)). They appear in player logs, not as Editor console warnings during the smoke test.
+- **Never take Jake's screen while he is using the PC.** A visible Editor, `editor_focus`, or Play Mode in a focused Editor pulls focus from whatever he is doing (on 2026-12-13 it interrupted a game). Prefer batch mode (`-batchmode -nographics`, `unity test`, the release script's `-BuildOnly`) and headless .NET work (Core builds, tests, simulations), and open or drive an Editor only when the task needs one and Jake has not said he is busy on the PC. If he has, wait until he says he is done.
+- **Other Unity projects share this PC.** Scrapvolution runs headless Unity sims and passes on Jake-PC at the same time, under `C:\Users\jakej\Scrapvolution` and `C:\Users\jakej\ScrapvolutionWork`. Before starting an Editor, build or batch run, wait only for `Unity.exe` processes whose `-projectPath` is this checkout's own `FungusToast.Unity` (not the `unity.exe mcp` bridge or Unity Hub helpers); never wait for, close or touch another project's Unity processes. Do not start new Unity work while free physical memory is under 8 GB: `[math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB, 1)` prints it in GB. The release script's Editor guard already follows the first rule.
+- **Seed a fresh worktree's Library first.** Its first Unity start otherwise imports everything; run `.\scripts\seed_unity_library.ps1` ([GIT_WORKTREE_WORKFLOW.md](GIT_WORKTREE_WORKFLOW.md#seed-the-unity-library-in-a-new-worktree)).
 - **One owner per Editor.** Only one session drives a given checkout's Editor at a time. Close it with `unity close FungusToast.Unity` when finished so batch builds can run.
 - **The CLI may report an update.** Ask Jake before running `unity self-update`.
 - **Building Core rewrites tracked binaries.** `dotnet build` (and the release script) refresh the Core DLL, PDB and `bin/Debug` copy even when no source changed. Restore them with `git checkout --` if you did not change Core ([ADR 0003](decisions/0003-core-dll-checked-into-unity.md)).
