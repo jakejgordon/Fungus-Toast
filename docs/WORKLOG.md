@@ -1,5 +1,12 @@
 # Fungus-Toast Worklog
 
+## itch.io release 1.38.0 — 2026-12-13
+
+- Shipped 1.38.0 (Minor: new icons, text rewrite, Moldiness consolation, campaign retune, large-monitor layout since v1.37.0) to `jakejgordon2/fungus-toast:windows-stable`. Butler: 61.10 MiB patch, build #2699623; `butler status` shows it live as 1.38.0. Release commit 5128ccf1, tag `v1.38.0`, both pushed.
+- `scripts/publish_itch_release.ps1` guard fixes (6a5ac267, 309e868f): the Unity CLI MCP server and Unity jobs on other projects (Scrapvolution sims) no longer block the build; an Editor or batch process on this project still does. Checked against the live processes: clear for this project, blocked for a Scrapvolution sim project.
+- Not done: no manual smoke launch of the built exe before upload (it would take window focus). macOS build not run (GitHub workflow or Unity Cloud Build). Devlog draft in `TEMP/devlog-1.38.0.md`, for Jake to post.
+- Known: `PostBuild_CopyAndTouch.bat` always copies from `bin\Debug`, so a Release-config Core build would copy a stale DLL. The release script builds Debug, so this release is unaffected.
+
 ## Full-screen layout fixes on the ultrawide — 2026-12-13
 
 Found in a standalone build of main run full screen at 3440x1440, and fixed:
