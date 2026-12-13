@@ -296,14 +296,35 @@ function Get-OrphanedAssetImportWorkerProcessIds {
 }
 
 function Assert-UnityEditorIsClosed {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$ProjectPath
+    )
+
     $orphanedAssetImportWorkerProcessIds = Get-OrphanedAssetImportWorkerProcessIds
 
-    # The Unity CLI (unity.exe under %LOCALAPPDATA%\Unity\bin, e.g. its MCP server) shares the
-    # process name but is not an Editor and does not lock the project, so it must not block a build.
+    # Only an Editor (or batch Unity) open on this project locks it. Skip the Unity CLI
+    # (unity.exe under %LOCALAPPDATA%\Unity\bin, e.g. its MCP server) and Unity processes whose
+    # -projectPath names another project, such as other games' headless jobs. A process whose
+    # command line cannot be read still blocks, to stay safe.
     $unityCliRoot = Join-Path $env:LOCALAPPDATA 'Unity\bin'
+    $normalizedProjectPath = ([System.IO.Path]::GetFullPath($ProjectPath)).Replace('\', '/').TrimEnd('/')
+    $commandLines = @{}
+    foreach ($cim in @(Get-CimInstance Win32_Process -Filter "Name = 'Unity.exe'" -ErrorAction SilentlyContinue)) {
+        $commandLines[[int]$cim.ProcessId] = [string]$cim.CommandLine
+    }
+
     $runningUnityProcesses = @(Get-Process -Name 'Unity' -ErrorAction SilentlyContinue |
         Where-Object { $_.Id -notin $orphanedAssetImportWorkerProcessIds } |
         Where-Object { [string]::IsNullOrWhiteSpace($_.Path) -or -not $_.Path.StartsWith($unityCliRoot, [System.StringComparison]::OrdinalIgnoreCase) } |
+        Where-Object {
+            $commandLine = $commandLines[[int]$_.Id]
+            if ([string]::IsNullOrWhiteSpace($commandLine) -or $commandLine -notmatch '(?i)-projectPath') {
+                return $true
+            }
+
+            return $commandLine.Replace('\', '/').IndexOf($normalizedProjectPath, [System.StringComparison]::OrdinalIgnoreCase) -ge 0
+        } |
         Sort-Object -Property Id)
 
     if ($runningUnityProcesses.Count -eq 0) {
@@ -385,7 +406,7 @@ if ($PublishOnly -and $BuildOnly) {
 }
 
 if (-not $PublishOnly) {
-    Assert-UnityEditorIsClosed
+    Assert-UnityEditorIsClosed -ProjectPath $unityProjectPath
 }
 
 if (-not $PublishOnly) {
