@@ -3,7 +3,8 @@ param(
     [string]$ProjectPath,
     [string]$UnityPath,
     [switch]$PrintOnly,
-    [switch]$Wait
+    [switch]$Wait,
+    [switch]$NoSeedLibrary
 )
 
 Set-StrictMode -Version Latest
@@ -93,6 +94,11 @@ Write-Host "Expected Unity version: $expectedUnityVersion"
 
 if ($PrintOnly) {
     return
+}
+
+# A fresh worktree has no Library; copy one from another checkout so the first open skips most of the import.
+if (-not $NoSeedLibrary) {
+    & (Join-Path $PSScriptRoot 'seed_unity_library.ps1') -ProjectPath $resolvedProjectPath
 }
 
 $process = Start-Process -FilePath $resolvedUnityPath -ArgumentList $argumentList -PassThru

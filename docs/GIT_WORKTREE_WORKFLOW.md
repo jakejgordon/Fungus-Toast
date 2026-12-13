@@ -116,6 +116,16 @@ git branch -d fix/tooltip-positioning
 - Uncommitted changes in the main checkout do not block creating a separate worktree unless they affect the branch creation command itself.
 - Unity caches and local editor state remain per folder, so opening the worktree in a separate VS Code or Unity session is usually the cleanest option.
 
+## Seed The Unity Library In A New Worktree
+
+A new worktree has no `FungusToast.Unity\Library`, so its first Unity start (Editor, `unity test`, a release or `-BuildOnly` build, a batch run) imports every asset from nothing. Before that first start, run from the worktree root:
+
+```powershell
+.\scripts\seed_unity_library.ps1          # -WhatIf only names the Library it would copy
+```
+
+It copies the Library of the most recently used other checkout on the same Unity version (the main checkout or another worktree) that no Unity process has open, leaving out lock files and Bee build graphs, which hold the source folder's absolute paths and are rebuilt by Unity. It does nothing when the worktree already has a Library, and a failed copy only means Unity imports from scratch as before. `open_unity_project.ps1` runs it for you (`-NoSeedLibrary` skips it). Adapted from Scrapvolution's pass runner, which seeds every fresh worktree this way. Measured 2026-12-13 on Jake-PC, with three Scrapvolution sims running: a headless first open of a fresh worktree took 51 s seeded (8 s copy not included) against 112 s unseeded.
+
 ## Opening Unity From A Worktree
 
 You do not need to add every worktree to Unity Hub.
