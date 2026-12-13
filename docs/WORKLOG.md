@@ -1,5 +1,23 @@
 # Fungus-Toast Worklog
 
+## Full-screen layout fixes on the ultrawide — 2026-12-13
+
+Found in a standalone build of main run full screen at 3440x1440, and fixed:
+
+- **Mutation tree off-centre.** When the inspector fits beside the tree, it now stays docked on the tree's left and the
+  workspace starts one inspector width in, so the inspector and tree sit together in the middle of the panel
+  (`UI_MutationManager.ConfigureMutationScrollViewRect`, `PositionMutationInspector`).
+- **"MUTATION" touching its arrow.** The highlighted phase label is scaled up around its centre; it is now inset by that
+  growth so the text stays inside its own rect (`UI_PhaseProgressTracker.InsetForScale`).
+- **Mold tooltip covering tiles.** `TooltipTrigger.SetPlacementAnchor` lets a tooltip be placed around another rect; the
+  mold tiles use the whole grid, so the tooltip opens beside it.
+- **Campaign screen with no panel.** Before the first run the intro and buttons now sit in a titled "Campaign" card, and
+  Back is as wide as Start New Campaign.
+
+Verified: Editor recompile with no errors or warnings; a headless release build of the branch run full screen at
+3440x1440 with the game muted, checking the campaign screen, mold picker tooltip, board phase tracker and mutation tree
+(inspector 495-862 and tree 890-2108 of 2576 display px, centred). The save the run created was removed afterwards.
+
 ## Ellipsis font warnings and the Mutation Points header — 2026-12-13
 
 Cause of the "character used for Ellipsis is not available in font asset [LiberationSans SDF]" warnings: TMP (com.unity.ugui

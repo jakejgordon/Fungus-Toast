@@ -25,6 +25,9 @@ namespace FungusToast.Unity.UI.Tooltips
         [SerializeField] private float autoPlacementOffsetX = 0f;
         [SerializeField] private bool pinOnClick = false; // if true, clicking the element pins/unpins the tooltip
 
+        // Optional rect the tooltip is placed around instead of this element, e.g. a whole grid of
+        // tiles, so the tooltip opens beside the group rather than over the neighbouring tiles.
+        private RectTransform placementAnchor;
         private bool touchMode;
         private bool tooltipVisible;
         private bool isPinned = false;
@@ -84,6 +87,11 @@ namespace FungusToast.Unity.UI.Tooltips
             }
 
             dynamicProvider = provider;
+        }
+
+        public void SetPlacementAnchor(RectTransform anchor)
+        {
+            placementAnchor = anchor;
         }
 
         public void SetAutoPlacementOffsetX(float value)
@@ -234,7 +242,7 @@ namespace FungusToast.Unity.UI.Tooltips
 
             return new TooltipRequest
             {
-                Anchor = transform as RectTransform,
+                Anchor = placementAnchor != null ? placementAnchor : transform as RectTransform,
                 DynamicTextFunc = dyn,
                 StaticText = staticText,
                 MaxWidth = maxWidth > 0 ? Mathf.RoundToInt(maxWidth * TooltipWidthScale) : (int?)null,

@@ -2339,7 +2339,9 @@ namespace FungusToast.Unity.UI.GameStart
 
             var tooltipProvider = buttonObject.AddComponent<MoldButtonTooltipProvider>();
             tooltipProvider.Initialize(() => BuildMoldTooltipText(moldIndex));
-            buttonObject.AddComponent<TooltipTrigger>();
+            var tooltipTrigger = buttonObject.AddComponent<TooltipTrigger>();
+            // Open beside the whole grid: anchored to one tile it covered the tiles next to it.
+            tooltipTrigger.SetPlacementAnchor(moldSelectionGrid.transform as RectTransform);
         }
 
         private void UpdateMoldSelectionIconIdleAnimation()

@@ -162,6 +162,8 @@ namespace FungusToast.Unity.UI.MutationTree
         private bool hasPersistentRelationshipFocus;
         private bool isPointerOverMutationInspector;
         private MutationInspectorDockSide mutationInspectorDockSide = MutationInspectorDockSide.Right;
+        // True when the panel is wide enough for the inspector to sit beside the tree for good.
+        private bool inspectorHasFixedLeftDock;
         private PendingTargetedSurgeSelection? pendingTargetedSurgeSelection;
         private Vector2 lastKnownParentSize = new(-1f, -1f);
         private int lastKnownScreenWidth = -1;
@@ -1796,7 +1798,19 @@ namespace FungusToast.Unity.UI.MutationTree
             bool inspectorFitsBesideTree = contentWidth > 0f
                 && mutationTreeRect != null
                 && mutationTreeRect.rect.width >= contentWidth + (inspectorReserve * 2f);
-            mutationScrollViewRect.sizeDelta = new Vector2(inspectorFitsBesideTree ? 0f : -inspectorReserve, -topInset);
+            // When it fits, the inspector stays docked on the tree's left and the workspace
+            // starts after a left inset of one inspector width: that moves the tree right by
+            // half the inspector, so the inspector and tree together sit in the panel's centre.
+            inspectorHasFixedLeftDock = inspectorFitsBesideTree;
+            if (inspectorFitsBesideTree)
+            {
+                mutationScrollViewRect.anchoredPosition = new Vector2(inspectorReserve, -topInset);
+                mutationScrollViewRect.sizeDelta = new Vector2(-inspectorReserve, -topInset);
+            }
+            else
+            {
+                mutationScrollViewRect.sizeDelta = new Vector2(-inspectorReserve, -topInset);
+            }
 
             ScrollRect scrollRect = mutationScrollViewRect.GetComponent<ScrollRect>();
             if (scrollRect != null)
@@ -1837,7 +1851,8 @@ namespace FungusToast.Unity.UI.MutationTree
             float leftDockLeft = treeBounds.min.x - MutationInspectorPanel.OuterGap - inspectorWidth;
             bool canDockLeft = leftDockLeft >= MutationInspectorPanel.OuterGap;
 
-            float requestedLeft = mutationInspectorDockSide == MutationInspectorDockSide.Left && canDockLeft
+            bool dockLeft = inspectorHasFixedLeftDock || mutationInspectorDockSide == MutationInspectorDockSide.Left;
+            float requestedLeft = dockLeft && canDockLeft
                 ? leftDockLeft
                 : rightDockLeft;
             float clampedLeft = Mathf.Clamp(
