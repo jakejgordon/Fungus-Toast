@@ -85,6 +85,8 @@ namespace FungusToast.Unity.UI.MutationTree
         [SerializeField] private TextMeshProUGUI mutationPointsCounterText = null!;
         // The per-round income suffix on the points counter is drawn smaller than the count itself.
         private const int MutationPointsIncomeFontScalePercent = 80;
+        // The counter is the header row's title: bold like the header buttons beside it, and a step above their 18px labels.
+        private const float MutationPointsCounterFontSize = 24f;
         [SerializeField] private Button bankPointsButton = null!;
         [SerializeField] private Sprite? bankPointsButtonIcon;
         [SerializeField] private AudioClip? mutationUpgradeSuccessClip = null;
@@ -314,6 +316,9 @@ namespace FungusToast.Unity.UI.MutationTree
             {
                 mutationPointsCounterText.color = MutationTreeColors.PrimaryText;
                 mutationPointsCounterText.alignment = TextAlignmentOptions.MidlineLeft;
+                mutationPointsCounterText.fontStyle = FontStyles.Bold;
+                mutationPointsCounterText.enableAutoSizing = false;
+                mutationPointsCounterText.fontSize = MutationPointsCounterFontSize;
             }
         }
 

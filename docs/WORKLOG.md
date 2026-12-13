@@ -1,5 +1,19 @@
 # Fungus-Toast Worklog
 
+## Ellipsis font warnings and the Mutation Points header — 2026-12-13
+
+Cause of the "character used for Ellipsis is not available in font asset [LiberationSans SDF]" warnings: TMP (com.unity.ugui
+2.6) looks the ellipsis glyph up with the label's base style and never retries the regular face, and LiberationSans SDF has
+no bold or italic typeface, so every bold or italic label set to Ellipsis warned and fell back to Truncate. New
+`TMPOverflowUtility.SetEllipsisWhereSupported` picks Ellipsis only where TMP can draw it; the six code sites that set
+Ellipsis use it, and the shared styling that turns labels bold (`UIStyleTokens` ApplyText, SetButtonLabelColor, dropdown
+labels) re-checks it. A temporary log-handler probe named each label: dev-testing and board-size dropdown captions and the
+mutation inspector's "Leads to" chips. The game has one font (LiberationSans); the Mutation Points header looked mismatched
+because it was 30px regular next to 18px bold header buttons; it is now 24px bold, set in code.
+Verified in a muted, unfocused Play Mode run (custom game, mutation tree open): 0 ellipsis warnings (was 14), header
+capture at 3440x1440 in `TEMP/font-fix/after/` of the ux-ultrawide worktree. Dropdown captions and chips still truncate
+without an ellipsis, as they did before (TMP's fallback).
+
 ## Large-monitor UI polish: docked logs, player table, mutation tree — 2026-12-12
 
 Audit at 3440x1440 (Jake's 34" ultrawide), 1920x1080 and 3840x2160. Changes (Unity UI only, code-first):
