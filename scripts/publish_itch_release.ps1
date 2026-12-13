@@ -20,11 +20,26 @@ param(
 
     [switch]$IfChanged,
 
-    [switch]$SkipSimulationBuild
+    [switch]$SkipSimulationBuild,
+
+    [switch]$SkipTests
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+
+# Files a release may change before or during its build: the version files, the bundleVersion the Unity build writes,
+# and the Core binaries a Core build rewrites (ADR 0003). Anything else uncommitted makes a published build that
+# matches no commit. Adapted from Scrapvolution's release script.
+$script:ReleaseOwnedPaths = @(
+    'FungusToast.Unity/version.txt',
+    'FungusToast.Unity/last-deployed-version.txt',
+    'FungusToast.Unity/ProjectSettings/ProjectSettings.asset',
+    'FungusToast.Unity/Assets/Settings/Build Profiles/Fungus Toast Windows.asset',
+    'FungusToast.Unity/Assets/Plugins/FungusToast.Core.dll',
+    'FungusToast.Unity/Assets/Plugins/FungusToast.Core.pdb',
+    'FungusToast.Core/bin/Debug/netstandard2.1/FungusToast.Core.dll'
+)
 
 function Get-RepoRoot {
     return Split-Path -Parent $PSScriptRoot
@@ -342,6 +357,27 @@ function Assert-UnityEditorIsClosed {
     throw ("Unity is currently running: {0}. Close all Unity editor windows and rerun scripts/publish_itch_release.ps1." -f $processSummary)
 }
 
+function Assert-CheckoutMatchesCommit {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$RepoRoot
+    )
+
+    $status = & git -C $RepoRoot -c core.quotepath=false status --porcelain=v1 --untracked-files=all
+    if ($LASTEXITCODE -ne 0) {
+        throw "git status failed in '$RepoRoot'."
+    }
+
+    $unexpected = @($status | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Where-Object {
+        $path = $_.Substring(3).Trim().Trim('"')
+        $_.Substring(0, 2) -match '\?' -or $script:ReleaseOwnedPaths -notcontains $path
+    })
+
+    if ($unexpected.Count -gt 0) {
+        throw ("Commit or move these changes before publishing, so the published build matches a commit:`n{0}" -f ($unexpected -join "`n"))
+    }
+}
+
 function Invoke-Step {
     param(
         [Parameter(Mandatory = $true)]
@@ -407,6 +443,29 @@ if ($PublishOnly -and $BuildOnly) {
 
 if (-not $PublishOnly) {
     Assert-UnityEditorIsClosed -ProjectPath $unityProjectPath
+}
+
+# A build that will be published must match a commit and pass the tests. -BuildOnly check builds (an agent's test build
+# of uncommitted work, for example) skip both.
+$publishesFreshBuild = (-not $PublishOnly) -and (-not $BuildOnly)
+
+if ($publishesFreshBuild) {
+    Assert-CheckoutMatchesCommit -RepoRoot $repoRoot
+}
+
+if ($publishesFreshBuild -and (-not $SkipTests)) {
+    Invoke-Step -Description 'Running the tests' -Action {
+        Push-Location $repoRoot
+        try {
+            dotnet test 'FungusToast.sln' --nologo
+            if ($LASTEXITCODE -ne 0) {
+                throw 'dotnet test FungusToast.sln failed; fix the tests or pass -SkipTests deliberately.'
+            }
+        }
+        finally {
+            Pop-Location
+        }
+    }
 }
 
 if (-not $PublishOnly) {
