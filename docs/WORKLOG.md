@@ -1,5 +1,10 @@
 # Fungus-Toast Worklog
 
+## Release script safeguards from Scrapvolution — 2026-12-13
+
+- `scripts/publish_itch_release.ps1` now, on a publishing run (not `-BuildOnly` or `-PublishOnly`), refuses uncommitted changes other than the release's own files and runs `dotnet test FungusToast.sln` before building (`-SkipTests` to skip). Checked the guard function against real checkouts: it refused a modified script and an untracked file and passed the clean main checkout; the Core DLL/PDB churn a build writes is allowed.
+- The test gate found `main` red: `Campaign_preset_strategies_measure_inside_their_intended_band` failed because `CMP_Bloom_CreepingRegression_Elite` now measures inside its band (after 2cfe8b0c). Removed it from the acknowledged list; `dotnet test FungusToast.sln` passes, 802 + 313.
+
 ## Practices taken from Scrapvolution — 2026-12-13
 
 Compared tooling with Scrapvolution (`C:\Users\jakej\Scrapvolution`) and took three things:

@@ -489,7 +489,6 @@ public class StrategyCatalogTests
             "CMP_AnabolicBeaconRhizolith_Elite",
             "CMP_Bloom_AnabolicRegression_Medium",
             "CMP_Bloom_BeaconRegression_Medium",
-            "CMP_Bloom_CreepingRegression_Elite",
             "CMP_Bloom_FortifyMimic_Medium",
             "CMP_Bloom_NecrotoxinGauntlet_Elite",
             "CMP_Bloom_Thanatophyte_Elite",

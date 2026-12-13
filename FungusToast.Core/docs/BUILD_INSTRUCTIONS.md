@@ -86,15 +86,17 @@ Useful options:
 - `-IfChanged` skips the push when the release folder matches the latest build on the target channel.
 - `-ItchTarget`, `-Channel`, `-ButlerPath`, `-UnityPath`, and `-BuildOutputPath` override config values per run.
 - `-SkipSimulationBuild` keeps the release flow focused on the Windows build if you do not want the extra validation step.
+- `-SkipTests` skips the test run below; use it only deliberately, and say so in the release record.
 
 The script performs these steps:
 
-1. Builds `FungusToast.Core`.
-2. Builds `FungusToast.Simulation` unless `-SkipSimulationBuild` is supplied.
-3. Runs Unity in batch mode via `ReleaseBuildAutomation.BuildWindowsRelease`.
-4. Produces a clean Windows release folder and writes a `version.txt` file for the build.
-5. Pushes that folder to itch.io with `butler push ... --userversion <version>` unless `-BuildOnly` is supplied.
-6. Updates `FungusToast.Unity/last-deployed-version.txt` after a successful non-dry-run Windows publish.
+1. Unless `-BuildOnly` or `-PublishOnly`: refuses to run when the checkout has changes other than the version files, the settings the Unity build writes (`ProjectSettings.asset`, the `Fungus Toast Windows` build profile) and the Core binaries a Core build rewrites, so every published build matches a commit. Then runs `dotnet test FungusToast.sln` (about 15 s) unless `-SkipTests`. Both guards were adopted from Scrapvolution's release script on 2026-12-13.
+2. Builds `FungusToast.Core`.
+3. Builds `FungusToast.Simulation` unless `-SkipSimulationBuild` is supplied.
+4. Runs Unity in batch mode via `ReleaseBuildAutomation.BuildWindowsRelease`.
+5. Produces a clean Windows release folder and writes a `version.txt` file for the build.
+6. Pushes that folder to itch.io with `butler push ... --userversion <version>` unless `-BuildOnly` is supplied.
+7. Updates `FungusToast.Unity/last-deployed-version.txt` after a successful non-dry-run Windows publish.
 
 Notes:
 
