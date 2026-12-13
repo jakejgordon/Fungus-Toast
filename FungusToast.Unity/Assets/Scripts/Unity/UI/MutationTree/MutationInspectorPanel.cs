@@ -600,7 +600,7 @@ namespace FungusToast.Unity.UI.MutationTree
             if (font != null) label.font = font;
             label.fontSize = SupportingTextSize;
             label.textWrappingMode = TextWrappingModes.NoWrap;
-            label.overflowMode = TextOverflowModes.Ellipsis;
+            FungusToast.Unity.UI.TMPOverflowUtility.SetEllipsisWhereSupported(label);
             label.alignment = TextAlignmentOptions.MidlineLeft;
             label.raycastTarget = false;
 

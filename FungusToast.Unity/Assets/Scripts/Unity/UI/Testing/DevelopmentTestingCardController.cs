@@ -224,7 +224,7 @@ namespace FungusToast.Unity.UI.Testing
             caption.color = UIStyleTokens.Button.TextDefault;
             caption.alignment = TextAlignmentOptions.MidlineLeft;
             caption.textWrappingMode = TextWrappingModes.NoWrap;
-            caption.overflowMode = TextOverflowModes.Ellipsis;
+            FungusToast.Unity.UI.TMPOverflowUtility.SetEllipsisWhereSupported(caption);
 
             var rect = caption.rectTransform;
             rect.offsetMin = new Vector2(CaptionLeftPadding, 2f);
@@ -350,7 +350,7 @@ namespace FungusToast.Unity.UI.Testing
                     text.color = UIStyleTokens.Button.TextDefault;
                     text.alignment = TextAlignmentOptions.MidlineLeft;
                     text.textWrappingMode = TextWrappingModes.NoWrap;
-                    text.overflowMode = TextOverflowModes.Ellipsis;
+                    FungusToast.Unity.UI.TMPOverflowUtility.SetEllipsisWhereSupported(text);
                 }
             }
         }

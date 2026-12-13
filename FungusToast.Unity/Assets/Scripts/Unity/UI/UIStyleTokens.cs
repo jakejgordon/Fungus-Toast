@@ -208,6 +208,7 @@ namespace FungusToast.Unity.UI
 
                 label.color = color;
                 label.fontStyle = style;
+                KeepEllipsisDrawable(label);
             }
         }
 
@@ -478,6 +479,7 @@ namespace FungusToast.Unity.UI
                 {
                     tmpLabels[i].color = color;
                     tmpLabels[i].fontStyle = FontStyles.Bold;
+                    KeepEllipsisDrawable(tmpLabels[i]);
                 }
 
                 var labels = button.GetComponentsInChildren<UnityEngine.UI.Text>(true);
@@ -569,6 +571,19 @@ namespace FungusToast.Unity.UI
                 label.fontSize = fontSize;
                 label.fontSizeMin = fontSize;
                 label.fontSizeMax = fontSize;
+                KeepEllipsisDrawable(label);
+            }
+        }
+
+        /// <summary>
+        /// Call after changing a label's font style: an Ellipsis label that turned bold or italic switches to
+        /// Truncate, since TMP cannot draw the ellipsis there (see <see cref="TMPOverflowUtility.SetEllipsisWhereSupported"/>).
+        /// </summary>
+        private static void KeepEllipsisDrawable(TMP_Text label)
+        {
+            if (label != null && label.overflowMode == TextOverflowModes.Ellipsis)
+            {
+                TMPOverflowUtility.SetEllipsisWhereSupported(label);
             }
         }
 

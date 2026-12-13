@@ -199,12 +199,12 @@ namespace FungusToast.Unity.UI
                 badgeText.fontSize = UIStyleTokens.Typography.MicroMinimum;
                 badgeText.margin = new Vector4(4f, 0f, 4f, 0f);
                 badgeText.textWrappingMode = TextWrappingModes.NoWrap;
-                badgeText.overflowMode = TextOverflowModes.Ellipsis;
                 badgeText.raycastTarget = false;
                 if (nameText != null)
                 {
                     badgeText.font = nameText.font;
                 }
+                FungusToast.Unity.UI.TMPOverflowUtility.SetEllipsisWhereSupported(badgeText);
 
                 badgeObject.SetActive(false);
                 youBadgeRoot = badgeObject;
